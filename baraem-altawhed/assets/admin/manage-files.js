@@ -1,0 +1,11 @@
+/* «الملفات»: the site's folders, as in an FTP program (assets/admin/files.js). */
+(function () {
+	const root = document.getElementById('baraem-screen');
+	if (!root || !window.BaraemFiles) return;
+	const D = window.BARAEM_M || {};
+	root.innerHTML = `
+	<div class="tve-head"><h1><i class="ti ti-folders"></i> الملفات</h1></div>
+	<p class="hint">مجلدات الموقع وحسابات FTP كما في برنامج FTP. اختر الحساب، وادخل المجلد، ثم ارفع ملفات أو مجلدًا كاملًا بأي حجم (وإن انقطع الاتصال فارفع الملف نفسه ليكمل من حيث توقف). بجانب كل ملف: استبدال بنسخة جديدة (يبقى الاسم والرابط)، وإعادة تسمية، ونقل، وحذف إلى سلة مخفية يمكن الاسترجاع منها. ملفات الموقع تدخل مكتبة الوسائط أيضًا.${D.canAccounts ? ` <a href="${D.accountsUrl}">إدارة الحسابات</a>` : ''}</p>
+	<section class="tve-card"><div class="tve-body" id="tvfHost"></div></section>`;
+	BaraemFiles.browser(root.querySelector('#tvfHost'), { mode: 'manage' });
+})();

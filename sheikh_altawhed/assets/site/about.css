@@ -1,0 +1,91 @@
+/* «عن الشيخ»: the design of the sheikh's page (inc/about-design.php: tawhed_about_html). Loaded in the footer's window
+   (templates/embed-about.php) and in the editor's preview (manage-about.js). The site's colours come from
+   inc/palette.php (--burgundy is the main colour, --green the second, --gold the ornament), each with a fallback. */
+
+.tw-sk { --sk-main: var(--burgundy, #7A1F1F); --sk-second: var(--green, #1F6B45); --sk-gold: var(--gold, #C9A24A); --sk-sand: var(--sand, #F7F3EA);
+  --sk-line: var(--line, #E7E0D0); --sk-ink: #1F2328; --sk-ink2: #4B5563; --sk-card: #fff;
+  font-family: Cairo, sans-serif; color: var(--sk-ink); line-height: 1.9; display: grid; gap: 26px; }
+.tw-sk *, .tw-sk *::before, .tw-sk *::after { box-sizing: border-box; }
+.tw-sk > * { margin: 0; min-width: 0; }
+
+/* The opening: an arch in the site's main colour, the photo in a gold ring, the name and one line under it. */
+.tw-sk-hero { position: relative; overflow: hidden; text-align: center; color: #fff; padding: 34px 20px 30px;
+  border-radius: 22px; /* even corners: the arched top was found ugly (owner, 10 Dec 2026) */
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 0, rgba(var(--gold-l-rgb, 233,201,106),.30), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 0 100%, rgba(var(--green-rgb, 31,107,69),.30), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 100% 85%, rgba(var(--gold-rgb, 201,162,74),.12), transparent 70%),
+    linear-gradient(170deg, var(--burgundy-l, #8A2626), var(--deep, #3B0F0F) 80%); }
+.tw-sk-hero::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(var(--gold-l-rgb, 233,201,106),.45); border-radius: 14px; pointer-events: none; }
+.tw-sk-photo { margin: 0 auto 12px; width: 136px; height: 136px; border-radius: 50%; padding: 4px; background: linear-gradient(140deg, var(--gold-l, #E9C96A), var(--sk-gold) 55%, var(--gold-d, #6B5527));
+  box-shadow: 0 12px 30px rgba(0,0,0,.35); }
+.tw-sk-photo img { display: block; width: 100%; height: 100%; object-fit: cover; border-radius: 50%; background: var(--sk-sand); border: 3px solid rgba(255,255,255,.9); }
+.tw-sk-hero h1 { position: relative; color: #fff; font: 700 26px/1.5 Cairo, sans-serif; margin: 4px 0 2px; }
+.tw-sk-hero p { position: relative; color: var(--gold-t, #E9D9A6); margin: 4px auto 0; font-size: 15.5px; max-width: 560px; }
+
+/* A block's heading: its sign in a small circle, the title, and a fine gold line to the end. */
+.tw-sk-sec { display: grid; gap: 12px; }
+.tw-sk-h { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 19px/1.5 Cairo, sans-serif; color: var(--sk-main); }
+.tw-sk-h i { flex: none; width: 34px; height: 34px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 18px; color: #fff; background: var(--sk-second);
+  box-shadow: 0 0 0 4px rgba(var(--green-rgb, 31,107,69),.12); }
+.tw-sk-h::after { content: ""; flex: 1; height: 1px; background: linear-gradient(to left, rgba(var(--gold-rgb, 201,162,74),.7), transparent); }
+
+/* The biography: readable text on a card, in Amiri like the site's articles. */
+.tw-sk-text { background: var(--sk-card); border: .5px solid var(--sk-line); border-radius: 18px; padding: 20px 24px; font: 400 18.5px/2.15 Amiri, "Noto Naskh Arabic", serif; color: var(--sk-ink); overflow-wrap: anywhere; }
+.tw-sk-text > :first-child { margin-top: 0; }
+.tw-sk-text > :last-child { margin-bottom: 0; }
+.tw-sk-text p { margin: 0 0 .85em; }
+.tw-sk-text h3 { font: 700 18px/1.6 Cairo, sans-serif; color: var(--sk-main); margin: 1.2em 0 .4em; }
+.tw-sk-text h4 { font: 700 16px/1.6 Cairo, sans-serif; color: var(--sk-second); margin: 1em 0 .3em; }
+.tw-sk-text strong { color: var(--deep, #3B0F0F); }
+.tw-sk-text ul, .tw-sk-text ol { margin: 0 0 .85em; padding-inline-start: 1.4em; }
+.tw-sk-text li { margin: .15em 0; }
+.tw-sk-text li::marker { color: var(--sk-gold); }
+.tw-sk-text blockquote { margin: 0 0 .85em; padding: 8px 16px; border-inline-start: 4px solid var(--sk-gold); border-radius: 0 12px 12px 0; background: var(--sk-sand); }
+.tw-sk-text a { color: var(--sk-main); text-decoration: underline; text-decoration-color: rgba(var(--gold-rgb, 201,162,74),.7); text-underline-offset: 4px; }
+
+/* The lists (teachers, books, licences and posts): soft cards side by side, one column on a phone. */
+.tw-sk-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 10px; }
+.tw-sk-list li, .tw-sk-list li.has-link a { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.tw-sk-list li { background: var(--sk-card); border: .5px solid var(--sk-line); border-radius: 14px; padding: 10px 14px; font-size: 15px; font-weight: 600; line-height: 1.7; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.tw-sk-list li > i:first-child, .tw-sk-list li a > i:first-child { flex: none; width: 32px; height: 32px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 17px;
+  color: var(--sk-second); background: rgba(var(--green-rgb, 31,107,69),.10); }
+.tw-sk-list span { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.tw-sk-list li.has-link { padding: 0; }
+.tw-sk-list li.has-link a { padding: 10px 14px; width: 100%; color: inherit; text-decoration: none; border-radius: 14px; }
+.tw-sk-list li.has-link:hover { transform: translateY(-2px); border-color: var(--sk-gold); box-shadow: 0 10px 24px rgba(var(--burgundy-rgb, 122,31,31),.10); }
+.tw-sk-list li.has-link a:focus-visible { outline: 2px solid var(--sk-gold); outline-offset: 2px; }
+.tw-sk-go { flex: none; color: var(--sk-gold); font-size: 18px; }
+.tw-sk-list[data-type="books"] li > i:first-child, .tw-sk-list[data-type="books"] li a > i:first-child { color: var(--sk-main); background: rgba(var(--burgundy-rgb, 122,31,31),.08); }
+
+/* The contact links: pills with each network's sign in its own colour. */
+.tw-sk-links { display: flex; flex-wrap: wrap; gap: 10px; }
+.tw-sk-link { --net: var(--sk-main); display: inline-flex; align-items: center; gap: 8px; padding: 7px 18px 7px 14px; border-radius: 999px; background: var(--sk-card); border: .5px solid var(--sk-line);
+  color: var(--sk-ink); font: 700 14px/1.7 Cairo, sans-serif; text-decoration: none; transition: background-color .2s, color .2s, border-color .2s; }
+.tw-sk-link i { font-size: 20px; color: var(--net); transition: color .2s; }
+.tw-sk-link:hover, .tw-sk-link:focus-visible { background: var(--net); border-color: var(--net); color: #fff; outline: none; }
+.tw-sk-link:hover i, .tw-sk-link:focus-visible i { color: #fff; }
+.tw-sk-link[data-net="youtube"] { --net: #E62117; }
+.tw-sk-link[data-net="telegram"] { --net: #229ED9; }
+.tw-sk-link[data-net="whatsapp"] { --net: #1DA851; }
+.tw-sk-link[data-net="facebook"] { --net: #1877F2; }
+.tw-sk-link[data-net="x"], .tw-sk-link[data-net="tiktok"] { --net: #111; }
+.tw-sk-link[data-net="instagram"] { --net: #D62976; }
+.tw-sk-link[data-net="soundcloud"] { --net: #F26F23; }
+
+/* Gentle appearance on scrolling: only where its script runs (html.tw-ab-js, the footer's window), never in the editor,
+   and not for a visitor who asked for less motion. Without the script every part is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-ab-js .tw-ab-reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .tw-ab-js .tw-ab-reveal.tw-ab-in { opacity: 1; transform: none; }
+}
+
+@media (max-width: 560px) {
+  .tw-sk { gap: 22px; }
+  .tw-sk-hero { border-radius: 18px; padding: 28px 14px 24px; }
+  .tw-sk-hero::after { border-radius: 11px; }
+  .tw-sk-photo { width: 112px; height: 112px; }
+  .tw-sk-hero h1 { font-size: 22px; }
+  .tw-sk-text { padding: 16px 16px; font-size: 17.5px; }
+  .tw-sk-list { grid-template-columns: 1fr; }
+}

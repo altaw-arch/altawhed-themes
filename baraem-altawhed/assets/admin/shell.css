@@ -1,0 +1,121 @@
+/* «لوحة براعم»: the dashboard's own frame (inc/admin/shell.php). Menu on the right, our top bar, no WordPress toolbar. */
+body.baraem-shell{--tsb-w:264px;--burgundy:#E2457A;--green:#2B2A6E;--gold:#E0A800;--ink:#2B2A6E;--ink-2:#6B6690;--line:#EFE3C2;background:#FFF4D9;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}
+html.wp-toolbar:has(body.baraem-shell){padding-top:0!important}
+body.baraem-shell .tsb-open{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none;margin:0!important;display:block!important;top:0;right:0}
+body.baraem-shell #wpadminbar,body.baraem-shell #adminmenumain,body.baraem-shell #screen-meta-links,body.baraem-shell #wpfooter{display:none!important}
+body.baraem-shell #wpcontent{margin-right:var(--tsb-w)!important;margin-left:0!important;padding:0!important}
+body.baraem-shell #wpbody-content{padding:22px 28px 60px;float:none;width:auto;box-sizing:border-box}
+body.baraem-shell #wpbody{padding-top:0!important}
+body.baraem-shell #wpwrap,body.baraem-shell #wpcontent{margin-top:0!important;padding-top:0!important}
+body.baraem-shell .wrap{margin:0}
+body.baraem-shell .tve{margin-top:0}
+
+/* Menu */
+.tsb{position:fixed;top:0;right:0;bottom:0;width:var(--tsb-w);z-index:9990;display:flex;flex-direction:column;
+  background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(255,210,63,.06) 47% 49%,transparent 50%) 0 0/34px 34px,linear-gradient(180deg,#1E1D52 0%,#15143D 100%);
+  color:#EDE6DA;box-shadow:-1px 0 0 rgba(0,0,0,.08)}
+.tsb a{color:inherit;text-decoration:none}
+.tsb a:focus{box-shadow:none;outline:2px solid var(--gold);outline-offset:-2px}
+.tsb-logo{display:flex;align-items:center;gap:10px;padding:18px 18px 16px;border-bottom:1px solid rgba(255,255,255,.08)}
+.tsb-logo img{width:40px;height:40px;object-fit:contain}
+.tsb-logo span{display:flex;flex-direction:column;line-height:1.3}
+.tsb-logo b{font-size:17px;color:#fff}
+.tsb-logo small{font-size:12px;color:var(--gold)}
+.tsb-nav{flex:1;overflow-y:auto;padding:10px 10px 16px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.15) transparent}
+.tsb-g{font-size:11.5px;font-weight:700;color:var(--gold);padding:14px 10px 6px;letter-spacing:.3px}
+.tsb-i{display:flex;align-items:center;border-radius:10px;position:relative;transition:background-color .15s}
+.tsb-i>a:first-child{flex:1;display:flex;align-items:center;gap:10px;padding:8px 10px;font-size:14px;font-weight:600;min-width:0}
+.tsb-i>a:first-child i{font-size:19px;color:#F5DC86;flex:none}
+.tsb-i:hover{background:rgba(255,255,255,.07)}
+.tsb-i.on{background:rgba(255,255,255,.12)}
+.tsb-i.on::before{content:"";position:absolute;right:-10px;top:8px;bottom:8px;width:3px;border-radius:3px 0 0 3px;background:var(--gold)}
+.tsb-i.on>a:first-child,.tsb-i.on>a:first-child i{color:#fff}
+.tsb-add{width:28px;height:28px;margin-left:6px;border-radius:8px;display:flex;align-items:center;justify-content:center;color:#F5DC86;opacity:0;transition:opacity .15s,background-color .15s}
+.tsb-i:hover .tsb-add,.tsb-i.on .tsb-add,.tsb-add:focus{opacity:1}
+.tsb-add:hover{background:var(--gold);color:#15143D}
+.tsb-wp{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 14px 16px;padding:9px 12px;border-radius:10px;border:1px solid rgba(255,255,255,.18);font-size:13px;font-weight:700}
+.tsb-wp:hover{background:#fff;color:#1E1D52}
+.tsb-wp i{font-size:18px}
+.tsb-shade{display:none}
+
+/* Top bar */
+.ttb{position:sticky;top:0;z-index:9980;height:64px;display:flex;align-items:center;gap:12px;padding:0 28px;background:rgba(255,255,255,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.ttb-menu{display:none;font-size:24px;cursor:pointer;color:var(--ink)}
+.ttb-title{margin:0;padding:0;font:700 18px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ttb-acts{margin-inline-start:auto;display:flex;align-items:center;gap:8px}
+.ttb-btn,.ttb-user{display:inline-flex;align-items:center;gap:6px;height:38px;padding:0 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;text-decoration:none;cursor:pointer;list-style:none;transition:background-color .15s,color .15s,border-color .15s}
+.ttb-btn::-webkit-details-marker,.ttb-user::-webkit-details-marker{display:none}
+.ttb-btn i{font-size:18px}
+.ttb-btn:hover,.ttb-btn:focus{background:var(--burgundy);border-color:var(--burgundy);color:#fff;box-shadow:none}
+.ttb-btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.ttb-btn.pri:hover{background:var(--burgundy);border-color:var(--burgundy)}
+.ttb-user{padding:0 6px 0 10px}
+.ttb-user img{width:28px;height:28px;border-radius:50%}
+.ttb-user:hover{border-color:var(--gold)}
+.ttb-dd{position:relative}
+.ttb-menu-l{position:absolute;top:calc(100% + 6px);left:0;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:6px;display:grid;z-index:10}
+.ttb-menu-l a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600}
+.ttb-menu-l a i{font-size:18px;color:var(--gold)}
+.ttb-menu-l a:hover{background:#FFF4D9;color:var(--burgundy)}
+
+/* WordPress's own screens inside our frame: a softer look */
+body.baraem-shell .wrap>h1,body.baraem-shell .wrap h1.wp-heading-inline{font-family:'Baloo Bhaijaan 2',Cairo,sans-serif;font-weight:700}
+body.baraem-shell .notice{border-radius:10px}
+
+/* «الرئيسية» */
+.tdb{max-width:1180px;color:var(--ink)}
+.tdb *{box-sizing:border-box}
+.tdb-hello{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+.tdb-hello h2{margin:0;font:700 24px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:var(--ink)}
+.tdb-hello p{margin:2px 0 0;color:var(--ink-2);font-size:13.5px}
+.tdb-btn{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;color:var(--ink);font:700 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;text-decoration:none}
+.tdb-btn:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+.tdb-note{display:flex;align-items:center;gap:10px;padding:12px 16px;margin-bottom:16px;border-radius:12px;background:#FBF1DC;border:1px solid #FFE9A3;color:#4E4A8C;text-decoration:none;font-size:13.5px}
+.tdb-note i{font-size:20px}.tdb-note i:last-child{margin-inline-start:auto}
+.tdb-note:hover{border-color:var(--gold);color:#4E4A8C}
+.tdb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px;margin-bottom:18px}
+.tdb-card{display:flex;align-items:center;background:#fff;border:1px solid var(--line);border-radius:14px;transition:border-color .15s,transform .15s}
+.tdb-card:hover{border-color:var(--gold);transform:translateY(-2px)}
+.tdb-card-main{flex:1;display:flex;align-items:center;gap:12px;padding:14px 16px;color:var(--ink);text-decoration:none;min-width:0}
+.tdb-card .ic{width:46px;height:46px;flex:none;border-radius:12px;background:linear-gradient(150deg,#E2457A,#1E1D52);display:flex;align-items:center;justify-content:center;color:#FFE69A;font-size:23px}
+.tdb-card .tx{display:flex;flex-direction:column;min-width:0}
+.tdb-card b{font-size:16px}
+.tdb-card small{font-size:12.5px;color:var(--ink-2)}
+.tdb-add{width:34px;height:34px;margin-left:12px;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;border:1px solid var(--line);color:var(--green);text-decoration:none;font-size:18px}
+.tdb-add:hover{background:var(--green);border-color:var(--green);color:#fff}
+.tdb-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+.tdb-box{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.tdb-box h3{margin:0;display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font:700 15px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tdb-box h3 i{color:var(--gold);font-size:19px}
+.tdb-list{list-style:none;margin:0;padding:0}
+.tdb-list li{margin:0;border-top:1px solid #F0EBE0}
+.tdb-list li:first-child{border-top:0}
+.tdb-list a{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--ink);text-decoration:none}
+.tdb-list a:hover{background:#FFFDF6}
+.tdb-list a:hover .t{color:var(--burgundy)}
+.tdb-list i{font-size:18px;color:var(--gold);flex:none}
+.tdb-list .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tdb-list small{font-size:12px;color:var(--ink-2);white-space:nowrap}
+.tdb-st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;background:#F1ECDF;color:var(--ink-2)}
+.tdb-empty{padding:16px;color:var(--ink-2);margin:0}
+.tdb-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
+.tdb-quick a{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700}
+.tdb-quick a i{font-size:19px;color:var(--gold)}
+.tdb-quick a:hover{border-color:var(--burgundy);color:var(--burgundy)}
+
+@media(max-width:960px){
+  body.baraem-shell #wpcontent{margin-right:0!important}
+  body.baraem-shell #wpbody-content{padding:16px 14px 50px}
+  .tsb{transform:translateX(100%);transition:transform .2s}
+  .tsb-open:checked+.tsb{transform:none}
+  .tsb-open:checked~.tsb-shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9985}
+  .ttb{padding:0 14px}
+  .ttb-menu{display:block}
+  .ttb-btn span,.ttb-user span{display:none}
+  .ttb-btn,.ttb-user{padding:0 10px}
+  .tdb-grid{grid-template-columns:minmax(0,1fr)}
+}
+/* WordPress settings pages: sub-items under «إعدادات ووردبريس», indented with a guide line. */
+.tsb-i.sub{margin-inline-start:22px;border-inline-start:1px solid rgba(217,201,160,.25);border-radius:0 10px 10px 0}
+.tsb-i.sub>a:first-child{padding:6px 10px;font-size:13px;font-weight:500}
+.tsb-i.sub>a:first-child i{font-size:16px}

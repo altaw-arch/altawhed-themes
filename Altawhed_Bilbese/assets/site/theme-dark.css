@@ -1,0 +1,548 @@
+/* Dark mode, following the device setting (prefers-color-scheme). Loaded right after ui.css on every page.
+   Light mode is untouched: every rule below sits inside the media query.
+   Palette: page #15100F, cards #221B1A, raised #2A2220, text #EDE6DA, secondary #B9AFA3, lines rgba(255,255,255,.1).
+   Brand accents stay (burgundy #7A1F1F, green #1F6B45, gold #C9A24A) as fills; as text on dark they become
+   #E08A8A (burgundy), #7CC79B (green) and #E9C96A (gold). Header and footer gradients are unchanged.
+   The first part overrides the same selectors as the page styles with their dark equivalents
+   (rules injected later by audio.js / share.js / combo.js are prefixed with "html" so they still win).
+   The last part is hand-tuned. Rule: never dark-on-dark nor light-on-light, hover included. */
+@media (prefers-color-scheme: dark) {
+  /* Placeholders while loading (0.6.8), dark. */
+  .tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{background:linear-gradient(90deg,#26221D 0 31.5%,transparent 0 34.25%,#26221D 0 65.75%,transparent 0 68.5%,#26221D 0) top/100% 200px no-repeat}
+  .tw-ld #pane:empty::after,.tw-ld #list:empty::after,.tw-ld #grid:empty::after,.tw-ld #latest:empty::after,.tw-ld #cards:empty::after,.tw-ld #surahs:empty::after,.tw-ld #view:empty::after,.tw-ld #hVideos:empty::after,.tw-ld #hSeries:empty::after,.tw-ld #hBooks:empty::after,.tw-ld #hAudio:empty::after,.tw-ld #hRecit:empty::after,.tw-ld #hQa:empty::after,.tw-ld #hArts:empty::after,.tw-ld #hMag:empty::after{background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.06) 50%,transparent 70%);background-size:200% 100%}
+
+  /* ---- page and ui.css rules (same selectors, later in the cascade) ---- */
+  :root{--cream:#15100F;--ink:#EDE6DA;--ink-2:#B9AFA3;--line:rgba(255,255,255,.1);--sand:#2A2220;--grad-soft-gold:linear-gradient(135deg,#2D2511 0%,#3F3318 100%);--grad-soft-green:linear-gradient(135deg,#15281B 0%,#1A3323 100%)}
+  .crumbs a:hover{color:#E08A8A}
+  .crumbs .cur{color:#E08A8A}
+  .card{background-color:#221B1A}
+  .rail button{background-color:#221B1A}
+  .rail button:hover, .rail button.on{background:var(--burgundy);color:rgb(255, 255, 255);border-color:var(--burgundy)}
+  .rail button[data-tip]:hover::after{background-image:initial;background-color:rgb(42, 10, 10);color:rgb(255, 255, 255)}
+  .share-pop{background-color:#221B1A}
+  .share-pop a:hover{background:var(--burgundy);color:rgb(255, 255, 255)}
+  :where(:root:not(:has(.seg))) .meta{border-bottom-color:rgba(255,255,255,.1)}
+  .meta i{color:#7CC79B}
+  :where(:root:not(:has(.seg))) .meta a{color:#E08A8A}
+  .q{border-top-color:#5D4E28;border-right-color:#5D4E28;border-bottom-color:#5D4E28;border-left-color:#5D4E28}
+  .q h2{color:#E9C96A}
+  .ans h2{color:#E08A8A}
+  .ans .body .pt{color:#7CC79B}
+  .quote{background-image:linear-gradient(270deg, #2A2220 0%, #221B1A 100%)}
+  .missing{border-top-color:#5D4E28;border-right-color:#5D4E28;border-bottom-color:#5D4E28;border-left-color:#5D4E28;color:#E9C96A;background-color:#2A2220}
+  .end{color:#E08A8A}
+  .refs summary{background-image:linear-gradient(90deg, #221B1A, #312712)}
+  .helpful{background-image:linear-gradient(135deg, #15100F, #2A2220)}
+  .helpful button{background-color:#221B1A}
+  .helpful button:hover{border-color:var(--green);color:#7CC79B}
+  .helpful .thanks{color:#7CC79B}
+  .nextprev a{background-color:#221B1A}
+  .nextprev a:hover{border-color:var(--gold)}
+  .sh{color:#E08A8A}
+  .rel a{border-bottom-color:rgba(255,255,255,.1)}
+  .rel a i{color:#7CC79B}
+  .rel a:hover{color:#E08A8A}
+  .cats a{background-color:#221B1A}
+  .cats a.on, .cats a:hover{background:var(--green);color:rgb(255, 255, 255);border-color:var(--green)}
+  .lsearch{background-color:#221B1A}
+  .sec-h{color:#E08A8A}
+  .sec-h a{color:#7CC79B}
+  .scard{background-color:#221B1A}
+  .scard:hover{border-color:var(--gold);box-shadow:rgba(59, 15, 15, 0.1) 0px 10px 22px}
+  .scard .ph{border-color:transparent;background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+  .scard .go{color:#E08A8A}
+  .tracks{background-color:#221B1A}
+  :where(:root:not(:has(.seg))) .tr{border-bottom-color:rgba(255,255,255,.1)}
+  :where(:root:not(:has(.seg))) .tr:hover{background-image:initial;background-color:#2A2210}
+  .tr.now{background-image:initial;background-color:#342B14}
+  .tr.now .pb{background:var(--gold);color:rgb(28, 28, 28)}
+  .tr .who a.ser:hover{background:var(--burgundy)}
+  .tr .acts a, .tr .acts button{background-color:#221B1A}
+  .tr .acts a:hover, .tr .acts button:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .sercard{background-color:#221B1A}
+  .sercard:hover{border-color:var(--gold)}
+  .sercard:hover .bot .play{background:var(--green)}
+  .sercard.empty-s .bot .play{background-color:#3A311E}
+  .tabs button:hover{color:#E08A8A}
+  .tabs button.on{color:#E08A8A;border-bottom-color:var(--burgundy)}
+  .bc{background-color:#221B1A}
+  .bc:hover{border-color:var(--gold)}
+  :where(:root:not(:has(.seg))) .cover.img{background-color:#2A2220}
+  .bc .acts{border-top-color:rgba(255,255,255,.1)}
+  .bc .acts a.det{color:#E08A8A}
+  .bc .acts .ic{background-color:#221B1A}
+  .bc .acts .ic:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .qcard{background-color:#221B1A}
+  .qcard:hover{border-color:var(--gold)}
+  .qcard h2 a:hover{color:#E08A8A}
+  .qcard .ex{color:#B9AFA3}
+  .qcard .acts button{background-color:#221B1A}
+  .qcard .acts button:hover, .qcard .acts button.on{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .counts i{color:#E08A8A}
+  .hq{border-bottom-color:rgba(255,255,255,.1)}
+  .hq:hover{background-image:initial;background-color:#2A2210}
+  .hq:hover b{color:#E08A8A}
+  .ppl{background-color:#221B1A}
+  .ppl a:hover{background-image:initial;background-color:#2A2220}
+  .ppl .ph{border-color:transparent;background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+  :focus-visible{outline-color:rgb(201, 162, 74)}
+  .btn-primary:hover, .tr .pb:hover, .qcard .cat:hover, .head .cat:hover, .file .n:hover{background-image:initial;background-color:rgb(31, 107, 69);color:rgb(255, 255, 255)}
+  .sbtn.d:hover, .chips button.on:hover, .flist button.on:hover{background-image:initial;background-color:rgb(122, 31, 31);border-top-color:rgb(122, 31, 31);border-right-color:rgb(122, 31, 31);border-bottom-color:rgb(122, 31, 31);border-left-color:rgb(122, 31, 31);color:rgb(255, 255, 255)}
+  .btn-line:hover, .btn-ghost:hover, .btn-share:hover, .sbtn.r:hover, .filters button:not(.on):hover, .helpful button:hover, .chips button:not(.on):hover, .tag:hover, .side .chip:hover, .chip:hover, .tsh-x:hover{background-image:initial;background-color:rgb(122, 31, 31);border-top-color:rgb(122, 31, 31);border-right-color:rgb(122, 31, 31);border-bottom-color:rgb(122, 31, 31);border-left-color:rgb(122, 31, 31);color:rgb(255, 255, 255)}
+  .chips button:not(.on):hover .sk-t, .chips button:not(.on):hover .sk-n, .chips button:not(.on):hover .sk-r{color:rgb(255, 255, 255)}
+  .tsh-copy button:hover{background-image:initial;background-color:rgb(31, 107, 69)}
+  .nextprev a:hover{background-image:initial;background-color:#2A2220}
+  .lsearch:focus-within, .csearch input:focus{border-top-color:rgb(201, 162, 74);border-right-color:rgb(201, 162, 74);border-bottom-color:rgb(201, 162, 74);border-left-color:rgb(201, 162, 74)}
+  .tr.now .pb, .tr .pb:hover{background:var(--green, #1F6B45) !important}
+  .tr.now .pb:hover{background:#fff !important}
+  .btn-ghost{background-color:#221B1A}
+  .desc .meta a{color:#7CC79B}
+  .filters button{background-color:#221B1A}
+  .filters button.on{background:var(--ink);color:rgb(255, 255, 255);border-color:var(--ink)}
+  .sg:not(.tw-inst):hover{background:var(--sand)} /* not the floating suggestion (install.js), whose glass it replaced */
+  kbd{background-color:#221B1A}
+  .lsort{background-color:#221B1A}
+  .chips button{background-color:#221B1A}
+  .chips button.on{background:var(--green);border-color:var(--green);color:rgb(255, 255, 255)}
+  .chips button.on .sk-t, .chips button.on .sk-n, .chips button.on .sk-r{color:rgb(255, 255, 255)}
+  .side-box{background-color:#221B1A}
+  .side-box h3{color:#E08A8A}
+  .flist button{border-bottom-color:rgba(255,255,255,.1)}
+  .flist button:hover{background-image:initial;background-color:#2A2210}
+  .flist button.on{background:var(--green);color:rgb(255, 255, 255)}
+  .flist button.on .sk-t, .flist button.on .sk-n, .flist button.on .sk-r{color:rgb(255, 255, 255)}
+  .flist button.on .n{background-image:initial;background-color:rgba(255, 255, 255, 0.2);color:rgb(255, 255, 255)}
+  .shead{background-color:#221B1A}
+  .shead .ph{border-color:transparent;background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+  .shead .acts button{background-color:#221B1A}
+  :where(:root:has(.listen)) .stage{background-color:#221B1A}
+  .stage{background-color:#221B1A;border-color:rgba(255,255,255,.1)}
+  .desc .meta span{background:#221B1A;border-color:rgba(255,255,255,.14);color:#B8AC9C}
+  .chan{color:#EDE6DA}
+  .mode button{background-color:#221B1A}
+  .mode button:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .mode button.on{background:var(--green);border-color:var(--green);color:rgb(255, 255, 255)}
+  .mode button.on:hover{background:var(--burgundy);border-color:var(--burgundy)}
+  .info .meta a.ser:hover{background:var(--burgundy)}
+  .navb button{background-color:#221B1A}
+  .navb button:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .plist{background-color:#221B1A}
+  .plist li:hover{background-image:initial;background-color:#2A2220}
+  .plist li.cur{background-color:#182A20;color:#7CC79B}
+  .rc{background-color:#221B1A}
+  .rc:hover{border-color:var(--gold);background-image:initial;background-color:#2A2220}
+  .rc.on{border-color:var(--green);background-image:initial;background-color:#182A20}
+  .rc .ph{border-color:transparent;background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+  .su{background-color:#221B1A}
+  .su .n{background-color:#2B2517}
+  .su.has{border-top-color:#5D4E28;border-right-color:#5D4E28;border-bottom-color:#5D4E28;border-left-color:#5D4E28}
+  .su.has:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .su.has:hover .n{background:var(--gold);color:rgb(28, 28, 28)}
+  .su.now{background-image:initial;background-color:#182A20;border-color:var(--green);color:#7CC79B}
+  .su.now .n{background:var(--green);color:rgb(255, 255, 255)}
+  :where(:root:has(.reader)) .card-h{color:#E08A8A}
+  .chip{background-color:#182A20;color:#7CC79B}
+  .author b{color:#E08A8A}
+  .btn-line{background-color:#221B1A;color:#E08A8A}
+  :root .acts .btn-share{background-color:#221B1A;color:#7CC79B;border-color:#7CC79B} /* :root .acts: above the page's own style (later in the page), whose dark green vanished here */
+  .btn-share:hover{color:#E08A8A;border-color:var(--burgundy)}
+  .share{border-top-color:rgba(255,255,255,.1)}
+  .share a, .share button{background-color:#221B1A}
+  .share a:hover, .share button:hover{color:rgb(255, 255, 255);background:var(--green);border-color:var(--green)}
+  .dr{border-bottom-color:rgba(255,255,255,.1)}
+  .dr i{color:#7CC79B}
+  .dr b a{color:#E08A8A}
+  .tag:hover{background-image:initial;background-color:#40351A;color:#E08A8A}
+  .sbtn.r{background-color:#221B1A;color:#7CC79B}
+  .rb:hover p{color:#E08A8A}
+  .pg input{background-color:#221B1A}
+  .page{background-color:#221B1A}
+  @media (max-width: 860px){.mbar{background-color:#221B1A}}
+  .more{color:#7CC79B}
+  .more:hover{color:#E08A8A}
+  .topics button{background-color:#221B1A}
+  .topics button:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .topics button.on{background:var(--green);border-color:var(--green);color:rgb(255, 255, 255)}
+  .topics button.on:hover{background:var(--burgundy);border-color:var(--burgundy)}
+  body{background-color:#15100F;color:#EDE6DA}
+  :where(:root:has(.contact)) .c{background-color:#221B1A;border-top-color:rgba(255,255,255,.1);border-right-color:rgba(255,255,255,.1);border-bottom-color:rgba(255,255,255,.1);border-left-color:rgba(255,255,255,.1)}
+  .c i{color:#E08A8A;background-color:#302412}
+  .c h2{color:#E08A8A}
+  .c p{color:#B9AFA3}
+  .contact{background-color:#221B1A;border-top-color:rgba(255,255,255,.1);border-right-color:rgba(255,255,255,.1);border-bottom-color:rgba(255,255,255,.1);border-left-color:rgba(255,255,255,.1)}
+  .contact div{border-bottom-color:rgba(255,255,255,.1)}
+  .contact i{color:#7CC79B}
+  .contact span{color:#B9AFA3}
+  .contact a{color:#E08A8A}
+  .top a:hover{background-image:initial;background-color:rgb(201, 162, 74);color:rgb(28, 28, 28)}
+  :where(:root:has(.seg)) .side{background-color:#221B1A}
+  :where(:root:has(.seg)) .side a:hover{background-image:initial;background-color:#2A2220;color:#E08A8A}
+  :where(:root:has(.seg)) .side a.on{background:var(--burgundy);color:rgb(255, 255, 255)}
+  :where(:root:has(.seg)) .side a.on:hover{background:var(--green)}
+  :where(:root:has(.seg)) .btn{background-color:#221B1A}
+  :where(:root:has(.seg)) .btn:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .btn.pri:hover{background:var(--burgundy);border-color:var(--burgundy)}
+  .btn.gold:hover{background-image:initial;background-color:rgb(221, 187, 102);border-top-color:rgb(221, 187, 102);border-right-color:rgb(221, 187, 102);border-bottom-color:rgb(221, 187, 102);border-left-color:rgb(221, 187, 102);color:rgb(28, 28, 28)}
+  .ib{background-color:#221B1A}
+  .ib:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .si{background-color:#221B1A}
+  .si:hover{background-image:initial;background-color:#2A2220}
+  .si.sel{border-color:var(--green);background-image:initial;background-color:#182A20}
+  .badge.on{background-image:initial;background-color:#182A20;color:#7CC79B}
+  .badge.offb{background-color:#2A2220}
+  .badge.sch{background-color:#332913;color:#E9C96A}
+  input[type="text"], input[type="url"], input[type="date"], textarea{background-color:#221B1A}
+  :where(:root:has(.seg)) input:focus, :where(:root:has(.seg)) textarea:focus{border-color:var(--gold)}
+  .seg button{background-color:#221B1A}
+  .seg button:hover{background:var(--burgundy);border-color:var(--burgundy);color:rgb(255, 255, 255)}
+  .seg button.on{background:var(--green);border-color:var(--green);color:rgb(255, 255, 255)}
+  .seg button.on:hover{background:var(--burgundy);border-color:var(--burgundy)}
+  .toggle input{background-color:#3D3728}
+  .toggle input::after{background-color:#221B1A}
+  .err{color:#E08A8A}
+  /* ---- rules injected by audio.js / share.js / combo.js / slides.js (prefixed with html to beat the later <style>) ---- */
+  html .tsh{background-color:#221B1A;color:#EDE6DA}
+  html .tsh-h b{color:#E08A8A}
+  html .tsh-x{background-color:#2A2220;color:#B9AFA3}
+  html .tsh-t{color:#B9AFA3}
+  html .tsh-g a, html .tsh-g button{color:#EDE6DA}
+  html .tsh-copy{border-top-color:rgba(255,255,255,.1);border-right-color:rgba(255,255,255,.1);border-bottom-color:rgba(255,255,255,.1);border-left-color:rgba(255,255,255,.1)}
+  html .tsh-copy input{color:#B9AFA3;background-color:#15100F}
+  html .tsh-copy button.done{background-image:initial;background-color:rgb(31, 107, 69)}
+  html .about-box{background-color:#15100F}
+  html .about-x:hover{background-image:initial;background-color:#221B1A;color:#E08A8A}
+  html .sk-t, html .sk-r{color:#EDE6DA}
+  html .sk-n{color:#E08A8A}
+  html .tcb-btn{background-color:#221B1A;border-top-color:rgba(255,255,255,.1);border-right-color:rgba(255,255,255,.1);border-bottom-color:rgba(255,255,255,.1);border-left-color:rgba(255,255,255,.1);color:#EDE6DA}
+  html .tcb-btn:hover, html .tcb.open .tcb-btn{border-top-color:rgb(122, 31, 31);border-right-color:rgb(122, 31, 31);border-bottom-color:rgb(122, 31, 31);border-left-color:rgb(122, 31, 31);background-image:initial;background-color:#2A2220}
+  html .tcb-btn:focus-visible{outline-color:rgb(201, 162, 74)}
+  html .tcb-btn .lab{color:#B9AFA3}
+  html .tcb-btn .chev{color:#E08A8A}
+  html .tcb-pop{background-color:#221B1A;border-top-color:rgba(255,255,255,.1);border-right-color:rgba(255,255,255,.1);border-bottom-color:rgba(255,255,255,.1);border-left-color:rgba(255,255,255,.1)}
+  html .tcb-s{border-bottom-color:rgba(255,255,255,.1)}
+  html .tcb-s i{color:#B9AFA3}
+  html .tcb-li{color:#EDE6DA}
+  html .tcb-li.act{background-image:initial;background-color:#2A2220}
+  html .tcb-li.sel{background-image:initial;background-color:#182A20;color:#7CC79B}
+  html .tcb-li.sel.act{background-image:initial;background-color:#1A3325}
+  html .tcb-li .n{background-color:#2A2220;color:#B9AFA3}
+  html .tcb-li .ok{color:#7CC79B}
+  html .tcb-empty{color:#B9AFA3}
+
+  /* ---- hand-tuned rules (after the generated ones) ---- */
+
+  /* Native controls, scrollbars and form fields follow the dark scheme. */
+  :root { color-scheme: dark; }
+  ::placeholder { color: #8F857B; }
+
+  /* Header search: a dark field on the (unchanged) header gradient. */
+  .search { background: #221B1A; box-shadow: inset 0 0 0 .5px rgba(255,255,255,.14); }
+  .search input { background: transparent; color: #EDE6DA; }
+
+  /* Sheikh names in dark mode: the title («د/», «الشيخ/») gold, the name white; «(رحمه الله)» stays light cream. */
+  html .sk-t { color: #E9C96A; }
+  html .sk-n { color: #fff; }
+  html .sk-r { color: #EDE6DA; }
+
+  /* Play marks in light lists were burgundy circles: on dark they become gold, white on hover, green while playing. */
+  .tr .pb { background: #E9C96A !important; }
+  .tr .pb:hover, .tr.now .pb:hover { background: #fff !important; }
+  .tr.now .pb { background: #1F6B45 !important; } /* the green of the playing mark elsewhere in dark (one green, not two) */
+  /* Their icon: dark on the gold (white there was faint), white on the playing green. */
+  .tr:not(.now) .pb, .tr:not(.now) .pb i { color: #1C1C1C !important; }
+  .tr.now .pb, .tr.now .pb i { color: #fff !important; }
+  /* Search: the sections' icons back to the light gold (the darker gold of the light mode is for white). */
+  :root .lsp-f button:not([aria-pressed="true"]) i { color: #E9C96A; }
+
+  /* The selected filter used the ink colour as its fill; on dark that would be light-on-light. */
+  .filters button.on { background: var(--green); border-color: var(--green); color: #fff; }
+
+  /* Header search button: gold, so its icon stays dark (buttons default to light text in the dark scheme). */
+  .search button { color: #1C1C1C; }
+
+  /* المكتبة and المقالات pages. */
+  .atabs, .asearch, .lead, .amore, .arow, .larts{background-color:#221B1A;border-color:rgba(255,255,255,.1)}
+  .alist{background:none;border:0}
+  .arow, .lart{border-top-color:rgba(255,255,255,.1)}
+  .arow:hover, .lart:hover{background:#2A2220}
+  .arow h2{color:#EDE6DA}
+  .arow:hover h2{color:#E9C96A}
+  .arow .go{color:#7CC79B}
+  .atabs button{color:#B9AFA3}
+  .atabs button:hover{background:var(--burgundy);color:#fff}
+  .atabs button.on{background:var(--green);color:#fff}
+  .lead h2 a, .ac h3 a, .lbook h3, .lart h3{color:#EDE6DA}
+  .lead h2 a:hover, .ac h3 a:hover, .lbook:hover h3, .lart:hover h3{color:#E9C96A}
+  .lead .author{border-top-color:rgba(255,255,255,.1)}
+  .amore{color:#E08A8A}
+  .amore:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+  .lsec .sec-h, .ah h1, .bgrid .yr{color:#E08A8A}
+  .bgrid .yr{border-bottom-color:rgba(255,255,255,.1)}
+  .lsec .sec-h a{color:#7CC79B}
+  .lbook .cv{border-color:rgba(255,255,255,.1)}
+  .lcard{background:#221B1A;border-color:rgba(255,255,255,.1)}
+  .lcard b{color:#EDE6DA}
+  .lcard small, .lempty{color:#B8AC9C}
+  .lcard .go{border-color:rgba(255,255,255,.15);color:#E9C96A}
+  .lcard:hover{border-color:#E9C96A}
+  .lcard:hover .go{background:#fff;border-color:#fff;color:#221B1A}
+
+  /* Sheikh cards row at the top of each section (people.js). */
+  .pc{background:#221B1A;border-color:rgba(255,255,255,.1)}
+  .pc:hover{border-color:var(--gold)}
+  .pc.on{background:#1E2A22;border-color:var(--green)}
+  .pc small{color:#B9AFA3}
+  .pc .ph{border-color:transparent;background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+
+  /* One article (reading page). */
+  .art-head{border-bottom-color:rgba(255,255,255,.1)}
+  .art-head h1, .art-who, .art-body, .art-list b, .art-nav b, .art-att a{color:#EDE6DA}
+  /* An article's headings in gold, like every section title in dark mode (they were pink). */
+  .art-body h2, .art-body h3, .art-body h4, .art-att h2, .art-rel .sec-h{color:#E9C96A}
+  .art-body em, .art-body i{color:#E9C96A}
+  .art-body td, .art-body th{border-color:rgba(255,255,255,.14)}
+  .art-body tr:first-child td, .art-body th{background:#2A2220}
+  .art-body a{color:#7CC79B}
+  .art-body blockquote{background:#2A2220}
+  .art-tools button, .art-att, .art-author, .art-list, .art-nav a{background:#221B1A;border-color:rgba(255,255,255,.1)}
+  .art-tools button{color:#B9AFA3}
+  .art-tools button:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+  .art-list a, .art-att a{border-top-color:rgba(255,255,255,.1)}
+  .art-list a:hover{background:#2A2220}
+  .art-list a:hover b{color:#E9C96A}
+  .art-author .go{color:#7CC79B}
+  .art-who .av, .art-author .av{border-color:transparent;background-clip:padding-box;box-shadow:0 0 0 1.5px rgba(255,255,255,.85)}
+
+  /* Suggestions box on item pages (suggest.js). */
+  .sugg{background:#221B1A;border-color:rgba(255,255,255,.1)}
+  .sugg h2{color:#E08A8A}
+  .sg-tabs{border-bottom-color:rgba(255,255,255,.1)}
+  .sg-tabs button{border-color:rgba(255,255,255,.14);color:#B9AFA3}
+  .sg-tabs button:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+  .sg-tabs button.on{background:var(--green);border-color:var(--green);color:#fff}
+  .sg-it{color:#EDE6DA;border-top-color:rgba(255,255,255,.1)}
+  .sg-it:hover{background:#2A2220}
+  .sg-it:hover b{color:#E9C96A}
+
+  /* Gold buttons and icons turn white on hover (dark mode). */
+  .search button:hover, .btn-gold:hover, .btn.gold:hover, .hero .b1:hover, .ask a:hover, .resume-pill:hover, .resume button:hover,
+  .tr .pb:hover, .tr.now .pb:hover,
+  .su.has:hover .n, .scheme-btn:hover { background: #fff !important; border-color: #fff !important; color: #1C1C1C !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Hover in dark mode: white, never brown or burgundy (buttons, chips, tabs, share …). */
+  .amore:hover,
+  .art-tools button:hover,
+  .atabs button:hover,
+  .bc .acts .ic:hover,
+  .btn-ghost:hover,
+  .btn-line:hover,
+  .btn-share:hover,
+  .btn.pri:hover,
+  .btn:hover,
+  .chip:hover,
+  .chips button.on:hover,
+  .chips button:not(.on):hover,
+  .filters button:not(.on):hover,
+  .flist button.on:hover,
+  .helpful button:hover,
+  .ib:hover,
+  .info .meta a.ser:hover,
+  .mode button.on:hover,
+  .mode button:hover,
+  .navb button:hover,
+  .pnext:hover,
+  .qcard .acts button:hover,
+  .rail button:hover,
+  .sbtn.d:hover,
+  .sbtn.r:hover,
+  .seg button.on:hover,
+  .seg button:hover,
+  .sg-tabs button:hover,
+  .share-pop a:hover,
+  .side .chip:hover,
+  .tag:hover,
+  .topics button.on:hover,
+  .topics button:hover,
+  .tr .acts a:hover,
+  .tr .acts button:hover,
+  .tr .who a.ser:hover,
+  .tr.now .pb:hover,
+  .tsh-x:hover,
+  .vnext:hover,
+  .lcard:hover .go,
+  .pg-kids a:hover {
+    background: #fff !important; border-color: #fff !important; color: #1C1C1C !important;
+  }
+  .amore:hover i,
+  .art-tools button:hover i,
+  .atabs button:hover i,
+  .bc .acts .ic:hover i,
+  .btn-ghost:hover i,
+  .btn-line:hover i,
+  .btn-share:hover i,
+  .btn.pri:hover i,
+  .btn:hover i,
+  .chip:hover i,
+  .chips button.on:hover i,
+  .chips button:not(.on):hover i,
+  .filters button:not(.on):hover i,
+  .flist button.on:hover i,
+  .helpful button:hover i,
+  .ib:hover i,
+  .info .meta a.ser:hover i,
+  .mode button.on:hover i,
+  .mode button:hover i,
+  .navb button:hover i,
+  .pnext:hover i,
+  .qcard .acts button:hover i,
+  .rail button:hover i,
+  .sbtn.d:hover i,
+  .sbtn.r:hover i,
+  .seg button.on:hover i,
+  .seg button:hover i,
+  .sg-tabs button:hover i,
+  .share-pop a:hover i,
+  .side .chip:hover i,
+  .tag:hover i,
+  .topics button.on:hover i,
+  .topics button:hover i,
+  .tr .acts a:hover i,
+  .tr .acts button:hover i,
+  .tr .who a.ser:hover i,
+  .tr.now .pb:hover i,
+  .tsh-x:hover i,
+  .vnext:hover i,
+  .lcard:hover .go i,
+  .pg-kids a:hover i {
+    color: #1C1C1C !important;
+  }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The white play button turns gold on hover in dark mode too. */
+  .tap .tap-pp:hover, .listen .big:hover { background: #E9C96A !important; }
+  .vc:hover .th .play span, .plyr__control--overlaid:hover { background: #fff !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Play buttons in the lists (owner's request): a gold circle with a white symbol; lighter gold on hover, green while
+     playing. Drawn as a circle and a picture (not cut out of the circle), so the symbol is white, not the page's colour. */
+  .tr .pb, .tr .pb:hover, .tr.now .pb, .tr.now .pb:hover { -webkit-mask: none !important; mask: none !important; background: #C9A24A url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='geometricPrecision'%3E%3Cpath fill='%23fff' d='M10.05 7.13Q9.2 6.6 9.2 7.6V16.4Q9.2 17.4 10.05 16.87L16.95 12.53Q17.8 12 16.95 11.47Z'/%3E%3C/svg%3E") center / 58% no-repeat !important; }
+  .tr .pb:has(.ti-player-pause), .tr .pb:hover:has(.ti-player-pause), .tr.now .pb:has(.ti-player-pause), .tr.now .pb:hover:has(.ti-player-pause) { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='geometricPrecision'%3E%3Cpath fill='%23fff' d='M8.4 6.8h1.6a.8.8 0 0 1 .8.8v8.8a.8.8 0 0 1-.8.8H8.4a.8.8 0 0 1-.8-.8V7.6a.8.8 0 0 1 .8-.8ZM14 6.8h1.6a.8.8 0 0 1 .8.8v8.8a.8.8 0 0 1-.8.8H14a.8.8 0 0 1-.8-.8V7.6a.8.8 0 0 1 .8-.8Z'/%3E%3C/svg%3E") !important; }
+  .tr .pb:hover, .tr.now .pb:hover { background-color: #E0BC63 !important; }
+  .tr.now .pb { background-color: #1F6B45 !important; }
+  /* «كل الصوتيات» and the other «كل …» links beside a heading: white, gold on hover. */
+  .sec-h a, .lsec .sec-h a { color: #fff !important; }
+  .sec-h a:hover, .lsec .sec-h a:hover { color: #E9C96A !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .tr .dur { color: #C9C2B2; }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Section headings in dark mode (owner's request): the title gold, its icon white. */
+  .sec-h, .lsec .sec-h, .art-rel .sec-h, .card-h { color: #E9C96A !important; }
+  .sec-h > i.ti, .lsec .sec-h > i.ti, .art-rel .sec-h > i.ti, .card-h > i.ti { color: #fff !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .hdr .search button { border-inline-start: 0 !important; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ls-box { background: #221B1A; border-color: rgba(255, 255, 255, .12); box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+  .ls-g { color: #E9C96A; } .ls-g i { color: #fff; } .ls-g span, .ls-it small, .ls-none { color: #C9C2B2; }
+  .ls-it { color: #EDE6DA; } .ls-it:hover, .ls-it.act { background: rgba(255, 255, 255, .08); }
+  .ls-all { color: #fff; border-top-color: rgba(255, 255, 255, .12); } .ls-all:hover, .ls-all.act { background: #E9C96A; color: #1C1C1C; }
+}
+
+@media (prefers-color-scheme: dark) {
+  .ls-pic { background-color: rgba(255, 255, 255, .08); }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Dark mode: the search button white, gold on hover. */
+  .hdr .search button { background: #fff !important; color: var(--burgundy, #7A1F1F) !important; }
+  .hdr .search button:hover, .hdr .search button:focus-visible { background: var(--gold, #C9A24A) !important; color: #1C1C1C !important; }
+  /* The recorded answer of a consultation. */
+  .rec-play{background:#C9A24A;color:#1C1C1C}
+  .rec-play:hover{background:#E9C96A}
+  .rec-dl{background:#221B1A;border-color:rgba(255,255,255,.14);color:#D8CFC2}
+  .qcard .meta .rec{background:rgba(124,199,155,.14);color:#7CC79B}
+  .all-sk{background:#221B1A;border-color:rgba(255,255,255,.14);color:#E9C96A}
+  .all-sk:hover{background:#E9C96A;border-color:#E9C96A;color:#1C1C1C}
+  .rw-chips button{background:#221B1A;border-color:rgba(255,255,255,.14);color:#D8CFC2}
+  .rw-chips button.on{background:#1F6B45;border-color:#1F6B45;color:#fff}
+  .tr .rw{background:#221B1A;border-color:rgba(255,255,255,.14);color:#E9C96A}
+  /* Links that turned burgundy on hover (dark on dark): an article's attachments, an ordinary page's links. */
+  .art-att a:hover, .pg-body a:hover{color:#E9C96A}
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The floating search's box (fsearch.js): dark, as the header's search box is. */
+  .fsr-box { background: #221B1A; border-color: rgba(255, 255, 255, .14); box-shadow: 0 14px 34px rgba(0, 0, 0, .5); }
+  .fsr-box form.search { box-shadow: inset 0 0 0 1px rgba(255, 255, 255, .14); }
+  .fsr-x { color: #C9C2B2; }
+  .fsr-x:hover, .fsr-x:focus-visible { background: rgba(255, 255, 255, .08); color: #E9C96A; }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* The series page's lesson durations. */
+  .plist li .d { color: #C9C2B2; }
+  .plist li.cur .d { color: #7CC79B; }
+}
+
+@media (prefers-color-scheme: dark) {
+  /* Scrollbars on dark (owner's request, 10 Dec 2026): one look everywhere, a light gold thumb on the page's own dark,
+     instead of the browser's grey and the light mode's faint burgundy (lists, suggestions). !important: those lists set
+     their colour in the page's own style, which comes later. */
+  html { scrollbar-color: rgba(233, 201, 106, .55) #15100F; }
+  html * { scrollbar-color: rgba(233, 201, 106, .5) transparent !important; }
+  /* Safari reads only these. */
+  ::-webkit-scrollbar { width: 10px; height: 10px; background: transparent; }
+  ::-webkit-scrollbar-thumb { background: rgba(233, 201, 106, .5); border-radius: 10px; border: 2px solid transparent; background-clip: padding-box; }
+  ::-webkit-scrollbar-track { background: transparent; }
+}
+
+/* «جديد» in dark mode: gold on a dark capsule. */
+@media (prefers-color-scheme: dark) {
+  .tw-new { background: #C62828; color: #fff; border-color: #C62828; }
+  .tw-new.on-pic { background: #C62828; border-color: rgba(255, 255, 255, .9); }
+}
+
+/* «المصحف المرتّل» (recitations page) in dark mode. */
+@media (prefers-color-scheme: dark) {
+  .mz { background: #221B1A; border-color: rgba(255,255,255,.1); color: #EDE6DA; box-shadow: none; }
+  .mz-tx b { color: #EDE6DA; }
+  .mz-tx small, .mz-bar, .mz-cont span { color: #B9AFA3; }
+  .mz button { color: #EDE6DA; }
+  .mz .mz-sp { background: #2A2220; color: #EDE6DA; }
+  .mz .mz-ctl button:hover:not(:disabled) { background: #2A2220; }
+  .mz .mz-ctl button:disabled { color: #5A504C; }
+  .mz-cont { color: #7CC79B; }
+  .mz-ph { border-color: #221B1A; }
+  /* «تسجيلات السورة» (12 Dec 2026) */
+  .mz .mz-rb[aria-expanded="true"] { background: #7A1F1F; color: #fff; }
+  .tw-rm { background: #221B1A; border-color: rgba(255,255,255,.12); color: #EDE6DA; box-shadow: 0 14px 34px rgba(0,0,0,.5); }
+  .tw-rm h3, .tw-rm .d { color: #B9AFA3; }
+  .tw-rm button { color: #EDE6DA; }
+  .tw-rm button:hover, .tw-rm button:focus-visible { background: #2A2220; }
+  .tw-rm button.on, .tw-rm button > i { color: #7CC79B; }
+  .su-c { background: #2A2220; color: #B9AFA3; }
+  .su.has:hover .su-c, .su.now .su-c { background: rgba(255,255,255,.85); color: #1C1C1C; }
+  .tw-prev { background: #9A5B00; color: #fff; border-color: #9A5B00; }
+}
+
+/* Checkboxes in dark mode. */
+@media (prefers-color-scheme: dark) {
+  input[type=checkbox] { background-color: #221B1A; border-color: rgba(255,255,255,.35); }
+  input[type=checkbox]:checked, input[type=checkbox]:indeterminate { background-color: var(--burgundy); border-color: var(--burgundy); }
+}
+
+/* The list play buttons' symbol is drawn by ui.css (::after) in both modes. */
+@media (prefers-color-scheme: dark) {
+  .tr .pb, .tr .pb:hover, .tr.now .pb, .tr.now .pb:hover, .tr .pb:has(.ti-player-pause), .tr .pb:hover:has(.ti-player-pause), .tr.now .pb:has(.ti-player-pause), .tr.now .pb:hover:has(.ti-player-pause) { background-image: none !important; }
+}

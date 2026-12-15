@@ -1,0 +1,323 @@
+/* «إعدادات الموقع» screens. Builds on editor.css (.tve, .tve-btn, .tve-card …); everything here is prefixed tvm- / tvs-.
+   Hover rule: light controls fill burgundy with white text, dark ones turn to the site's other colour. */
+.tvm{max-width:1240px}
+.tvm button{font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm .hint .ti{vertical-align:-2px}
+.tvm-lead{margin:-4px 0 14px!important}
+.tvm-warn{background:#FBF1DC!important;color:#4E4A8C!important}
+.tvm .tve-head h1 .ti{color:var(--gold)}
+
+/* Bars */
+.tvm-bar{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+.tvm-bar .tvl-search{flex:1 1 260px;max-width:420px}
+.tvm-bar .hint{flex:1 1 240px}
+.tvm-searching .tvm-grip,.tvm-searching .tvm-arrows{visibility:hidden}
+.tvm-savebar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FBF1DC;border:1px solid #FFE9A3;color:#4E4A8C;border-radius:12px;padding:8px 12px;margin-bottom:14px;font-size:13.5px;font-weight:600}
+.tvm-savebar[hidden]{display:none}
+.tvm-savebar>.ti{font-size:20px}
+.tvm-savebar>span{flex:1 1 200px}
+.tvm-savebar form{margin:0}
+
+/* Small icon buttons, drag handle, arrows */
+.tvm-ib{all:unset;box-sizing:border-box;width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;transition:background-color .15s,color .15s,border-color .15s;flex:none}
+.tvm-ib:hover,.tvm-ib:focus-visible{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+.tvm-ib:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.tvm-ib[disabled]{opacity:.35;cursor:default;pointer-events:none}
+.tvm-ib-del:hover,.tvm-ib-del:focus-visible{background:#E04646;border-color:#E04646}
+.tvm-arrows{display:inline-flex;gap:4px;flex:none}
+.tvm-grip{all:unset;box-sizing:border-box;cursor:grab;color:#A8A29A;font-size:18px;width:28px;height:30px;display:inline-flex;align-items:center;justify-content:center;border-radius:8px;touch-action:none;flex:none;transition:background-color .15s,color .15s}
+.tvm-grip:hover,.tvm-grip:focus-visible{background:var(--burgundy);color:#fff}
+.tvm-sorting,.tvm-sorting *{cursor:grabbing!important;user-select:none}
+.tvm-dragging{opacity:.55;outline:2px dashed var(--gold);outline-offset:2px}
+.tvm-num{min-width:26px;height:26px;padding:0 6px;border-radius:20px;background:var(--sand);color:var(--ink-2);font-size:12px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;flex:none}
+
+/* Segmented choice */
+.tvm-acc-form{display:grid;gap:16px;padding:0}
+.tvm-acc-form [data-local],.tvm-acc-form [data-ftp]{display:grid;gap:16px}
+.tvm-acc-form label.f{display:grid;gap:6px;margin:0}
+.tvm-acc-form .hint{margin:-8px 0 0}
+.tvm-acc-form .tve-toggle{justify-content:flex-start}
+/* The two kinds: equal cards side by side, a radio in the site's colours. */
+.tvm-seg{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tvm-seg label{display:flex;align-items:center;gap:10px;padding:12px 14px;border:1px solid #EFE3C2;border-radius:12px;cursor:pointer;font-weight:700;font-size:14px;background:#fff;transition:border-color .15s,background .15s}
+.tvm-seg label:hover{border-color:#E0A800}
+.tvm-seg input{appearance:none;-webkit-appearance:none;width:20px;height:20px;margin:0;border-radius:50%;border:2px solid #C9C2B2;background:#fff;flex:none;display:grid;place-items:center;cursor:pointer;box-shadow:none}
+.tvm-seg input::before{content:"";width:10px;height:10px;border-radius:50%;background:transparent;margin:0;transition:background .15s}
+.tvm-seg input:checked{border-color:#2B2A6E}
+.tvm-seg input:checked::before{background:#2B2A6E}
+.tvm-seg input:focus{outline:none;box-shadow:0 0 0 3px rgba(255,210,63,.35)}
+.tvm-seg label:has(input:checked){border-color:#2B2A6E;background:#F0EFFB;color:#2B2A6E}
+@media(max-width:520px){.tvm-seg{grid-template-columns:1fr}}
+.tvm-two{display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:12px}
+.tvm-acc-warn{color:#E04646;font-weight:600}
+.tve-dialog:has(.tvm-acc-form){width:min(560px,100%);max-height:calc(100vh - 40px);overflow-y:auto}
+[data-local][hidden],[data-ftp][hidden],[data-ftp-pass][hidden]{display:none}
+.tvm-seg input,.tvm-seg input:checked{background:#fff!important;box-shadow:none}
+.tvm-seg input:checked{border-color:#2B2A6E!important}
+.tvm-seg input:checked::before{background:#2B2A6E!important;width:10px!important;height:10px!important;margin:0!important;border-radius:50%!important}
+#hmScheme{grid-template-columns:repeat(3,1fr)}
+@media(max-width:520px){#hmScheme{grid-template-columns:1fr}}
+
+/* ---------- «السلايدر» (manage-slider.js). These styles were missing: the screen showed as an unordered heap. ---------- */
+.tvs-hero{position:relative;min-height:230px;border-radius:18px;overflow:hidden;display:flex;align-items:center;justify-content:center;text-align:center;margin:0 0 14px;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+.tvs-hero[hidden]{display:none}
+.tvs-hero .bg{position:absolute;inset:0;background-size:cover!important;background-position:center!important}
+.tvs-hero .shade{position:absolute;inset:0;background:rgba(15,14,45,.55)}
+.tvs-hero .tex{position:absolute;inset:0;background:radial-gradient(circle at 20% 20%,rgba(255,255,255,.07),transparent 40%)}
+.tvs-hero .ct{position:relative;padding:22px 28px;display:grid;justify-items:center;gap:8px;max-width:640px}
+.tvs-hero .kick{display:inline-flex;align-items:center;gap:6px;font:600 12px 'Baloo Bhaijaan 2',Cairo,sans-serif;background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.3);padding:3px 12px;border-radius:999px}
+.tvs-hero h2{margin:0;font:700 clamp(20px,2.4vw,30px)/1.45 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#fff}
+.tvs-hero p{margin:0;font:400 14px/1.8 'Baloo Bhaijaan 2',Cairo,sans-serif;opacity:.92}
+.tvs-hero .who{display:inline-flex;align-items:center;gap:8px;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvs-hero .who .av{width:30px;height:30px;border-radius:50%;overflow:hidden;background:#E2457A;display:flex;align-items:center;justify-content:center;font-size:11px;border:1.5px solid #FFD23F}
+.tvs-hero .who .av img{width:100%;height:100%;object-fit:cover}
+.tvs-hero .who .sk-t{color:#FFD23F}.tvs-hero .who .sk-n{color:#fff}
+.tvs-hero .btns{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:4px}
+.tvs-hero .b1,.tvs-hero .b2{display:inline-flex;align-items:center;gap:6px;padding:7px 16px;border-radius:10px;font:700 13px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvs-hero .b1{background:#E0A800;color:#1C1C1C}.tvs-hero .b2{border:1px solid rgba(255,255,255,.55)}
+.tsl-strip-w{display:flex;gap:10px;align-items:stretch;margin:0 0 14px}
+.tsl-strip{list-style:none;margin:0;padding:2px;display:flex;gap:10px;overflow-x:auto;flex:1;scrollbar-width:thin}
+.tsl-item{flex:none;width:170px;display:grid;gap:5px}
+.tsl-th{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:flex-end;height:96px;border-radius:12px;overflow:hidden;background-size:cover!important;background-position:center!important;padding:8px;border:2px solid transparent}
+.tsl-th::before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(0,0,0,.82) 0%,rgba(0,0,0,.5) 45%,transparent 85%)}
+.tsl-th b{position:relative;color:#fff!important;text-shadow:0 1px 3px rgba(0,0,0,.6);font:700 12.5px/1.5 'Baloo Bhaijaan 2',Cairo,sans-serif;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tsl-item.sel .tsl-th{border-color:#E0A800;box-shadow:0 0 0 2px rgba(255,210,63,.35)}
+.tsl-item.off .tsl-th{opacity:.5}
+.tsl-badge{position:absolute;top:6px;inset-inline-start:6px;font:700 10.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;padding:1px 8px;border-radius:999px;background:#fff;color:#E2457A}
+.tsl-badge.sch{color:#4E4A8C;background:#FBF1DC}
+.tsl-acts{display:flex;gap:4px;justify-content:center}
+.tsl-acts .tvm-grip{height:26px;cursor:grab}
+.tsl-acts button:not(.tvm-grip){all:unset;cursor:pointer;width:28px;height:26px;border-radius:7px;display:flex;align-items:center;justify-content:center;color:#6B6690;border:1px solid #EFE3C2;background:#fff;font-size:15px}
+.tsl-acts button:hover{background:#E2457A;border-color:#E2457A;color:#fff}
+.tsl-acts button.del:hover{background:#E04646;border-color:#E04646}
+.tsl-add{all:unset;cursor:pointer;flex:none;width:96px;border-radius:12px;border:2px dashed #D9CFB8;display:grid;place-content:center;justify-items:center;gap:4px;color:#E2457A;font:700 13px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tsl-add i{font-size:24px}.tsl-add:hover{border-color:#E0A800;background:#FFFDF6}
+.tsl-form .tve-body{display:grid;gap:14px}
+.tsl-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.tsl-two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media(max-width:700px){.tsl-two{grid-template-columns:minmax(0,1fr)}}
+.tsl-img{display:flex;gap:8px;flex-wrap:wrap}.tsl-img input{flex:1 1 220px}
+.tsl-find{position:relative}
+.tsl-results{position:absolute;inset-inline:0;top:calc(100% + 4px);z-index:50;margin:0;padding:6px;list-style:none;background:#fff;border:1px solid #EFE3C2;border-radius:12px;box-shadow:0 12px 28px rgba(0,0,0,.14);max-height:320px;overflow:auto}
+.tsl-results li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font:600 13.5px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tsl-results li i{color:#E0A800;font-size:17px}.tsl-results li small{margin-inline-start:auto;color:#6B6690;font-weight:400}
+.tsl-results li.act,.tsl-results li:hover{background:#FFFDF6}.tsl-results li.none{cursor:default;color:#6B6690}
+.tsl-more{border:1px solid #EFE3C2;border-radius:12px;padding:0}
+.tsl-more summary{cursor:pointer;padding:10px 14px;font:700 13.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#E2457A;display:flex;align-items:center;gap:6px}
+.tsl-more-b{display:grid;gap:14px;padding:4px 14px 14px}
+.tsl-sw{width:16px;height:16px;border-radius:50%;display:inline-block;border:1px solid rgba(0,0,0,.15)}
+.tsl-save{position:sticky;bottom:12px;z-index:60;display:flex;align-items:center;gap:10px;flex-wrap:wrap;background:#FBF1DC;border:1px solid #FFE9A3;color:#4E4A8C;border-radius:14px;padding:10px 14px;margin-top:14px;box-shadow:0 8px 20px rgba(0,0,0,.12);font:600 13.5px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tsl-save>span{flex:1}
+.tsl-auto{display:grid;gap:10px;background:#FFFDF6;border:1px solid #FFE9A3;border-radius:14px;padding:14px;margin:0 0 14px}
+/* Only the notice's own heading: «.tsl-auto b» also coloured the slides' titles brown on their pictures. */
+.tsl-auto > div > b,.tsl-auto > b{display:flex;align-items:center;gap:6px;color:#4E4A8C;font:700 14px 'Baloo Bhaijaan 2',Cairo,sans-serif}.tsl-auto p{margin:4px 0 0}
+.tsl-auto-list{display:flex;gap:8px;overflow-x:auto}.tsl-auto-list .tsl-th{width:150px;height:84px;cursor:default;flex:none}
+/* Choice buttons (السلايدر, الدعاة …): a row of buttons, the chosen one green. They were styled for another structure. */
+.tsl-seg,.tvm-seg:has(> button){display:inline-flex;gap:6px;flex-wrap:wrap}
+.tsl-seg button,.tvm-seg > button{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:7px 14px;border-radius:10px;border:1px solid #EFE3C2;background:#fff;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}
+.tsl-seg button:hover,.tvm-seg > button:hover{border-color:#E0A800}
+.tsl-seg button.on,.tvm-seg > button.on{background:#2B2A6E;border-color:#2B2A6E;color:#fff}
+
+/* ---------- «نسخ القالب» (manage-versions.js). These styles were missing: boxes overlapped and touched their edges. ---------- */
+.tvm-info{display:flex;align-items:flex-start;gap:12px;background:#F0EFFB;border:1px solid #CFE6D8;border-radius:14px;padding:14px 16px;margin:0 0 14px;color:#2B2A6E}
+.tvm-info>.ti{flex:none;font-size:24px;color:#2B2A6E;margin-top:2px}
+.tvm-info p{margin:0 0 6px;font:400 13.5px/1.9 'Baloo Bhaijaan 2',Cairo,sans-serif}.tvm-info p:last-child{margin:0}
+.tvm-versions{display:grid;gap:12px}
+.tvm-ver{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:16px;padding:16px 18px;margin:0}
+.tvm-ver.active{border-color:#2B2A6E;box-shadow:0 0 0 1px #2B2A6E inset}
+.tvm-ver-n{display:grid;justify-items:center;gap:4px;min-width:56px;color:#6B6690;font:700 11.5px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm-ver-n .ti{font-size:30px;color:#E0A800}.tvm-ver.active .tvm-ver-n .ti{color:#2B2A6E}
+.tvm-ver-b{min-width:0;display:grid;gap:4px}
+.tvm-ver-b h2{margin:0;display:flex;align-items:center;flex-wrap:wrap;gap:8px;font:700 16px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}
+.tvm-ver-b .hint{margin:0;font-size:12.5px;line-height:1.8}
+.tvm-ver-a{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.tvm-badge{display:inline-flex;align-items:center;gap:4px;padding:2px 10px;border-radius:999px;font:700 11.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;background:#F1ECDF;color:#6B6690}
+.tvm-badge.on{background:#2B2A6E;color:#fff}.tvm-badge.off{background:#F3E1E1;color:#E2457A}.tvm-badge.sch{background:#FBF1DC;color:#4E4A8C}
+.tvm-savebar{margin:0 0 14px;padding:12px 16px;border-radius:14px}
+.tvm-savebar .tve-btn{white-space:nowrap}
+@media(max-width:700px){.tvm-ver{grid-template-columns:auto minmax(0,1fr)}.tvm-ver-a{grid-column:1/-1;justify-content:flex-start}}
+
+/* ---------- Shared parts of «إعدادات الموقع» that had no styles at all (the screens showed as unordered heaps). ---------- */
+/* Two columns of cards (الرئيسية والقائمة …), one on narrow screens. */
+.tvm-split{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:start}
+.tvm-split>.tve-card{margin:0}
+@media(max-width:1500px){.tvm-split{grid-template-columns:minmax(0,1fr)}}
+/* Ordered rows (أجزاء الرئيسية، القائمة، دروس السلسلة، التخصصات): grip, number, content, controls, each with room. */
+.tvm-rows,.tvm-lessons{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.tvm-r,.tvm-lesson{display:flex;align-items:center;gap:10px;padding:8px 10px;border:1px solid #EFE3C2;border-radius:12px;background:#fff;min-width:0}
+.tvm-r.off{opacity:.6;background:#FFFDF6}
+.tvm-r .tve-toggle{margin:0;flex:none}
+.tvm-ri{flex:none;font-size:19px;color:#E0A800}
+.tvm-rl{flex:1;min-width:0;font:700 14px/1.5 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm-cnt-in{display:inline-flex;align-items:center;gap:6px;flex:none;font:600 12px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#6B6690}
+.tvm-cnt-in input{width:62px;padding:4px 8px;text-align:center}
+.tvm-mf{flex:1;min-width:0;display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:8px}
+.tvm-mf input{min-width:0;width:100%}
+@media(max-width:600px){.tvm-mf{grid-template-columns:minmax(0,1fr)}}
+.tvm-lesson-wait{padding:14px;border:1px dashed #D9CFB8;border-radius:12px;color:#6B6690;font:400 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;text-align:center}
+.tvm-lth{flex:none;width:64px;height:40px;border-radius:8px;background:#F1ECDF center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#E0A800;font-size:18px}
+.tvm-lt{flex:1;min-width:0;display:grid;gap:2px}
+.tvm-lt b{font:700 13.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tvm-lt small{display:flex;align-items:center;gap:5px;flex-wrap:wrap;color:#6B6690;font:400 12px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm-lt small i{color:#E0A800}.tvm-lt input{width:100%}
+.tvm-st{font-style:normal;color:#4E4A8C;background:#FBF1DC;padding:0 8px;border-radius:999px}
+/* Social links (الرئيسية والقائمة). */
+.tvm-social{display:grid;gap:8px}
+.tvm-soc{display:grid;grid-template-columns:24px 110px minmax(0,1fr);align-items:center;gap:10px;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}
+.tvm-soc i{font-size:20px;color:#E2457A}.tvm-soc input{min-width:0;width:100%}
+@media(max-width:600px){.tvm-soc{grid-template-columns:24px minmax(0,1fr)}.tvm-soc input{grid-column:1/-1}}
+/* الدعاة: a grid of cards, each with its order, the photo and name, and its counts. */
+.tvm-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:12px}
+.tvm-card{display:grid;gap:10px;align-content:start;padding:12px 14px;border:1px solid #EFE3C2;border-radius:14px;background:#fff;min-width:0}
+.tvm-card:hover{border-color:#E0A800}
+.tvm-sk-top{display:flex;align-items:center;gap:6px}
+.tvm-sk-top .tvm-arrows{margin-inline-start:auto}
+.tvm-sk-who{display:flex;align-items:center;gap:10px;min-width:0}
+.tvm-av{flex:none;width:52px;height:52px;border-radius:50%;overflow:hidden;background:#E2457A;color:#FFE69A;display:flex;align-items:center;justify-content:center;font:700 14px 'Baloo Bhaijaan 2',Cairo,sans-serif;border:2px solid #fff;box-shadow:0 0 0 1.5px #E0A800}
+.tvm-av img{width:100%;height:100%;object-fit:cover;object-position:top}
+.tvm-av.big{width:72px;height:72px;font-size:18px}
+.tvm-sk-name{min-width:0;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font:700 14.5px/1.5 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tvm-cnt{display:inline-flex;align-items:center;gap:4px;font-size:11.5px}.tvm-cnt b{font-weight:700}
+.tvm-none{color:#A8A29A;font:400 12px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm-preview{display:flex;align-items:center;gap:12px;padding:12px;border-radius:12px;background:#FFFDF6;border:1px solid #EFE3C2}
+/* السلاسل: the list's picture, name and parts. */
+.tvm-th{background-size:cover!important;background-position:center!important}
+.tvm-link{all:unset;cursor:pointer;font:700 14px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}.tvm-link:hover{color:#E2457A;text-decoration:underline}
+.tvm-parts{display:flex;flex-wrap:wrap;gap:6px}
+.tvm-img{min-height:120px;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;border:2px dashed #D9CFB8;border-radius:12px;background:#FFFDF6 center/cover no-repeat;color:#6B6690;font:400 12.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;cursor:pointer}
+/* حسابات الملفات. */
+.tvm-acc{display:grid;gap:12px}
+.tvm-acc-i{margin:0;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:14px;padding:16px 18px}
+.tvm-acc-i .ic{width:44px;height:44px;border-radius:12px;background:#FFFDF6;color:#E0A800;display:flex;align-items:center;justify-content:center;font-size:22px}
+.tvm-acc-i .tx h2{margin:0 0 2px;font:700 16px/1.5 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}.tvm-acc-i .tx .hint{margin:0;overflow-wrap:anywhere}
+.tvm-acc-i .acts{display:flex;gap:8px;align-items:center}
+@media(max-width:600px){.tvm-acc-i{grid-template-columns:auto minmax(0,1fr)}.tvm-acc-i .acts{grid-column:1/-1;justify-content:flex-end}}
+/* «الرجوع إلى الشكل السابق»: the counts. */
+.tvm-revert-n{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+/* Confirmation window and short messages, shared by every screen. */
+.tvm-modal .tve-dialog{max-width:520px;width:94vw}
+.tvm-confirm{display:flex;align-items:center;gap:10px;margin:0 0 10px}
+.tvm-confirm i{font-size:26px;color:#E0A800}.tvm-confirm.danger i{color:#E04646}
+.tvm-confirm h2{margin:0;font:700 17px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tvm-confirm-b{display:grid;gap:8px;font:400 13.5px/1.9 'Baloo Bhaijaan 2',Cairo,sans-serif;margin:0 0 14px}
+.tvm-confirm-b p{margin:0}
+.tve-btn.tvm-danger{background:#E04646;border-color:#E04646;color:#fff}.tve-btn.tvm-danger:hover{background:#8E1D17}
+.tvm-toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);z-index:100001;background:#2B2A6E;color:#fff;padding:10px 18px;border-radius:12px;font:600 13.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;box-shadow:0 10px 26px rgba(0,0,0,.25);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;max-width:90vw}
+.tvm-toast.on,.tvm-toast.show{opacity:1;transform:translateX(-50%)}
+.tvm-toast.bad{background:#E04646}
+.tvm-picked{margin:0 0 8px}
+.tvi-mode select{min-width:260px}
+
+/* ---------- «عن الجمعية» (manage-about.js): the form beside the page as visitors see it ---------- */
+.tab-split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+@media (max-width:1100px){.tab-split{grid-template-columns:1fr}}
+.tab-form{display:grid;gap:14px;min-width:0}
+.tab-prev-col{position:sticky;top:46px;min-width:0}
+.tab-prev-label{display:flex;align-items:center;gap:6px;font:700 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#6B6690;margin:0 4px 8px}
+.tab-prev{background:#FFFDF6;border:.5px solid #EFE3C2;border-radius:16px;padding:18px;max-height:calc(100vh - 120px);overflow:auto;position:relative;line-height:2;font-size:15px}
+.tab-prev img{max-width:100%;height:auto}
+.tab-prev .tw-ab-modal{position:absolute;border-radius:16px}
+.tab-logo{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.tab-logo-img{width:72px;height:72px;border-radius:50%;background:#FFF4D9;border:2px solid #E0A800;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#9CA3AF;font-size:26px;flex:none}
+.tab-logo-img img{width:100%;height:100%;object-fit:contain;background:#fff}
+.tab-cards,.tab-facts{list-style:none;margin:0 0 12px;padding:0;display:grid;gap:8px}
+.tab-card{border:.5px solid #EFE3C2;border-radius:12px;background:#fff}
+.tab-card.open{border-color:#E0A800;box-shadow:0 4px 14px rgba(122,31,31,.06)}
+.tab-card-h{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
+.tab-card-h b{flex:1;min-width:0;font:700 14px 'Baloo Bhaijaan 2',Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tab-card-h .tve-btn.icon{flex:none}
+.tab-card.open .tab-card-h [data-open] i{transform:rotate(180deg)}
+.tab-ic{width:32px;height:32px;border-radius:50%;background:#2B2A6E;color:#fff;display:flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+.tab-tag{flex:none;font:600 11px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E;background:#ECEBFA;border-radius:999px;padding:1px 8px}
+.tab-card-b{display:grid;gap:10px;padding:4px 12px 14px;border-top:.5px solid #F6EDD3}
+.tab-card-b textarea{min-height:110px}
+.tab-card-img{width:84px;height:56px;object-fit:cover;border-radius:8px;border:.5px solid #EFE3C2}
+.tab-icons{display:flex;flex-wrap:wrap;gap:6px}
+.tab-icons button{width:38px;height:38px;border-radius:50%;border:.5px solid #EFE3C2;background:#fff;color:#6B6690;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tab-icons button:hover{border-color:#E0A800;color:#E2457A}
+.tab-icons button.on{background:#2B2A6E;border-color:#2B2A6E;color:#fff}
+.tab-fact{display:grid;grid-template-columns:auto minmax(90px,.7fr) minmax(0,1.6fr) auto auto;align-items:center;gap:8px;border:.5px solid #EFE3C2;border-radius:12px;background:#fff;padding:6px 8px}
+.tab-fact input[type=text]{min-width:0}
+.tab-fact .tve-toggle{white-space:nowrap;font-size:12.5px}
+@media (max-width:640px){.tab-fact{grid-template-columns:auto 1fr auto auto}.tab-fact input[data-f="value"]{grid-column:2 / -1}}
+/* The preview stays in the light mode of the dashboard, whatever the device's mode. */
+.tab-prev .tw-ab,.tab-prev .tw-ab-modal{--ab-sand:#FFF4D9;--ab-ink:#2B2A6E;--ab-ink2:#6B6690;--ab-line:#EFE3C2;--ab-card:#fff}
+.tab-prev .tw-ab-title{color:#E2457A!important}
+.tab-prev .tw-ab-facts strong{color:#E2457A}
+.tab-prev .tw-ab-copy-btn{background:#fff;color:#6B6690}
+.tab-prev .tw-ab-btn.alt{color:#E2457A!important;border-color:#E2457A}
+.tab-prev .tw-ab-dlg h3{color:#E2457A}
+/* السلايدر: the preview is the site's own slide (assets/site/slides.js), arrows and pause shown to judge the spacing. */
+.tsl-preview{margin:0 0 14px;box-shadow:0 8px 24px rgba(0,0,0,.12);border-radius:22px}
+.tsl-preview[hidden]{display:none}
+.tsl-preview .hero{cursor:default}
+.tsl-preview .arr,.tsl-preview .pause{pointer-events:none}
+.tsl-preview .who .av{overflow:hidden}.tsl-preview .who .av img{width:100%;height:100%;object-fit:cover}
+.tsl-color{box-sizing:border-box;display:inline-flex;align-items:center;gap:6px;padding:0 12px 0 8px;height:33px;border-radius:10px;border:1px solid #EFE3C2;background:#fff;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E;cursor:pointer}
+.tsl-color:hover{border-color:#E0A800}
+.tsl-color.on{border-color:#2B2A6E;box-shadow:0 0 0 1px #2B2A6E}
+.tsl-color input{width:20px;height:20px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+.tsl-color input::-webkit-color-swatch-wrapper{padding:0}.tsl-color input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.15);border-radius:50%}
+.tsl-seg button.on .tsl-sw{border-color:#fff}
+.tsl-look .hint:empty{display:none}.tsl-look .hint{margin:0}
+/* «الرئيسية والقائمة» rows: the field and the small buttons beside it share one height. */
+.tvm-r{align-items:center}
+.tvm-r input[type=text],.tvm-r input[type=url],.tvm-r input[type=number]{min-height:36px;height:36px;padding-block:4px}
+.tvm-r .tvm-ib,.tvm-r .tvm-grip{width:36px;height:36px}
+/* «مظهر الشريحة»: three groups (text, buttons, background), each with its heading, divided by a line; every choice
+   one height, side by side or wrapping, never stretched to its neighbour's height. */
+.tsl-look{gap:0 !important;padding-top:0 !important}
+.tsl-grp{display:grid;gap:12px;padding:16px 0;border-top:1px solid #F6EDD3}
+.tsl-grp:first-child{border-top:0;padding-top:8px}
+.tsl-grp h4{margin:0;display:flex;align-items:center;gap:8px;font:700 14px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}
+.tsl-grp h4 i{width:28px;height:28px;border-radius:8px;background:#FFFDF6;color:#E0A800;display:inline-flex;align-items:center;justify-content:center;font-size:16px}
+.tsl-grp-b{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:14px 28px;align-items:start}
+.tsl-grp-b .f.wide{grid-column:1/-1}
+.tsl-look .f{display:grid;gap:7px;align-content:start}
+.tsl-look .f>span:first-child{font:600 12.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#6B6690}
+.tsl-look .tsl-seg{align-items:center;align-content:flex-start}
+.tsl-look .tsl-seg button,.tsl-look .tsl-color{height:36px;padding:0 12px;box-sizing:border-box;align-self:center}
+.tsl-look .tsl-seg button i{font-size:16px}
+/* A colour choice keeps a light ring, so it still shows on the green of the chosen button. */
+.tsl-look .tsl-sw{width:16px;height:16px;box-shadow:0 0 0 2px #fff,0 0 0 3px rgba(0,0,0,.12)}
+.tsl-look .tsl-sw.dim{background:linear-gradient(rgba(15,14,45,var(--a)),rgba(15,14,45,var(--a))),linear-gradient(135deg,#E0A800,#E2457A)}
+.tsl-look .hint{margin:0;padding-top:4px}
+/* Slider preview: as on a computer or as on a phone (owner's request: the text's place on phones is set apart). */
+.tsl-pv-mode{display:inline-flex;gap:4px;padding:3px;margin:0 0 8px;border-radius:10px;background:#F4EEE2;border:.5px solid #EFE3C2}
+.tsl-pv-mode button{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:8px;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#6B6690}
+.tsl-pv-mode button.on{background:#fff;color:#E2457A;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.tsl-pv-mode button:focus-visible{outline:2px solid #E0A800}
+.tsl-preview.phone{max-width:375px;margin-inline:auto;border-radius:16px}
+.tsl-look .f > span .ti{color:#E0A800;vertical-align:-2px}
+.tsl-pv-mode[hidden]{display:none}
+/* «نسخ القالب»: the area to drop the new theme zip on (or click to choose it); lit while a file is dragged over the
+   screen; while uploading, a gold bar fills it (--p, the share sent). */
+.tvm-drop{all:unset;box-sizing:border-box;cursor:pointer;position:relative;overflow:hidden;display:grid;justify-items:center;gap:4px;width:100%;margin:0 0 14px;padding:22px 16px;border:2px dashed #D9CBA8;border-radius:16px;background:#FFFDF6;color:#6B6690;text-align:center;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif;transition:border-color .15s,background .15s,transform .15s}
+.tvm-drop > *{position:relative}
+.tvm-drop i{font-size:34px;color:#E0A800;transition:transform .2s}
+.tvm-drop b{font-size:15px;color:#E2457A}
+.tvm-drop span{font-size:13px}
+.tvm-drop:hover,.tvm-drop:focus-visible{border-color:#E0A800;background:#FBF3DF}
+.tvm-drop.over{border-color:#2B2A6E;border-style:solid;background:#ECEBFA;transform:scale(1.01)}
+.tvm-drop.over i{transform:translateY(-3px) scale(1.12);color:#2B2A6E}
+.tvm-drop.busy{cursor:progress;border-style:solid;border-color:#E0A800}
+.tvm-drop.busy::before{content:"";position:absolute;inset:0 0 0 auto;width:var(--p,0%);background:rgba(255,210,63,.18);transition:width .3s}
+.tvm-drop.busy span{visibility:hidden}
+
+/* «خيارات الموقع» (manage-options.js) */
+.tvo-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:16px;align-items:start}
+.tvo-grid .tve-card{margin:0}
+.tvo-pic{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.tvo-th{width:96px;height:96px;flex-shrink:0;border-radius:14px;border:1px solid var(--line);background:#FFF8E6 center/contain no-repeat}
+.tvo-th.empty{background-image:repeating-linear-gradient(45deg,#F4EEDC 0 8px,#FFF8E6 8px 16px)}
+[data-th="share"]{width:160px;height:84px;background-size:cover}
+.tvo-test{font-size:13px;display:inline-flex;align-items:flex-start;gap:6px;line-height:1.6}
+.tvo-test.ok{color:#1E8C55}.tvo-test.bad{color:#B42318}
+.tvo-test .ti{font-size:17px;margin-top:2px}
+.tvo-how{font-size:13px;color:var(--ink-2)}
+.tvo-how summary{cursor:pointer;font-weight:700;color:var(--ink)}
+.tvo-how ol{margin:8px 0 0;padding-inline-start:20px;display:grid;gap:4px}
+.tvo-how code{background:#F4EEDC;padding:1px 6px;border-radius:6px}
+.tve-btn.pri.tvo-dirty{box-shadow:0 0 0 3px rgba(224,168,0,.35)}
+.tvm-options textarea{resize:vertical}

@@ -1,0 +1,311 @@
+/* Shared hover and focus states for every page.
+   Rule: the hover colour must always contrast with the text on it.
+   - Dark buttons (burgundy / green) switch to the other site colour, text stays white.
+   - Gold buttons get a lighter gold, text stays dark.
+   - Light buttons (white / outline / tinted) fill with burgundy, text turns white. */
+
+a, button, .btn, .sbtn, [role="button"] { transition: background-color .15s, color .15s, border-color .15s, filter .15s; }
+
+:focus-visible { outline: 2px solid var(--gold, #C9A24A); outline-offset: 2px; }
+
+/* Dark burgundy buttons -> green */
+.btn-primary:hover, .tr .pb:hover, .qcard .cat:hover, .head .cat:hover,
+.file .n:hover { background: var(--green, #1F6B45); color: #fff; }
+
+/* Dark green buttons -> burgundy */
+.sbtn.d:hover, .chips button.on:hover, .flist button.on:hover { background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff; }
+
+/* Gold buttons -> lighter gold, dark text */
+.btn-gold:hover, .search button:hover, .ask a:hover,
+.resume-pill:hover, .rbtn.close:hover { background: var(--gold-l, #DDBB66); color: #1C1C1C; filter: none; }
+
+/* Light / outline buttons -> burgundy with white text */
+.btn-line:hover, .btn-ghost:hover, .btn-share:hover, .sbtn.r:hover,
+.filters button:not(.on):hover, .helpful button:hover, .chips button:not(.on):hover,
+.tag:hover, .side .chip:hover, .chip:hover, .tsh-x:hover {
+  background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff;
+}
+.chips button:not(.on):hover .sk-t, .chips button:not(.on):hover .sk-n, .chips button:not(.on):hover .sk-r { color: #fff; }
+
+/* Copy-link button in the share sheet */
+.tsh-copy button:hover { background: var(--green, #1F6B45); }
+
+/* Cards and rows: a light tint, text stays dark */
+.nextprev a:hover { background: var(--cream-l, #FBF6EA); }
+.lsearch:focus-within, .csearch input:focus { border-color: var(--gold, #C9A24A); }
+
+/* Audio bar (dark background): lighter translucent fills, text stays white */
+.tap .tap-sp:hover { background: rgba(255, 255, 255, .24); }
+
+/* Footer: "عن الجمعية" on the right, social icons on the left. */
+.ft { justify-content: flex-start !important; align-items: center; }
+/* The footer's contents line up with the page (1180px, as the header and the page): its colour stays full width. */
+.ft { padding-inline: max(18px, calc((100% - 1180px) / 2 + 18px)) !important; }
+/* The header in one piece (owner's request): no line between its two rows, no separate darker band behind the menu,
+   and nothing between the menu and the gold line (the menu's sideways scrollbar is hidden in every browser, also in
+   dark mode, where it showed as a dark strip). The menu that follows on scrolling keeps its own background. */
+.hdr { display: flow-root; }
+.hdr .nav { background: transparent; border-top: 0; scrollbar-width: none; -ms-overflow-style: none; }
+.hdr .nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.gold-line { display: block; margin: 0; }
+.ft a.ft-about { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; color: #fff; }
+.ft a.ft-about i { font-size: 18px; color: var(--gold-l, #E9C96A); }
+.ft a.ft-about:hover { opacity: 1; color: var(--gold-l, #E9C96A); }
+
+/* Header on phones: the search box stays beside the site name on one row. */
+@media (max-width: 620px) {
+  .hdr-top { flex-wrap: nowrap !important; gap: 10px; padding: 10px 12px !important; }
+  .hdr-top .logo { flex: none; gap: 7px; }
+  .logo-drop { height: 40px !important; }
+  .logo-name { font-size: 16px !important; }
+  .logo-sub { font-size: 11px !important; }
+  .hdr-top .search { flex: 1 1 auto !important; min-width: 0 !important; }
+  .hdr-top .search input { min-width: 0; font-size: 12px; height: 34px; }
+  .hdr-top .search button { padding: 0 10px; }
+}
+
+/* Play / pause on gold buttons: white icon; hover keeps it white on a deeper gold. */
+.tap .tap-pp, .tr.now .pb, .listen .big, .plyr__control--overlaid { color: #fff !important; }
+.tap .tap-pp:hover, .tr.now .pb:hover, .listen .big:hover { background: var(--gold-d, #B18A33) !important; color: #fff !important; }
+
+/* Video cards: hollow white play mark, darker veil on hover, corners stay as they are. */
+.vc .th{transition:none !important}
+.vc:hover .th{border-radius:12px !important}
+.vc .th .play{background:rgba(0,0,0,.55) !important}
+.vc .th .play span{background:transparent !important;border:2px solid #fff;color:#fff !important;width:54px !important;height:54px !important;font-size:26px !important}
+.vc .th .play span i{margin-inline-start:-2px}
+
+/* Series listen box: sized by the box itself, not the window, so it never squeezes. */
+.stage{container-type:inline-size}
+.mode{flex-wrap:wrap}
+.mode .pos{white-space:nowrap}
+@container (max-width:560px){
+  .listen{padding:14px 12px !important;min-height:0 !important;gap:10px !important;background:linear-gradient(rgba(var(--night-rgb, 20,6,6),.8),rgba(var(--night-rgb, 20,6,6),.8)),var(--img,var(--burgundy-d, #5A1414)) !important;background-size:cover !important;background-position:center !important}
+  .listen .ph{width:50px !important;height:50px !important;border-width:2px !important}
+  .listen .lt small{font-size:11.5px}
+  .listen .lt b{font-size:15px !important;line-height:1.55 !important}
+  .listen .lt span{font-size:12.5px !important}
+  .listen .big{width:46px !important;height:46px !important;font-size:20px !important}
+  .mode{padding:8px 10px}
+  .mode button{padding:5px 12px}
+}
+
+/* One play mark for every player: a solid circle with the symbol cut out of it.
+   White on dark backgrounds (video thumbnails, audio bar, listen box, video player); burgundy in light lists. */
+.vc .th .play span, .tap .tap-pp, .listen .big, .plyr__control--overlaid, .tr .pb, .mz .mz-pp {
+  --pm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='geometricPrecision'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24a12 12 0 1 0 0-24ZM10.46 7.82Q9.6 7.3 9.6 8.3V15.7Q9.6 16.7 10.46 16.18L16.54 12.52Q17.4 12 16.54 11.48Z'/%3E%3C/svg%3E");
+  -webkit-mask: var(--pm) center / 100% 100% no-repeat; mask: var(--pm) center / 100% 100% no-repeat;
+  border: 0 !important; box-shadow: none !important; padding: 0 !important; border-radius: 50%;
+}
+.vc .th .play span:has(.ti-player-pause), .tap .tap-pp:has(.ti-player-pause), .listen .big:has(.ti-player-pause), .tr .pb:has(.ti-player-pause), .mz .mz-pp:has(.ti-player-pause) {
+  --pm: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' shape-rendering='geometricPrecision'%3E%3Cpath fill-rule='evenodd' d='M12 0a12 12 0 1 0 0 24a12 12 0 1 0 0-24ZM9 7.2h1.3a.8.8 0 0 1 .8.8v8a.8.8 0 0 1-.8.8H9a.8.8 0 0 1-.8-.8V8a.8.8 0 0 1 .8-.8ZM13.7 7.2h1.3a.8.8 0 0 1 .8.8v8a.8.8 0 0 1-.8.8h-1.3a.8.8 0 0 1-.8-.8V8a.8.8 0 0 1 .8-.8Z'/%3E%3C/svg%3E");
+}
+.vc .th .play span > *, .tap .tap-pp > *, .listen .big > *, .plyr__control--overlaid > *, .tr .pb > *, .mz .mz-pp > * { visibility: hidden; }
+.vc .th .play span, .tap .tap-pp, .listen .big, .plyr__control--overlaid { background: #fff !important; }
+/* The white play button turns gold on hover (on its dark background), in both modes. */
+.tap .tap-pp:hover, .listen .big:hover { background: var(--gold-l, #E9C96A) !important; }
+/* On a video's picture the play button stays white, also on hover. */
+.vc:hover .th .play span, .plyr__control--overlaid:hover { background: #fff !important; }
+/* One size in every player (videos, series, uploaded files), whatever order the player's own styles load in. */
+.plyr__control--overlaid { width: 68px !important; height: 68px !important; min-width: 0 !important; }
+@media (max-width: 600px) { .plyr__control--overlaid { width: 56px !important; height: 56px !important; } }
+.tr .pb, .mz .mz-pp { background: var(--burgundy, #7A1F1F) !important; }
+.tr.now .pb, .tr .pb:hover, .mz .mz-pp:hover, .mz .mz-pp:has(.ti-player-pause) { background: var(--green, #1F6B45) !important; }
+/* On a light background (the lists, light mode) the play button turns green on hover. */
+.tr.now .pb:hover { background: var(--green-d, #174F34) !important; }
+
+/* Home swipe arrows: white circle, burgundy chevron; on hover burgundy with a white chevron. */
+.vnext { background: #fff !important; color: var(--burgundy, #7A1F1F) !important; box-shadow: 0 3px 12px rgba(0,0,0,.25) !important; }
+.vnext:hover { background: var(--burgundy, #7A1F1F) !important; color: #fff !important; }
+
+/* A sheikh's photo always stays beside his name, never below it: the row does not wrap and the photo does not shrink;
+   on narrow screens the name gets a little smaller instead. */
+.rc, .who, .by, .author, .row:has(> .av), .tvm-sk-who { flex-wrap: nowrap !important; }
+.rc .ph, .who .mini, .who .av, .by .mini, .author .av, .row > .av, [data-sheikh].mini, [data-sheikh].av, [data-sheikh].mini-av { flex: none !important; }
+.rc > div, .who > span:last-child, .by > span:last-child, .author > div { min-width: 0; }
+@media (max-width: 420px) { .rc b, .who, .by, .author { font-size: .92em; } }
+/* Audio rows: the photo and the name stay on one line; the series label moves to the next line when there is no room. */
+.tr .who { flex-wrap: wrap !important; row-gap: 4px; }
+.tr .who > span:not(.mini) { white-space: nowrap; }
+
+/* Item pages: one clear order. The title first and largest; then the sheikh (photo and name);
+   then the details (category, date) small and quiet, the category as a small chip. */
+main.watch h1#title, .stage .info h1, .bhead .btitle{font-size:24px;font-weight:700;line-height:1.55;color:var(--ink)}
+.channel .ch-name{font-size:15px}
+.channel .ch-meta{font-size:12px;color:var(--ink-2)}
+.desc .meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.desc .meta span{display:inline-flex;align-items:center;padding:1px 10px;border-radius:20px;background:#fff;border:.5px solid var(--line);font-weight:600;font-size:11.5px;color:var(--ink-2)}
+@media(max-width:620px){main.watch h1#title, .stage .info h1, .bhead .btitle{font-size:20px}}
+.sg p:first-child{font-size:14px;font-weight:700;line-height:1.6}
+.sg p:not(:first-child){font-size:12px}
+
+/* One distance (6px) between an icon and its information in every line of data: dates, category, sheikh, the details
+   of a book, the breadcrumbs, the buttons. Each place had its own (a space, a margin, a gap: 5 to 8px). */
+:is(.meta, .top, .art-meta, .crumbs, .dr, .val, .who, .ch-meta, .by, .sub, .info) :is(span, a, button):has(> i.ti:first-child),
+:is(.btn, .sbtn, .art-date, .cat, .acat):has(> i.ti:first-child) { display: inline-flex; align-items: center; gap: 6px; }
+:is(.meta, .top, .art-meta, .crumbs, .dr, .val, .who, .ch-meta, .by, .sub, .info) :is(span, a, button) > i.ti:first-child,
+:is(.btn, .sbtn, .art-date, .cat, .acat) > i.ti:first-child { margin: 0 !important; }
+:is(.meta, .top, .art-meta, .crumbs, .dr, .val, .who, .ch-meta, .by, .sub, .info) :is(div, li):has(> i.ti:first-child) { gap: 6px; }
+
+/* The header's search button (owner's request), the opposite of its white box: gold, white on hover. */
+.hdr .search button { background: var(--gold, #C9A24A) !important; color: #1C1C1C !important; }
+.hdr .search button:hover, .hdr .search button:focus-visible { background: #fff !important; color: var(--burgundy, #7A1F1F) !important; }
+/* Icons and arrows beside headings and in buttons stand in the middle of their line. */
+.sec-h a { display: inline-flex; align-items: center; gap: 4px; }
+:is(h1, h2, h3, a, button, .btn, .sbtn, .chip, .tag) > i.ti { line-height: 1; vertical-align: -0.14em; }
+
+/* Durations: in the audio rows beside the sheikh; on a video's picture at the bottom left, with its type moved to the top
+   right (as on YouTube). Numbers read left to right. */
+.tr .dur { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; color: var(--ink-2, #4B5563); white-space: nowrap; }
+.tr .dur, .vc .th .vdur { direction: ltr; unicode-bidi: isolate; }
+.vc .th .badge { top: 6px !important; right: 6px !important; bottom: auto !important; left: auto !important; }
+.vc .th .vdur { position: absolute; bottom: 6px; left: 6px; background: rgba(0, 0, 0, .82); color: #fff; font-size: 11.5px; font-weight: 600; padding: 1px 6px; border-radius: 5px; line-height: 1.6; }
+
+/* Light mode: the search box is white too, so a thin line marks where the white button starts. */
+.hdr .search button { border-inline-start: 1px solid rgba(0, 0, 0, .12) !important; }
+
+/* The sheikh's name, everywhere it is written (owner's choice): Markazi Text, else Noto Naskh Arabic. The name itself
+   is a little larger and heavier; «الشيخ/» or «د/» and «(رحمه الله)» stay lighter. */
+.sk-t, .sk-n, .sk-r { font-family: "Markazi Text", "Noto Naskh Arabic", Cairo, serif; }
+.sk-n { font-weight: 600; font-size: 1.3em; line-height: 1.2; }
+.sk-t { font-weight: 400; font-size: 1.16em; line-height: 1.2; }
+.sk-r { font-size: 1em !important; line-height: 1.2; }
+/* The box under the video fits what it holds: no gap kept for a description that is empty, no empty box. */
+.desc .meta:has(+ #desc:empty){padding-bottom:0;margin-bottom:0;border-bottom:0}
+.desc:has(> #meta:empty):has(> #desc:empty){display:none}
+/* Book and magazine cards on phones: the read and download buttons keep their round size, side by side; the cover and
+   the title already open the details, so «التفاصيل» steps aside where the card is narrow. */
+.bc .acts .ic{flex:none}
+@media (max-width:420px){.bc .acts{justify-content:center;gap:12px}.bc .acts a.det{display:none}.bc .acts .ic{width:38px;height:38px}}
+/* A consultation's recorded answer (parts/consult.php) and its mark in the list. */
+.box.rec-box h2 i { color: var(--gold, #C9A24A); }
+.rec-video { position: relative; aspect-ratio: 16 / 9; border-radius: 12px; overflow: hidden; background: #000; }
+.rec-video iframe, .rec-video video { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+.rec-audio { display: flex; align-items: center; gap: 12px; }
+.rec-play { flex: none; width: 52px; height: 52px; border-radius: 50%; border: 0; cursor: pointer; background: var(--burgundy, #7A1F1F); color: #fff; font-size: 24px; display: inline-flex; align-items: center; justify-content: center; transition: background .15s; }
+.rec-play:hover { background: var(--green, #1F6B45); }
+.rec-play i { margin-inline-start: -2px; }
+.rec-t { flex: 1; min-width: 0; display: grid; gap: 2px; }
+.rec-t b { font-size: 15px; }
+.rec-t small { color: var(--ink-2, #4B5563); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; }
+.rec-dl { flex: none; width: 40px; height: 40px; border-radius: 50%; border: .5px solid var(--line, #E7E0D0); background: #fff; color: var(--ink-2, #4B5563); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
+.rec-dl:hover { background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff; }
+.qcard .meta .rec { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px; border-radius: 999px; background: var(--green-t, #EAF3EE); color: var(--green, #1F6B45); font-size: 12px; font-weight: 700; }
+/* Book and issue cards on hover: they stay in place, with a gold outline of a whole pixel that cannot vanish. */
+.bc:hover{transform:none!important;border-color:var(--gold, #C9A24A)!important;box-shadow:0 0 0 1px var(--gold, #C9A24A),0 8px 20px rgba(var(--burgundy-rgb, 122,31,31),.08)}
+/* «كل مواد الشيخ» beside a sheikh's name on an item's page (books, consultations, articles, series; videos have their own). */
+.all-sk{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:999px;border:.5px solid var(--line, #E7E0D0);background:#fff;color:var(--burgundy, #7A1F1F);font:700 12.5px Cairo,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle}
+.all-sk:hover{background:var(--burgundy, #7A1F1F);border-color:var(--burgundy, #7A1F1F);color:#fff}
+.all-sk i{font-size:15px}
+/* The icon follows the button's text in both modes and on hover (the info line's rule made it green on any background). */
+.all-sk i,.meta .all-sk i,.info .meta .all-sk i{color:inherit}
+
+/* Placeholders while the page's data loads (0.6.8): an empty list shows three soft cards with a slow shine, until the
+   page is ready (header.php removes .tw-ld at DOMContentLoaded, after the data and the page's own script). */
+.tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{position:relative;min-height:220px;border-radius:16px;overflow:hidden;
+  background:linear-gradient(90deg,var(--sand, #EFE8D9) 0 31.5%,transparent 0 34.25%,var(--sand, #EFE8D9) 0 65.75%,transparent 0 68.5%,var(--sand, #EFE8D9) 0) top/100% 200px no-repeat}
+.tw-ld #pane:empty::after,.tw-ld #list:empty::after,.tw-ld #grid:empty::after,.tw-ld #latest:empty::after,.tw-ld #cards:empty::after,.tw-ld #surahs:empty::after,.tw-ld #view:empty::after,.tw-ld #hVideos:empty::after,.tw-ld #hSeries:empty::after,.tw-ld #hBooks:empty::after,.tw-ld #hAudio:empty::after,.tw-ld #hRecit:empty::after,.tw-ld #hQa:empty::after,.tw-ld #hArts:empty::after,.tw-ld #hMag:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:200% 100%;animation:twShine 1.4s linear infinite}
+@keyframes twShine{from{background-position:150% 0}to{background-position:-50% 0}}
+@media(max-width:700px){.tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{background:linear-gradient(var(--sand, #EFE8D9) 0 0) top/100% 96px no-repeat,linear-gradient(var(--sand, #EFE8D9) 0 0) 0 112px/100% 96px no-repeat}}
+@media(prefers-reduced-motion:reduce){.tw-ld #pane:empty::after,.tw-ld #list:empty::after,.tw-ld #grid:empty::after,.tw-ld #latest:empty::after,.tw-ld #cards:empty::after,.tw-ld #surahs:empty::after,.tw-ld #view:empty::after,.tw-ld #hVideos:empty::after,.tw-ld #hSeries:empty::after,.tw-ld #hBooks:empty::after,.tw-ld #hAudio:empty::after,.tw-ld #hRecit:empty::after,.tw-ld #hQa:empty::after,.tw-ld #hArts:empty::after,.tw-ld #hMag:empty::after{animation:none}}
+
+/* Section titles: the icon as tall as the title's tall letters (ا ل) and centred on them, measured (9 Dec 2026): at
+   1.28em it was 18px against 13px letters and stood out above and below the word; at 1.1em its middle is the middle
+   of the letters (0px) with no shift. Sized in em, so it follows each page's title size; only the leading icon. */
+.sec-h > i.ti{font-size:1.1em;line-height:1;display:inline-flex;flex:none;transform:none}
+
+/* Series cards everywhere (owner's request): the sheikh's name in full (it wraps between words, never cut), the
+   play button a round icon, the same spacing to every edge, and cards of one size in a row. */
+.sercard .top{flex:1;min-height:140px;padding:16px}
+.sercard .top b{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.sercard .bot{padding:12px 16px;gap:10px;min-height:64px;box-sizing:border-box;align-items:center}
+.sercard .bot .nm2{flex:1;min-width:0;line-height:1.55;overflow-wrap:normal;word-break:normal;white-space:normal}
+.sercard .bot .nm2 *{white-space:normal}
+.sercard .bot .mini{flex:none}
+.sercard .bot .play{flex:none;margin-inline-start:auto;width:38px;height:38px;padding:0;gap:0;border-radius:50%;justify-content:center;font-size:17px}
+.sercard .bot .play i{margin:0}
+
+/* Book and magazine cards (owner's request): no «التفاصيل»; «عرض» and «تحميل» share the card's width as two soft
+   buttons, icon only (their names in title / aria-label); without a file «عرض» alone takes the width. */
+.acts.bc-acts { display: flex; align-items: stretch; gap: 8px; margin-top: 10px; padding-top: 10px; }
+.acts.bc-acts .ic { flex: 1 1 0; min-width: 0; width: auto; height: 36px; padding: 0 8px; border-radius: 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+  font-size: 13px; font-weight: 600; white-space: nowrap; background: var(--sand, #F4EEE2); border: .5px solid var(--line, #E7E0D0); color: var(--burgundy, #7A1F1F); opacity: 1; pointer-events: auto; transition: background .15s, color .15s, border-color .15s; }
+.acts.bc-acts .ic i { font-size: 19px; margin: 0 !important; }
+.acts.bc-acts .ic:hover, .acts.bc-acts .ic:focus-visible { background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff; }
+.acts.bc-acts .ic[download] { background: #fff; color: var(--ink-2, #4B5563); }
+.acts.bc-acts .ic[download]:hover, .acts.bc-acts .ic[download]:focus-visible { background: var(--green, #1F6B45); border-color: var(--green, #1F6B45); color: #fff; }
+
+/* One sheikh's site (sheikh_altawhed): no filter by sheikh, writer or author, no «كل مواد الشيخ» (there is one sheikh). */
+#fSheikh, #fWho, #fAuthor, .all-sk, #allBtn { display: none !important; }
+
+/* «جديد» (TawhedNew in sheikhs.js): a small red capsule, white text and icon (owner, 12 Dec 2026: the gold one was hard to see; contrast 5.6:1) with its icon; on a picture in its corner, in a list after the title. */
+.tw-new{display:inline-flex;align-items:center;gap:3px;flex:none;font:500 11px/1 Cairo,sans-serif;padding:4px 8px;border-radius:20px;background:#C62828;color:#fff;border:.5px solid #C62828;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0}
+.tw-new i{font-size:11px;line-height:1}
+.tw-new.on-pic{position:absolute;top:8px;right:8px;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.9)}
+.tw-nl{display:flex;align-items:center;gap:6px;min-width:0}
+.tw-nl>:first-child{min-width:0}
+.tw-new:not(.on-pic){margin-inline-start:6px}.tw-nl>.tw-new{margin:0}
+h2>.tw-new,h3>.tw-new{position:relative;top:-2px}
+
+/* One checkbox everywhere (owner's request, 11 Dec 2026): a rounded box that fills burgundy with a white tick; a dash when
+   only some of a list are chosen; faded when it cannot be changed. */
+input[type=checkbox]{-webkit-appearance:none;appearance:none;box-sizing:border-box;width:18px;height:18px;min-width:18px;margin:0;padding:0;flex:none;
+  border:1.5px solid #BFB6A6;border-radius:5px;background:#fff;box-shadow:none;cursor:pointer;display:inline-grid;place-content:center;
+  vertical-align:middle;position:relative;transition:background-color .15s,border-color .15s}
+input[type=checkbox]::before{content:""!important;display:block;width:12px!important;height:12px!important;margin:0!important;float:none!important;
+  background:#fff;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M5 12.5l4.5 4.5L19 7.5' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% 100% no-repeat;transform:scale(0);transition:transform .12s ease-out}
+input[type=checkbox]:checked,input[type=checkbox]:indeterminate{background:var(--burgundy,#7A1F1F);border-color:var(--burgundy,#7A1F1F)}
+input[type=checkbox]:checked::before,input[type=checkbox]:indeterminate::before{transform:scale(1)}
+input[type=checkbox]:indeterminate::before{-webkit-mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12h12' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E");mask-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12h12' fill='none' stroke='%23000' stroke-width='3.4' stroke-linecap='round'/%3E%3C/svg%3E")}
+input[type=checkbox]:hover:not(:disabled){border-color:#C9A24A}
+input[type=checkbox]:checked:hover:not(:disabled){border-color:var(--burgundy,#7A1F1F);filter:brightness(1.1)}
+input[type=checkbox]:focus{box-shadow:none;outline:none}
+input[type=checkbox]:focus-visible{outline:2px solid #C9A24A;outline-offset:2px}
+input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
+
+/* The play button (owner's request, 11 Dec 2026: «the edge is jagged»): a plain circle, which the browser draws with a smooth
+   edge, and the symbol drawn on top of it. Before, the circle was cut out of the button by a mask on top of its rounded
+   corner, and the two cuts together left a stepped edge. Dark symbol on the white buttons, white on the coloured ones. */
+.vc .th .play span, .tap .tap-pp, .listen .big, .plyr__control--overlaid, .tr .pb, .mz .mz-pp { -webkit-mask: none !important; mask: none !important; border-radius: 50% !important; overflow: hidden; }
+.vc .th .play span, .tap .tap-pp, .listen .big, .tr .pb, .mz .mz-pp { position: relative; }
+.vc .th .play span::after, .tap .tap-pp::after, .listen .big::after, .plyr__control--overlaid::after, .tr .pb::after, .mz .mz-pp::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M10.46 7.82Q9.6 7.3 9.6 8.3V15.7Q9.6 16.7 10.46 16.18L16.54 12.52Q17.4 12 16.54 11.48Z'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
+.vc .th .play span::after, .tap .tap-pp::after, .listen .big::after, .plyr__control--overlaid::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231C1C1C' d='M10.46 7.82Q9.6 7.3 9.6 8.3V15.7Q9.6 16.7 10.46 16.18L16.54 12.52Q17.4 12 16.54 11.48Z'/%3E%3C/svg%3E"); }
+.vc .th .play span:has(.ti-player-pause)::after, .tap .tap-pp:has(.ti-player-pause)::after, .listen .big:has(.ti-player-pause)::after, .plyr__control--overlaid:has(.ti-player-pause)::after, .tr .pb:has(.ti-player-pause)::after, .mz .mz-pp:has(.ti-player-pause)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23ffffff' d='M9 7.2h1.3a.8.8 0 0 1 .8.8v8a.8.8 0 0 1-.8.8H9a.8.8 0 0 1-.8-.8V8a.8.8 0 0 1 .8-.8ZM13.7 7.2h1.3a.8.8 0 0 1 .8.8v8a.8.8 0 0 1-.8.8h-1.3a.8.8 0 0 1-.8-.8V8a.8.8 0 0 1 .8-.8Z'/%3E%3C/svg%3E"); }
+.vc .th .play span:has(.ti-player-pause)::after, .tap .tap-pp:has(.ti-player-pause)::after, .listen .big:has(.ti-player-pause)::after, .plyr__control--overlaid:has(.ti-player-pause)::after { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%231C1C1C' d='M9 7.2h1.3a.8.8 0 0 1 .8.8v8a.8.8 0 0 1-.8.8H9a.8.8 0 0 1-.8-.8V8a.8.8 0 0 1 .8-.8ZM13.7 7.2h1.3a.8.8 0 0 1 .8.8v8a.8.8 0 0 1-.8.8h-1.3a.8.8 0 0 1-.8-.8V8a.8.8 0 0 1 .8-.8Z'/%3E%3C/svg%3E"); }
+
+/* Section headings («جديد الكتب»، «أحدث الاستشارات»…) as on the home page in every section (owner's request, 11 Dec 2026):
+   18px, burgundy, a gold icon. Without priority (:where), so a page that styles its own heading keeps it. */
+:where(.sec-h){display:flex;align-items:center;gap:8px;margin:22px 0 12px;font-size:18px;line-height:1.5;color:var(--burgundy,#7A1F1F)}
+:where(.sec-h) > :where(i.ti){color:var(--gold,#C9A24A);font-size:20px}
+
+/* The bottom player: the black copyright strip reaches down under it, so no strip of the page's background is left between
+   them (owner, 12 Dec 2026). The body keeps its padding (audio.js), so pages without this strip are unchanged. */
+body .copy{padding-bottom:calc(7px + var(--player-h,0px));margin-bottom:calc(-1 * var(--player-h,0px))}
+
+/* «غير كاملة» (sheikhs.js TawhedNew): a book published unfinished. Amber, white text (5.3:1); on a cover in the corner
+   opposite «جديد». */
+.tw-prev{display:inline-flex;align-items:center;gap:3px;flex:none;font:700 11px/1 Cairo,sans-serif;padding:4px 8px;border-radius:20px;background:#9A5B00;color:#fff;border:.5px solid #9A5B00;white-space:nowrap;vertical-align:middle}
+.tw-prev i{font-size:11px;line-height:1}
+.tw-prev:not(.on-pic){margin-inline-start:6px}.tw-nl>.tw-prev{margin:0}
+.tw-prev.on-pic{position:absolute;top:8px;left:8px;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.9)}
+
+/* The series chip in lists: an icon in place of the word «سلسلة:» (owner, 13 Dec 2026: it lengthened the line). */
+a.ser i.ti-stack-2{font-size:12px;margin-inline-end:3px;vertical-align:-1px}
+
+/* A badge beside a title stays on the title's first line, however many lines the title takes (owner, 13 Dec 2026: it was
+   centred, between the lines of a long title). */
+.tw-nl{align-items:first baseline}
+/* «جديد» and «غير كاملة» on one cover: one under the other in the same corner (owner, 13 Dec 2026: on a phone's narrow
+   cover, the two corners met and they covered each other). */
+.tw-new.on-pic ~ .tw-prev.on-pic{left:auto;right:8px;top:36px}
+/* The titles of the audio and recitation lists wrap onto more lines instead of being cut with «…» (owner, 13 Dec 2026).
+   More specific than each page's own «.tt b», which cut it. */
+html body .tr .tt b,html body .tt b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
+/* A name beside its photo, everywhere (owner, 13 Dec 2026): the name starts next to the photo and what does not fit runs on
+   to the next line; never cut with «…», never pushed whole below the photo. */
+html body :is(.who,.by,.author,.tvm-sk-who){align-items:flex-start}
+html body :is(.who,.by,.author,.tvm-sk-who) > :is(.mini,.av){margin-top:1px}
+html body :is(.who,.by,.author,.tvm-sk-who) > span:not(.mini):not(.av),html body .tr .who > span:not(.mini){white-space:normal;overflow:visible;text-overflow:clip;min-width:0;overflow-wrap:anywhere}
+html body .art-author b{white-space:normal}
+html body .tr .who > .mini + span{flex:1 1 calc(100% - 40px)} /* the name fills the line beside the photo; the series and duration follow below */
+html body .tr .who{align-items:flex-start}

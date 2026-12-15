@@ -1,0 +1,266 @@
+/* Section editors in the dashboard (videos first). Scoped to .tve so WordPress screens are untouched. */
+.tve{--burgundy:#E2457A;--green:#2B2A6E;--gold:#E0A800;--ink:#2B2A6E;--ink-2:#6B6690;--line:#E3DED3;--sand:#F6F2E8;
+  font-family:'Baloo Bhaijaan 2',Cairo,sans-serif;color:var(--ink);max-width:1180px;margin-top:10px}
+.tve *{box-sizing:border-box}
+.tve-loading{font-size:15px;color:var(--ink-2)}
+.tve-head{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.tve-head h1{margin:0;padding:0;font-size:23px;font-weight:700;font-family:'Baloo Bhaijaan 2',Cairo,sans-serif}
+.tve-status{font-size:12px;font-weight:700;padding:2px 10px;border-radius:20px;background:#F1ECDF;color:var(--ink-2)}
+.tve-status.pub{background:#ECEBFA;color:var(--green)}
+.tve-head .acts{margin-inline-start:auto;display:flex;gap:8px;flex-wrap:wrap}
+.tve-btn{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:7px 14px;font:700 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;cursor:pointer;
+  border:1px solid var(--line);background:#fff;color:var(--ink);text-decoration:none;transition:background-color .15s,color .15s,border-color .15s}
+.tve-btn:hover,.tve-btn:focus{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+.tve-btn.pri{background:var(--green);border-color:var(--green);color:#fff}
+.tve-btn.pri:hover{background:var(--burgundy);border-color:var(--burgundy)}
+.tve-btn[disabled]{opacity:.55;cursor:wait}
+.tve-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:1000px){.tve-grid{grid-template-columns:minmax(0,1fr)}}
+.tve-col{display:grid;gap:16px;min-width:0}
+.tve-card{background:#fff;border:1px solid var(--line);border-radius:14px}
+.tve-card>h2{margin:0;display:flex;align-items:center;gap:8px;padding:11px 14px;border-bottom:1px solid var(--line);font:700 14.5px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:var(--ink)}
+.tve-card>h2 i{color:var(--gold);font-size:18px}
+.tve-body{padding:14px;display:grid;gap:12px}
+.tve label.f{display:grid;gap:5px;font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.tve input[type=text],.tve input[type=url],.tve input[type=number],.tve textarea{width:100%;border:1px solid var(--line);border-radius:10px;padding:8px 11px;
+  font:14px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:var(--ink);background:#fff;box-shadow:none;margin:0}
+.tve input:focus,.tve textarea:focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);outline:none}
+.tve textarea{min-height:110px;line-height:1.9;resize:vertical}
+.tve input.big{font-size:17px;font-weight:700;padding:10px 12px}
+.tve .hint{margin:0;font-size:12px;color:var(--ink-2);line-height:1.8}
+.tve .err{font-size:12.5px;color:#E04646;font-weight:600}
+.tve-det{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:10px;background:var(--sand);font-size:13.5px}
+.tve-det i{font-size:22px}
+.tve-det .b{margin-inline-start:auto;font-size:11.5px;font-weight:700;padding:2px 10px;border-radius:20px}
+.tve-det.ok .b{background:#ECEBFA;color:var(--green)}
+.tve-det.warn .b{background:#FBF1DC;color:#4E4A8C}
+.tve-det.bad .b{background:#FCEBEB;color:#E04646}
+.tve-det.wait .b{background:#F1ECDF;color:var(--ink-2)}
+.tve-prev{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#111}
+.tve-prev iframe,.tve-prev video{width:100%;height:100%;border:0;display:block}
+.tve-sugg{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:12.5px;background:#FFFDF6;border:1px solid #FFE9A3;border-radius:10px;padding:8px 10px}
+.tve-sugg b{font-weight:700}
+.tve-sugg button{font:700 12px 'Baloo Bhaijaan 2',Cairo,sans-serif;border:0;border-radius:8px;padding:4px 10px;background:var(--burgundy);color:#fff;cursor:pointer}
+.tve-sugg button:hover{background:var(--green)}
+.tve-img{aspect-ratio:16/9;border-radius:12px;background:#F4F1EA center/cover no-repeat;border:1px dashed #D9D1BF;display:flex;align-items:center;justify-content:center;color:var(--ink-2);font-size:13px;text-align:center;padding:10px}
+.tve-img.has{border-style:solid;color:transparent}
+.tve-row{display:flex;gap:8px;flex-wrap:wrap}
+.tve-toggle{display:inline-flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer}
+.tve-toggle input{appearance:none;width:38px;height:22px;border-radius:20px;background:#D9D3C5;position:relative;cursor:pointer;margin:0;transition:background .15s}
+.tve-toggle input::after{content:"";position:absolute;top:3px;right:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:right .15s}
+.tve-toggle input:checked{background:var(--green)}
+.tve-toggle input:checked::after{right:19px}
+.tve-pl{list-style:none;margin:0;padding:0;border:1px solid var(--line);border-radius:10px;max-height:260px;overflow:auto}
+.tve-pl li{display:flex;align-items:center;gap:8px;padding:7px 10px;font-size:13px;border-bottom:1px solid #F6EDD3;margin:0}
+.tve-pl li:last-child{border-bottom:0}
+.tve-pl li.me{background:#ECEBFA;color:var(--green);font-weight:700}
+.tve-pl .n{width:24px;height:24px;border-radius:50%;background:var(--sand);display:flex;align-items:center;justify-content:center;font-size:11.5px;flex:none}
+.tve-pl li.me .n{background:var(--green);color:#fff}
+.tve-notice{border-radius:10px;padding:10px 14px;font-size:13.5px;font-weight:600;margin-bottom:12px;display:flex;align-items:center;gap:8px}
+.tve-notice.ok{background:#ECEBFA;color:var(--green)}
+.tve-notice.bad{background:#FCEBEB;color:#E04646}
+.tve-notice a{color:inherit}
+/* Sheikh names: title and (رحمه الله) in black, the name in burgundy. */
+.tve .sk-t,.tve .sk-r{color:var(--ink);font-weight:400}.tve .sk-n{color:var(--burgundy)}.tve .sk-r{font-size:.85em}
+.tve .tcb{width:100%}
+.tve-mid{align-items:end;gap:16px}
+.tve-dur{width:92px}
+.tve-img{position:relative}
+.tve-img[data-auto]:not([data-auto=""])::after{content:attr(data-auto);position:absolute;inset:auto 8px 8px 8px;background:rgba(0,0,0,.7);color:#fff;font-size:11.5px;border-radius:8px;padding:4px 8px}
+.tve-chips{display:flex;flex-wrap:wrap;gap:6px}
+.tve-chips:empty{display:none}
+.tve-chip{display:inline-flex;align-items:center;gap:6px;background:#FFFDF6;border:1px solid #FFE9A3;border-radius:20px;padding:3px 4px 3px 10px;font-size:13px}
+.tve-chip img{width:24px;height:24px;border-radius:50%;object-fit:cover}
+.tve-chip button{all:unset;cursor:pointer;width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--ink-2)}
+.tve-chip button:hover{background:var(--burgundy);color:#fff}
+
+/* No WordPress leftovers on the section screens. */
+body.baraem-screen{background:#FFFDF6}
+body.baraem-screen #wpfooter,body.baraem-screen #screen-meta-links,body.baraem-screen .notice,body.baraem-screen .update-nag,body.baraem-screen .updated,body.baraem-screen .error{display:none!important}
+body.baraem-screen #wpbody-content{padding-bottom:30px}
+
+/* Library */
+.tvl-filters{display:grid;grid-template-columns:minmax(0,1.4fr) repeat(4,minmax(0,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:1100px){.tvl-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.tvl-search{grid-column:1/-1}}
+@media(max-width:600px){.tvl-filters{grid-template-columns:minmax(0,1fr)}}
+.tvl-filters .tcb-btn{min-width:0}
+.tvl-search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:0 12px}
+.tvl-search i{color:var(--ink-2);font-size:18px}
+.tve .tvl-search input{border:0;padding:9px 0;box-shadow:none;background:transparent}
+.tve .tvl-search input:focus{box-shadow:none}
+.tvl-search:focus-within{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold)}
+.tvl-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.tvl-card{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;min-width:0}
+.tvl-th{position:relative;aspect-ratio:16/9;background:#1E1D52 center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#FFE69A;font-size:30px}
+.tvl-th::after{content:"";position:absolute;inset:0;background:rgba(0,0,0,0);transition:background .15s}
+.tvl-th:hover::after{background:rgba(0,0,0,.35)}
+.tvl-dur{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.8);color:#fff;font-size:11.5px;padding:1px 7px;border-radius:5px;direction:ltr;z-index:1}
+.tvl-st{position:absolute;top:8px;right:8px;font-size:11px;font-weight:700;padding:2px 9px;border-radius:20px;z-index:1;background:#F1ECDF;color:var(--ink-2)}
+.tvl-st.st-publish{background:var(--green);color:#fff}
+.tvl-st.st-draft{background:#FBF1DC;color:#4E4A8C}
+.tvl-b{padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;flex:1}
+.tvl-t{font-size:14.5px;font-weight:700;color:var(--ink);text-decoration:none;line-height:1.6}
+.tvl-t:hover{color:var(--burgundy)}
+.tvl-sk{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:12.5px}
+.tvl-sk span{display:inline-flex;align-items:center;gap:5px}
+.tvl-sk img{width:20px;height:20px;border-radius:50%;object-fit:cover}
+.tvl-ser{font-size:12px;color:var(--ink-2);display:flex;align-items:center;gap:5px}
+.tvl-acts{display:flex;gap:6px;margin-top:auto;padding-top:6px}
+.tvl-acts .tve-btn{padding:5px 11px;font-size:12.5px}
+.tvl-del{margin-inline-start:auto}
+.tvl-del:hover{background:#E04646!important;border-color:#E04646!important}
+.tvl-empty{grid-column:1/-1;background:#fff;border:1px dashed var(--line);border-radius:14px;padding:30px;text-align:center;color:var(--ink-2)}
+.tvl-more{display:flex;justify-content:center;margin-top:16px}
+.tvl-trash{margin-top:14px}
+
+/* General editor additions */
+.tve h1 .ti{color:var(--gold)}
+.tve .req{color:#E04646;font-weight:700}
+.tve .f>span:first-child{font-size:12.5px;font-weight:600;color:var(--ink-2)}
+.tve div.f{display:grid;gap:5px}
+.tve textarea.tall{min-height:140px}
+.tve select{width:100%;border:1px solid var(--line);border-radius:10px;padding:6px 10px;font:14px 'Baloo Bhaijaan 2',Cairo,sans-serif;max-width:none}
+.tve-pick{display:flex;gap:8px;align-items:center}
+.tve-pick>div{flex:1;min-width:0}
+.tve-btn.icon{padding:0;width:36px;height:36px;justify-content:center;flex:none}
+.tve-row.end{justify-content:flex-end}
+.tve-prev.audio{aspect-ratio:auto;background:var(--sand);padding:10px;border-radius:12px}
+.tve-prev.audio audio{width:100%;display:block}
+.tve-img.cover{aspect-ratio:3/4;max-width:240px;margin-inline:auto;width:100%}
+.tve-pl .t{flex:1;min-width:0}
+.tve-pl li .ti{color:var(--ink-2);font-size:15px}
+.tve-att{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tve-att li{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:6px 8px;margin:0}
+.tve-att li.none{border-style:dashed;color:var(--ink-2);font-size:13px;justify-content:center}
+.tve-att li>.ti{color:var(--gold);font-size:18px}
+.tve .tve-att input{flex:1;min-width:0;padding:5px 8px}
+.tve-att .u{font-size:11.5px;color:var(--ink-2);max-width:30%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tve .wp-editor-wrap{border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.tve .wp-editor-container{border:0}
+/* Add dialog */
+.tve-modal{position:fixed;inset:0;z-index:100000;background:rgba(20,10,10,.45);display:flex;align-items:center;justify-content:center;padding:16px;max-width:none;margin:0}
+.tve-dialog{background:#fff;border-radius:16px;padding:18px;width:min(420px,100%);display:grid;gap:12px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+/* A dialog taller than the screen (the series form with its picture on a laptop): the overlay scrolls, and the dialog
+   starts at the top instead of being cut off above and below (its «حفظ» was out of reach). margin:auto still centres
+   a short one. Not overflow on the dialog itself: a list opened inside it (.tcb) would be clipped. */
+.tve-modal{overflow-y:auto;align-items:flex-start;overscroll-behavior:contain}
+.tve-modal > .tve-dialog{margin:auto}
+.tve-dialog h2{margin:0;font:700 17px 'Baloo Bhaijaan 2',Cairo,sans-serif}
+/* Library additions */
+.tvl-cats{display:flex;flex-wrap:wrap;gap:4px}
+.tvl-cats span{font-size:11px;background:var(--burgundy);color:#fff;border-radius:20px;padding:1px 8px}
+.tvl-noimg .tvl-card{position:relative}
+.tvl-st.inline{position:static;align-self:flex-start;margin:10px 12px 0}
+/* Upload of a large file in pieces (section-editor.js) */
+.tve-up{display:flex;align-items:center;gap:10px;margin-top:8px}
+.tve-up[hidden]{display:none}
+.tve-up .bar{flex:1;height:8px;border-radius:8px;background:#F6EDD3;overflow:hidden}
+.tve-up .bar span{display:block;height:100%;width:0;background:#2B2A6E;transition:width .2s}
+.tve-up small{flex:2;color:#6B6690;font-size:12px}
+/* Native drop-downs in the theme's Arabic screens: the arrow on the left, the text clear of it (also when the
+   dashboard itself is in English, whose arrow sits on the right). */
+.tve select{background-position:left 8px top 55% !important;padding-left:28px !important;padding-right:10px !important;text-align:right}
+/* The site's files, as in an FTP program (files.js) */
+.tvf-bar{display:flex;flex-direction:column;gap:10px;margin-bottom:10px}
+.tvf-crumbs{display:flex;align-items:center;flex-wrap:wrap;gap:4px;font-size:14px;direction:rtl}
+.tvf-crumbs button{all:unset;cursor:pointer;color:#2B2A6E;font-weight:700;padding:2px 6px;border-radius:6px;display:inline-flex;gap:4px;align-items:center}
+.tvf-crumbs button:hover{background:#F0EFFB}
+.tvf-crumbs i{color:#9CA3AF}
+.tvf-acts{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tvf-q{display:flex;align-items:center;gap:6px;border:1px solid #EFE3C2;border-radius:10px;padding:0 10px;height:36px;flex:1 1 220px;background:#fff}
+.tvf-q input{border:0!important;box-shadow:none!important;outline:none;flex:1;min-width:0;background:none}
+.tvf-prog{display:flex;align-items:center;gap:10px;margin-bottom:10px}
+.tvf-prog[hidden]{display:none}
+.tvf-pbar{flex:1;height:8px;border-radius:8px;background:#F6EDD3;overflow:hidden}
+.tvf-pbar span{display:block;height:100%;width:0;background:#2B2A6E;transition:width .2s}
+.tvf-prog small{flex:2;color:#6B6690;font-size:12px}
+.tvf-list{border:1px solid #EFE3C2;border-radius:12px;overflow:hidden;max-height:60vh;overflow-y:auto;background:#fff}
+.tvf-row{display:flex;align-items:center;gap:10px;padding:9px 14px;border-top:1px solid #F1ECDF;font-size:14px}
+.tvf-row:first-child{border-top:0}
+.tvf-row>i{font-size:20px;color:#E2457A;flex:none}
+.tvf-row.dir>i{color:#E0A800}
+.tvf-row.dir,.tvf-row.up{cursor:pointer}
+.tvf-row.dir:hover,.tvf-row.up:hover,.tvf-row.file:hover{background:#FFFDF6}
+.tvf-row b{flex:1;min-width:0;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;direction:ltr;text-align:right}
+.tvf-row small{color:#6B7280;font-size:12px;white-space:nowrap}
+.tvf-fa{display:flex;gap:6px}
+.tvf-empty{padding:24px;text-align:center;color:#6B7280}
+.tvf-modal .tve-dialog{max-width:860px;width:96vw}
+/* «الملفات»: accounts and file operations (assets/admin/files.js) */
+.tvf-accounts{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.tvf-accounts[hidden]{display:none}
+.tvf-accounts .lbl{font-size:13px;font-weight:700;color:#6B6690;margin-inline-end:2px}
+.tvf-acc{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:6px;padding:6px 12px;border-radius:999px;border:1px solid #EFE3C2;background:#fff;font:600 13px 'Baloo Bhaijaan 2',Cairo,sans-serif;color:#2B2A6E}
+.tvf-acc i{color:#E0A800;font-size:16px}
+.tvf-acc:hover{border-color:#E0A800}
+.tvf-acc.on{background:#2B2A6E;border-color:#2B2A6E;color:#fff}
+.tvf-acc.on i{color:#fff}
+.tvf-ops{display:flex;gap:4px;opacity:.35;transition:opacity .15s}
+.tvf-row:hover .tvf-ops,.tvf-ops:focus-within{opacity:1}
+@media(hover:none){.tvf-ops{opacity:1}}
+/* Toggles: WordPress's own check mark never shows inside our switch. */
+.tve-toggle input::before{content:none!important;display:none!important}
+.tve-toggle input:focus{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold,#E0A800);outline:none}
+
+/* Anything marked hidden stays hidden, whatever its class says (buttons and fields showed up and did nothing). */
+.tve [hidden],#baraem-screen [hidden]{display:none!important}
+
+/* A note among the category badges («بلا تخصص …») is plain text, not a badge: it was grey on dark red. */
+.tvl-cats span.hint{background:none;color:var(--ink-2);padding:0;font-size:11.5px}
+/* The duration (المدة): its value in the middle of the box, digits of one width (it is written left to right). */
+.tve-dur input{text-align:center;font-variant-numeric:tabular-nums;letter-spacing:.5px}
+/* A card that opens with its title (the consultation's optional recording): closed, only its title and arrow. */
+.tve-fold > h2{cursor:pointer;user-select:none}
+.tve-fold > h2 .tve-fold-ar{margin-inline-start:auto;color:#9CA3AF;transition:transform .2s}
+.tve-fold.open > h2 .tve-fold-ar{transform:rotate(180deg)}
+.tve-fold:not(.open) > .tve-body{display:none}
+.tve-fold:not(.open) > h2{margin-bottom:0;border-bottom:0}
+.tve-row.tve-nowrap{flex-wrap:nowrap}
+/* One control height: fields, dropdowns and buttons side by side line up (owner's request, «تنظيم آلي» first).
+   Buttons inside table rows keep their compact size. */
+.tve input[type=text],.tve input[type=url],.tve input[type=number],.tve input[type=search],.tve input[type=date],.tve input[type=email],.tve input[type=password],.tve select,
+.tve .tve-btn:not(td .tve-btn){min-height:40px;box-sizing:border-box}
+.tve .tve-btn{justify-content:center}
+.tve .tve-btn.icon:not(td .tve-btn){min-width:40px}
+/* A row mixing a labelled field with buttons: everything stands on the field's bottom line, not in the middle. */
+.tve .tve-row:has(> label.f, > .f){align-items:flex-end}
+/* Text placed straight inside a framed list never touches its frame. */
+.tve .tvf-list > .hint,.tve .tvf-list > p{margin:0;padding:10px 14px}
+.tve .tve-row{align-items:center}
+.tve .tve-row > .hint{margin:0}
+/* «المحتوى القديم»: the actions' buttons share one width, so the column reads straight. */
+.tve .oc-act .tve-btn{min-width:160px}
+/* Status pills: the text sits in the middle with room on every side. */
+.tve-status{display:inline-flex;align-items:center;min-height:26px;padding:2px 12px;line-height:1.6;box-sizing:border-box;white-space:nowrap}
+.tve-status:empty{display:none}
+/* «حذف» in the item editor (13 Dec 2026). */
+.tve-btn.tve-del{color:#B3261E;border-color:#EBC7C4}
+.tve-btn.tve-del:hover{background:#FDF0EF}
+.tve-btn.tve-del-go{background:#B3261E;border-color:#B3261E;color:#fff}
+.tve-btn.tve-del-go:hover{background:#951F18}
+/* The item still coming (a slow line): the form waits, dimmed, under «جارٍ تحميل المادة…» (13 Dec 2026). */
+.tve-grid.tve-loading{position:relative;pointer-events:none}
+.tve-grid.tve-loading>*{opacity:.3}
+.tve-grid.tve-loading::before{content:"جارٍ تحميل المادة…";position:absolute;z-index:5;top:40px;left:50%;transform:translateX(-50%);background:#fff;border:1px solid #E7E0D0;border-radius:999px;padding:10px 22px;font:700 14px Cairo,sans-serif;color:#1F2328;box-shadow:0 8px 24px rgba(0,0,0,.12)}
+/* «تشبه مواد موجودة» under the title (13 Dec 2026). */
+.tve-similar{margin:-4px 0 12px;padding:10px 12px;background:#FFF8E6;border:1px solid #F3E6C4;border-radius:12px;font-size:13px}
+.tve-similar>b{display:flex;gap:6px;align-items:center;color:#8A5A00;margin-bottom:6px;font-size:13px}
+.tve-similar ul{list-style:none;margin:0;padding:0;display:grid;gap:6px}
+.tve-similar li{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0}
+.tve-similar a{color:#1F2328;font-weight:600;text-decoration:none}
+.tve-similar a:hover{text-decoration:underline}
+.tve-similar .cap{background:#E8F2EC;color:#1F6B45;border-radius:999px;padding:1px 10px;font-size:12px;font-weight:600}
+.tve-similar .st{color:#8A8578;font-size:12px}
+
+/* The Arabic name of a file or folder kept in Latin (14 Dec 2026). */
+.tvf-row b .tvf-orig{display:block;font-style:normal;font-weight:500;font-size:12px;color:#6B6690;direction:rtl;text-align:right;overflow:hidden;text-overflow:ellipsis}
+
+/* A file being uploaded: faded with its own bar, clear once in place, red when it failed (14 Dec 2026). */
+.tvf-row.tvf-up{opacity:.5}
+.tvf-row.tvf-up.ok{opacity:1}
+.tvf-row.tvf-up.bad{opacity:1;color:#B3261E}
+.tvf-row.tvf-up.bad small{color:#B3261E}
+.tvf-ubar{flex:none;width:110px;height:6px;border-radius:99px;background:#EDE7DA;overflow:hidden}
+.tvf-ubar span{display:block;height:100%;width:0;background:#1F6B45;transition:width .2s}
+.tvf-row.tvf-up.ok .tvf-ubar,.tvf-row.tvf-up.bad .tvf-ubar{display:none}
+@media(max-width:600px){.tvf-ubar{width:64px}}

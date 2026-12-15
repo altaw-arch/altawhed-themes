@@ -1,0 +1,28 @@
+/* Our bar on the public site for editors, in place of WordPress's toolbar (inc/admin/shell.php).
+   It stays at the top while scrolling, with the editors of the page being viewed and the editor's name. */
+.tab-bar{position:sticky;top:0;z-index:950;display:flex;align-items:center;gap:2px;height:36px;padding:0 12px;background:#1A0606;border-bottom:1px solid rgba(201,162,74,.35);font:600 13px Cairo,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.25)}
+.tab-bar a,.tab-bar summary{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:7px;color:#E9D9A6;text-decoration:none;cursor:pointer;list-style:none;white-space:nowrap}
+.tab-bar summary::-webkit-details-marker{display:none}
+.tab-bar i{font-size:16px}
+.tab-bar a:hover,.tab-bar summary:hover{background:rgba(255,255,255,.1);color:#fff}
+.tab-home{font-weight:700;color:#fff!important}
+.tab-ctx{display:flex;align-items:center;gap:2px;min-width:0;overflow-x:auto;scrollbar-width:none;padding-inline-start:6px;margin-inline-start:4px;border-inline-start:1px solid rgba(255,255,255,.15)}
+.tab-ctx:empty{display:none}
+.tab-ctx::-webkit-scrollbar{display:none}
+.tab-ctx a{color:#fff;background:rgba(201,162,74,.18)}
+.tab-ctx a:hover{background:#C9A24A;color:#1A0606}
+.tab-dd{position:relative}
+.tab-dd>div{position:absolute;top:calc(100% + 4px);right:0;min-width:200px;background:#fff;border-radius:10px;box-shadow:0 10px 26px rgba(0,0,0,.2);padding:5px;display:grid}
+.tab-dd>div a{color:#1F2328;height:auto;padding:7px 10px}
+.tab-dd>div a i{color:#C9A24A}
+.tab-dd>div a:hover{background:#F5F2EB;color:#7A1F1F}
+.tab-me{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;color:#fff;padding:0 8px;white-space:nowrap}
+.tab-me img{width:22px;height:22px;border-radius:50%}
+.tab-me b{font-weight:700}
+/* The site menu, when it follows on scrolling, sits under this bar. */
+.has-tab .hdr.stuck .nav{top:36px}
+html:has(body.has-tab .hdr.stuck){--stick:calc(var(--navh-fixed,54px) + 36px)}
+@media(max-width:700px){.tab-bar{padding:0 6px}.tab-out span,.tab-home{font-size:0}.tab-home i{font-size:17px}.tab-me b{max-width:90px;overflow:hidden;text-overflow:ellipsis;font-size:12px}.tab-dd summary{font-size:0}.tab-dd summary i{font-size:17px}}
+@media print{.tab-bar{display:none}}
+/* The book / magazine reader takes the whole screen: the bar steps aside while it is open. */
+body:has(#reader.open) .tab-bar{display:none}

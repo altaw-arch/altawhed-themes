@@ -1,0 +1,357 @@
+/* A section's library (dashboard): cards, search, filters, edit and delete. 24 items per request; more on demand. */
+(function () {
+	const pic = v => v.tawhed_thumb || (v.meta && /^[\w-]{11}$/.test(v.meta.tawhed_youtube_id || '') ? `https://i.ytimg.com/vi/${v.meta.tawhed_youtube_id}/mqdefault.jpg` : '');
+	const D = window.TAWHED_S, A = window.TawhedAdmin, root = document.getElementById('tawhed-screen');
+	if (!root || !D || !A) return;
+	const { api, esc, sheikhHTML, sheikhItem, fmtDur, SURAHS } = A;
+	const $ = s => root.querySelector(s);
+	const byId = (list, id) => list.find(x => x.id === +id);
+	const STATUS = { publish: 'منشور', draft: 'مسودة', pending: 'بانتظار المراجعة', future: 'مجدول', private: 'خاص' };
+	const f = { search: '', sheikh: '0', cat: '0', series: '0', status: 'all' };
+	let page = 1, total = 0, items = [], seq = 0;
+	// The search (owner, 13 Dec 2026): the section's titles come once, and each letter typed is searched here, nearest
+	// first, even an unfinished word; the cards of the first page show at once, then fill in. Without them (they have not
+	// come yet, or failed) the site searches, as before.
+	let idx = null, hits = [];
+	const freshIndex = () => A.titleIndex(D.key, !!idx).then(r => { const first = !idx; idx = r; if (first && f.search) reload(true); }).catch(() => {});
+	freshIndex();
+	const has = x => +x.count > 0; // filters list only what has items, as on the site
+	// A series with its sheikh in a capsule (owner, 13 Dec 2026: the same series name for several sheikhs).
+	const unent = s => String(s || '').replace(/&amp;/g, '&');
+	const serLabel = s => esc(unent(s.name)) + (s.sheikh ? `<span class="tcb-cap">${esc(unent(s.sheikh))}</span>` : '');
+	const VIEW = 'tawhed-lib-view-' + (D.key || D.type);
+	let view = (() => { try { return localStorage.getItem(VIEW) || ''; } catch (_) { return ''; } })() || (D.image ? 'grid' : 'list');
+
+	root.innerHTML = `
+	<div class="tve-head">
+		<h1><i class="ti ${esc(D.ti)}"></i> ${esc(D.plural)}</h1><span class="tve-status" id="tvlCount"></span>
+		<div class="acts"><span class="tvl-view" role="group" aria-label="طريقة العرض"><button type="button" class="tve-btn" data-view="grid" title="بطاقات" aria-label="بطاقات"><i class="ti ti-layout-grid"></i></button><button type="button" class="tve-btn" data-view="list" title="صفوف" aria-label="صفوف"><i class="ti ti-list"></i></button></span><button class="tve-btn" id="tvlPickMode" type="button"><i class="ti ti-checkbox"></i>تحديد</button><a class="tve-btn pri" href="${esc(D.editorUrl)}"><i class="ti ti-plus"></i>${esc(D.add)}</a></div>
+	</div>
+	<div class="tvl-filters">
+		<label class="tvl-search"><i class="ti ti-search"></i><input type="search" id="tvlQ" placeholder="ابحث في العناوين"></label>
+		${D.people ? '<div id="tvlSheikh"></div>' : ''}${D.catTax ? '<div id="tvlCat"></div>' : ''}${D.series ? '<div id="tvlSeries"></div>' : ''}<div id="tvlStatus"></div>
+	</div>
+	<div class="tvl-bulk" id="tvlBulk" role="region" aria-label="تعديل المحدد">
+		<button class="tvl-bx" id="tvlNone" type="button" title="إلغاء التحديد" aria-label="إلغاء التحديد"><i class="ti ti-x"></i></button>
+		<span class="tvl-bulk-n" id="tvlSelN"></span>
+		<label class="tvl-bulk-all"><input type="checkbox" id="tvlAll"><span class="tvl-sw"></span>تحديد الكل</label>
+		<span class="tvl-bulk-act" id="tvlActs">
+			<select id="tvlAct"><option value="">ماذا تريد أن تطبّق؟</option>
+				${D.catTax ? '<optgroup label="التصنيف"><option value="cat-add">إضافة تصنيف</option><option value="cat-set">جعل التصنيف (بدل الحالي)</option><option value="cat-rm">إزالة تصنيف</option></optgroup>' : ''}
+				${D.people ? `<optgroup label="${esc((D.people || '').replace(/\s*\(.*\)$/, ''))}"><option value="sk-set">تغيير ${esc((D.people || '').replace(/\s*\(.*\)$/, ''))}</option></optgroup>` : ''}
+				${D.series ? '<optgroup label="السلسلة"><option value="ser-set">ضمّ إلى سلسلة</option><option value="ser-rm">إخراج من السلسلة</option></optgroup>' : ''}
+				${D.key === 'recitation' ? '<optgroup label="الختمة"><option value="kh-set">نقل إلى ختمة</option><option value="kh-rm">إخراج من الختمة (إلى التسجيلات العامة)</option></optgroup>' : ''}
+				<optgroup label="الحالة"><option value="st-publish">نشر</option><option value="st-draft">تحويل إلى مسودة</option></optgroup>
+				<optgroup label="حذف"><option value="trash">نقل إلى المحذوفات</option></optgroup>
+			</select>
+			<span id="tvlVal"></span>
+			<button class="tvl-go" id="tvlApply" disabled type="button"><i class="ti ti-checks"></i>تطبيق</button>
+		</span>
+		<span class="tvl-bulk-prog" id="tvlProg"></span>
+	</div>
+	<div id="tveNotice"></div>
+	<div class="tvl-grid${D.image ? '' : ' tvl-noimg'}" id="tvlGrid"></div>
+	<div class="tvl-more"><button class="tve-btn" id="tvlMore" style="display:none"><i class="ti ti-chevron-down"></i>عرض المزيد</button></div>
+	<p class="hint tvl-trash"><a href="${esc(D.trashUrl)}">المحذوفات</a>: ما يُحذف يذهب إليها أولًا، ويمكن استرجاعه منها.</p>`;
+	// «حذف» in the editor came back here: say so (owner, 13 Dec 2026).
+	try { const gone = sessionStorage.getItem('tveDeleted'); if (gone !== null) { sessionStorage.removeItem('tveDeleted'); document.getElementById('tveNotice').innerHTML = `<div class="tve-notice ok"><i class="ti ti-trash"></i><span>حُذفت المادة «${esc(gone)}»، وهي في <a href="${esc(D.trashUrl)}">المحذوفات</a> إن أردت استرجاعها.</span></div>`; } } catch (_) {}
+
+	const combo = (sel, ph, all, list, key) => $(sel) && TawhedCombo.create($(sel), { placeholder: ph, items: [{ value: '0', label: all }].concat(list), onChange: v => { f[key] = v; reload(); } });
+	combo('#tvlSheikh', 'ابحث عن اسم', 'الكل: ' + (D.people || '').replace(/\s*\(.*\)$/, ''), D.sheikhs.filter(has).map(sheikhItem), 'sheikh');
+	combo('#tvlCat', 'ابحث عن تصنيف', 'كل التصنيفات', D.cats.filter(has).map(c => ({ value: String(c.id), label: c.name, count: c.count })), 'cat');
+	combo('#tvlSeries', 'ابحث عن سلسلة', 'كل السلاسل', D.seriesList.filter(has).map(s => ({ value: String(s.id), label: serLabel(s), text: s.name + ' ' + (s.sheikh || ''), count: s.count })), 'series');
+	TawhedCombo.create($('#tvlStatus'), { placeholder: 'الحالة', items: [{ value: 'all', label: 'كل الحالات' }].concat(Object.entries(STATUS).map(([v, l]) => ({ value: v, label: l }))), onChange: v => { f.status = v; reload(); } });
+
+	let qTimer = 0;
+	$('#tvlQ').addEventListener('input', e => { clearTimeout(qTimer); qTimer = setTimeout(() => { f.search = e.target.value.trim(); reload(true); }, idx ? 60 : 350); });
+
+	function query() {
+		const fields = ['id', 'title', 'status', 'date', 'link', 'tawhed_thumb', 'meta'];
+		if (D.people) fields.push('tawhed_sheikh');
+		if (D.catTax) fields.push(D.catTax);
+		if (D.series) fields.push('tawhed_series');
+		const q = new URLSearchParams({ context: 'edit', per_page: 24, page, orderby: 'date', order: 'desc',
+			status: f.status === 'all' ? Object.keys(STATUS).join(',') : f.status, _fields: fields.join(',') });
+		if (f.search) q.set('search', f.search);
+		if (f.sheikh !== '0') q.set('tawhed_sheikh', f.sheikh);
+		if (f.cat !== '0') q.set(D.catTax, f.cat);
+		if (f.series !== '0') q.set('tawhed_series', f.series);
+		return `/wp/v2/${D.type}?` + q;
+	}
+	// The filters, on the index: [id, title, status, date, people, series, categories].
+	const keep = it => (f.status === 'all' ? it[2] in STATUS : it[2] === f.status) && (f.sheikh === '0' || it[4].includes(+f.sheikh))
+		&& (f.series === '0' || it[5].includes(+f.series)) && (f.cat === '0' || it[6].includes(+f.cat));
+	const quick = it => ({ id: it[0], title: { raw: it[1] }, status: it[2], link: '', meta: {}, tawhed_sheikh: it[4], tawhed_series: it[5], [D.catTax || '_c']: it[6], quick: true });
+	async function loadHits(my) {
+		if (page === 1) { hits = A.findTitles(idx.items, f.search, keep).map(it => it[0]); }
+		total = hits.length;
+		const ids = hits.slice((page - 1) * 24, page * 24);
+		const before = page === 1 ? [] : items.slice(0, (page - 1) * 24), by = new Map(idx.items.map(it => [it[0], it]));
+		items = before.concat(ids.map(id => quick(by.get(id)))); paint(); // at once, from the titles; the full cards follow
+		if (!ids.length) return;
+		const q = new URL('http://x' + query()).searchParams;
+		['search', 'page', 'orderby', 'order', 'tawhed_sheikh', 'tawhed_series', D.catTax].forEach(k => k && q.delete(k));
+		q.set('include', ids.join(',')); q.set('orderby', 'include'); q.set('per_page', ids.length);
+		const list = await api({ path: `/wp/v2/${D.type}?` + q });
+		if (my !== seq) return;
+		const got = new Map(list.map(v => [v.id, v]));
+		const full = ids.map(id => got.get(id)).filter(Boolean);
+		items = before.concat(full);
+		paint();
+	}
+	async function load() {
+		const my = ++seq;
+		$('#tvlMore').disabled = true;
+		try {
+			if (idx && f.search) { await loadHits(my); $('#tvlMore').disabled = false; return; }
+			const r = await api({ path: query(), parse: false });
+			const list = await r.json();
+			if (my !== seq) return;
+			total = +r.headers.get('X-WP-Total') || 0;
+			items = page === 1 ? list : items.concat(list);
+			paint();
+		} catch (e) {
+			if (my === seq) $('#tvlGrid').innerHTML = `<div class="tvl-empty">تعذّر التحميل: ${esc(e.message || '')}</div>`;
+		}
+		$('#tvlMore').disabled = false;
+	}
+	function reload(typing) { page = 1; if (!typing && idx) freshIndex(); load(); }
+	function badge(v) {
+		const m = v.meta || {};
+		if (m.tawhed_duration) return fmtDur(m.tawhed_duration);
+		if (m.tawhed_pages) return m.tawhed_pages + ' صفحة';
+		return '';
+	}
+	function card(v) {
+		const m = v.meta || {};
+		const sk = (v.tawhed_sheikh || []).map(id => byId(D.sheikhs, id)).filter(Boolean);
+		const ser = byId(D.seriesList, (v.tawhed_series || [])[0]);
+		const cats = (v[D.catTax] || []).map(id => byId(D.cats, id)).filter(Boolean);
+		const edit = D.editorUrl + '&post=' + v.id, b = badge(v);
+		const sub = [m.tawhed_surah ? 'سورة ' + SURAHS[m.tawhed_surah - 1] : '', m.tawhed_khatma ? 'ختمة: ' + m.tawhed_khatma : '', m.tawhed_author || '', A.issueName(m.tawhed_hmonth, m.tawhed_year) ? A.issueName(m.tawhed_hmonth, m.tawhed_year).replace(/^عدد /, '') : m.tawhed_issue ? 'العدد ' + m.tawhed_issue : ''].filter(Boolean);
+		return `<article class="tvl-card${picked.has(v.id) ? ' picked' : ''}">
+			<label class="tvl-pick" title="تحديد"><input type="checkbox" data-pick="${v.id}"${picked.has(v.id) ? ' checked' : ''} aria-label="تحديد"><span class="tvl-tick"><i class="ti ti-check"></i></span></label>
+			${D.image ? `<a class="tvl-th" href="${esc(edit)}" style="${pic(v) ? `background-image:url('${esc(pic(v))}')` : ''}">
+				${pic(v) ? '' : `<i class="ti ${esc(D.ti)}"></i>`}
+				${b ? `<span class="tvl-dur">${esc(b)}</span>` : ''}
+				<span class="tvl-st st-${esc(v.status)}">${STATUS[v.status] || esc(v.status)}</span>
+			</a>` : `<span class="tvl-st inline st-${esc(v.status)}">${STATUS[v.status] || esc(v.status)}</span>`}
+			<div class="tvl-b">
+				<a class="tvl-t" href="${esc(edit)}">${esc(v.title.raw || v.title.rendered || '(بلا عنوان)')}</a>
+				${sub.length ? `<div class="tvl-ser">${sub.map(esc).join(' · ')}</div>` : ''}
+				${sk.length ? `<div class="tvl-sk">${sk.map(s => `<span>${s.photo ? `<img src="${esc(s.photo)}" alt="">` : ''}${sheikhHTML(s)}</span>`).join('')}</div>` : ''}
+				${cats.length ? `<div class="tvl-cats">${cats.map(c => `<span>${esc(c.name)}</span>`).join('')}</div>` : ''}
+				${ser ? `<div class="tvl-ser"><i class="ti ti-list-numbers"></i>${esc(ser.name)}${m.tawhed_series_order ? ` · الدرس ${m.tawhed_series_order}` : ''}</div>` : ''}
+				<div class="tvl-acts">
+					<a class="tve-btn" href="${esc(edit)}"><i class="ti ti-pencil"></i>تعديل</a>
+					${v.status === 'publish' ? `<a class="tve-btn" href="${esc(v.link)}" target="_blank"><i class="ti ti-external-link"></i>عرض</a>` : ''}
+					<button class="tve-btn tvl-del" data-del="${v.id}" aria-label="حذف"><i class="ti ti-trash"></i></button>
+				</div>
+			</div>
+		</article>`;
+	}
+	function paint() {
+		$('#tvlCount').textContent = total ? (total === 1 ? 'مادة واحدة' : total === 2 ? 'مادتان' : total % 100 >= 3 && total % 100 <= 10 ? total + ' مواد' : total + ' مادة') : '';
+		const filtered = f.search || f.sheikh !== '0' || f.cat !== '0' || f.series !== '0' || f.status !== 'all';
+		$('#tvlGrid').innerHTML = items.length ? items.map(card).join('')
+			: `<div class="tvl-empty">${filtered ? 'لا نتائج لهذا البحث.' : `لا مواد بعد. <a href="${esc(D.editorUrl)}">${esc(D.add)}</a>.`}</div>`;
+		$('#tvlMore').style.display = items.length < total ? '' : 'none';
+		paintPicked();
+	}
+
+	/* ---------- Several items at once (owner's request, 11 Dec 2026): tick them, choose one setting, apply it to all. ---------- */
+	const picked = new Set();
+	const SK_LABEL = (D.people || '').replace(/\s*\(.*\)$/, '');
+	const many = n => (n === 1 ? 'مادة واحدة' : n === 2 ? 'مادتين' : n % 100 >= 3 && n % 100 <= 10 ? n + ' مواد' : n + ' مادة');
+	const st = document.createElement('style');
+	st.textContent = `
+/* The floating bar: slides up from the bottom when something is ticked, away when nothing is. */
+.tvl-bulk{position:fixed;bottom:22px;left:50%;z-index:9990;display:flex;flex-wrap:wrap;align-items:center;gap:10px;max-width:min(1040px,calc(100vw - 32px));
+  padding:10px 12px 10px 16px;border-radius:18px;background:linear-gradient(180deg,#174A31,#0D2E1E);color:#E6F2EA;
+  box-shadow:0 22px 50px rgba(6,30,18,.42),0 0 0 1px rgba(124,199,155,.28) inset;
+  transform:translate(-50%,calc(100% + 40px));opacity:0;pointer-events:none;transition:transform .32s cubic-bezier(.2,.9,.3,1.15),opacity .2s}
+.tvl-bulk.on{transform:translate(-50%,0);opacity:1;pointer-events:auto}
+.tvl-bx{all:unset;cursor:pointer;width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.1);color:#fff;font-size:18px;transition:background .15s}
+.tvl-bx:hover{background:rgba(255,255,255,.22)}
+.tvl-bulk-n{font-weight:700;color:#fff;padding:5px 12px;border-radius:999px;background:#1F6B45;box-shadow:0 0 0 1px rgba(124,199,155,.6) inset;white-space:nowrap}
+.tvl-bulk-all{display:inline-flex;align-items:center;gap:8px;font-weight:600;cursor:pointer;white-space:nowrap;color:#D7EBDF}
+.tvl-bulk-all input{position:absolute;opacity:0;pointer-events:none}
+.tvl-sw{width:34px;height:20px;border-radius:999px;background:rgba(255,255,255,.18);position:relative;transition:background .2s}
+.tvl-sw::after{content:"";position:absolute;top:3px;right:3px;width:14px;height:14px;border-radius:50%;background:#fff;transition:right .2s}
+.tvl-bulk-all input:checked + .tvl-sw{background:#3FA36E}.tvl-bulk-all input:checked + .tvl-sw::after{right:17px}
+.tvl-bulk-act{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px}
+.tvl-bulk-act select{height:38px;border:0;border-radius:12px;padding:0 12px;font:600 13.5px Cairo,sans-serif;min-width:230px;background:#fff;color:#1F2328}
+#tvlVal{min-width:210px}#tvlVal:empty{display:none}
+/* The bar is at the bottom of the screen: its list (category, sheikh, series) opens upward, not off the screen. */
+.tvl-bulk .tcb-pop{top:auto;bottom:calc(100% + 8px);max-height:min(360px,calc(100vh - 160px));overflow:auto;box-shadow:0 -12px 30px rgba(0,0,0,.25)}
+#tvlVal .tc-btn,#tvlVal button{background:#fff;border-radius:12px}
+.tvl-go{all:unset;box-sizing:border-box;cursor:pointer;height:38px;padding:0 18px;border-radius:12px;display:inline-flex;align-items:center;gap:6px;font:700 14px Cairo,sans-serif;background:#3FA36E;color:#fff;transition:background .15s,transform .15s}
+.tvl-go:hover:not([disabled]){background:#4DB87F;transform:translateY(-1px)}
+.tvl-go[disabled]{opacity:.45;cursor:default}
+.tvl-bulk-prog{font-size:13px;color:#D7EBDF}.tvl-bulk-prog:empty{display:none}
+/* The tick on each card: a round mark that shows on hover, always while choosing (and on touch screens). */
+.tvl-card{position:relative;transition:transform .18s ease,box-shadow .18s ease}
+.tvl-pick{position:absolute;top:10px;right:10px;z-index:3;width:30px;height:30px;cursor:pointer;opacity:0;transform:scale(.8);transition:opacity .15s,transform .15s}
+.tvl-card:hover .tvl-pick,.tvl-grid.picking .tvl-pick,.tvl-pick:focus-within{opacity:1;transform:none}
+@media (hover:none){.tvl-pick{opacity:1;transform:none}}
+.tvl-pick input{position:absolute;inset:0;opacity:0;margin:0;cursor:pointer}
+.tvl-tick{width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:rgba(255,255,255,.88);border:2px solid #fff;box-shadow:0 2px 10px rgba(0,0,0,.28);color:transparent;transition:background .15s,color .15s,transform .15s}
+.tvl-tick i{font-size:17px}
+/* Rows (owner, 13 Dec 2026): one line per item, its picture small at the start, its details beside the title, the buttons at the end. */
+.tvl-view{display:inline-flex;border:1px solid var(--line,#E7E0D0);border-radius:10px;overflow:hidden}
+.tvl-view .tve-btn{border:0;border-radius:0;padding:6px 10px}
+.tvl-view .tve-btn.on{background:var(--burgundy,#7A1F1F);color:#fff}
+.tvl-grid.as-list{grid-template-columns:1fr;gap:0;border:1px solid var(--line,#E7E0D0);border-radius:14px;overflow:hidden;background:#fff}
+.tvl-grid.as-list .tvl-card{flex-direction:row;align-items:center;gap:12px;padding:8px 12px;border:0;border-top:1px solid #F1ECDF;border-radius:0}
+.tvl-grid.as-list .tvl-card:first-child{border-top:0}
+.tvl-grid.as-list .tvl-card:hover{transform:none;box-shadow:none;background:#FCFAF5}
+.tvl-grid.as-list .tvl-card.picked{transform:none;box-shadow:inset -3px 0 0 #1F6B45;background:#F3FAF6}
+.tvl-grid.as-list .tvl-card.picked .tvl-th::after{display:none}
+.tvl-grid.as-list .tvl-pick{position:static;opacity:1;transform:none;flex:none;width:24px;height:24px}
+.tvl-grid.as-list .tvl-tick{width:24px;height:24px;border:1.5px solid #BFB6A6;box-shadow:none}
+.tvl-grid.as-list .tvl-th{width:112px;flex:none;border-radius:8px;font-size:20px}
+.tvl-grid.as-list .tvl-th .tvl-st{font-size:10px;padding:1px 6px;top:4px;left:4px}
+.tvl-grid.as-list .tvl-th .tvl-dur{font-size:10px}
+.tvl-grid.as-list .tvl-st.inline{margin:0;flex:none}
+.tvl-grid.as-list .tvl-pick ~ .tvl-st.inline{margin:0}
+.tvl-grid.as-list .tvl-b{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:14px;row-gap:3px;padding:0;min-width:0}
+.tvl-grid.as-list .tvl-b>*{grid-column:1;min-width:0}
+.tvl-grid.as-list .tvl-t{font-size:14px;line-height:1.5}
+.tvl-grid.as-list .tvl-acts{grid-column:2;grid-row:1 / span 6;align-self:center;margin:0;padding:0}
+@media (max-width:640px){.tvl-grid.as-list .tvl-th{width:72px}.tvl-grid.as-list .tvl-b{grid-template-columns:1fr}.tvl-grid.as-list .tvl-acts{grid-column:1;grid-row:auto;padding-top:4px}}
+.tvl-pick ~ .tvl-st.inline{margin-inline-start:50px}
+.tvl-pick:hover .tvl-tick{color:#B8A98A}
+.tvl-pick input:checked + .tvl-tick{background:#1F6B45;color:#fff;transform:scale(1.06)}
+.tvl-pick input:focus-visible + .tvl-tick{outline:2px solid #3FA36E;outline-offset:2px}
+.tvl-grid.picking .tvl-card,.tvl-grid.picking .tvl-card a,.tvl-grid.picking .tvl-card button{cursor:pointer}
+.tvl-card.picked{box-shadow:0 0 0 3px #1F6B45,0 14px 30px rgba(31,107,69,.2);transform:translateY(-3px)}
+.tvl-card.picked .tvl-th::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(31,107,69,.32),rgba(31,107,69,.08));pointer-events:none}
+#tvlPickMode.on{background:#1F6B45;color:#fff;border-color:#1F6B45}
+body{padding-bottom:0}`;
+	document.head.appendChild(st);
+	let valCombo = null, val = '', pickMode = false;
+	// «تحديد» in the header: shows the ticks on every card (a touch screen has no hover to show them).
+	$('#tvlPickMode').addEventListener('click', () => { pickMode = !(pickMode || picked.size); if (!pickMode) picked.clear(); paint(); });
+	function paintPicked() {
+		const n = picked.size;
+		$('#tvlBulk').classList.toggle('on', n > 0);
+		$('#tvlGrid').classList.toggle('picking', n > 0 || pickMode);
+		$('#tvlPickMode').classList.toggle('on', n > 0 || pickMode);
+		if (n) $('#tvlSelN').textContent = n === 1 ? 'مادة واحدة' : n === 2 ? 'مادتان' : `${n} ${n % 100 >= 3 && n % 100 <= 10 ? 'مواد' : 'مادة'}`;
+		$('#tvlAll').checked = items.length > 0 && items.every(v => picked.has(v.id));
+		$('#tvlApply').disabled = !n || !$('#tvlAct').value || (/^(cat|sk|ser-set|kh-set)/.test($('#tvlAct').value) && !val);
+	}
+	// The value a setting needs (which category, sheikh or series), chosen from a searchable list.
+	$('#tvlAct').addEventListener('change', () => {
+		const a = $('#tvlAct').value, host = $('#tvlVal');
+		host.innerHTML = ''; val = ''; valCombo = null;
+		const list = /^cat/.test(a) ? D.cats.map(c => ({ value: String(c.id), label: c.name }))
+			: a === 'sk-set' ? D.sheikhs.map(sheikhItem)
+			: a === 'ser-set' ? D.seriesList.map(s => ({ value: String(s.id), label: serLabel(s), text: s.name + ' ' + (s.sheikh || '') })) : null;
+		// «نقل إلى ختمة»: a name, written or chosen from those already used.
+		if (a === 'kh-set') {
+			host.innerHTML = `<input type="text" list="tvlKh" autocomplete="off" placeholder="اسم الختمة، مثل: رمضان 1432هـ" style="height:38px;border:0;border-radius:12px;padding:0 12px;font:600 13.5px Cairo,sans-serif;min-width:230px"><datalist id="tvlKh">${(D.khatmas || []).map(n => `<option value="${esc(n)}">`).join('')}</datalist>`;
+			host.querySelector('input').addEventListener('input', e => { val = e.target.value.trim(); paintPicked(); });
+		}
+		if (list) {
+			const d = document.createElement('div'); host.appendChild(d);
+			// Nothing chosen at first (the list showed its first entry as if chosen, while «تطبيق» waited for a choice).
+			const ph = /^cat/.test(a) ? 'اختر التصنيف' : a === 'sk-set' ? 'اختر ' + SK_LABEL : 'اختر السلسلة';
+			valCombo = TawhedCombo.create(d, { placeholder: ph, value: '', items: [{ value: '', label: '— ' + ph + ' —' }].concat(list), onChange: v => { val = v; paintPicked(); } });
+		}
+		paintPicked();
+	});
+	$('#tvlAll').addEventListener('change', e => { items.forEach(v => (e.target.checked ? picked.add(v.id) : picked.delete(v.id))); paint(); });
+	$('#tvlNone').addEventListener('click', () => { picked.clear(); pickMode = false; paint(); });
+	$('#tvlApply').addEventListener('click', async () => {
+		const a = $('#tvlAct').value, ids = [...picked], opt = $('#tvlAct').selectedOptions[0];
+		const name = a === 'kh-set' ? val : valCombo && val ? ((/^cat/.test(a) ? D.cats : a === 'sk-set' ? D.sheikhs : D.seriesList).find(x => String(x.id) === String(val)) || {}).name || '' : '';
+		if (!confirm(`«${opt.textContent}${name ? ': ' + name : ''}» على ${many(ids.length)}؟${a === 'trash' ? '\nتذهب إلى المحذوفات، ويمكن استرجاعها منها.' : ''}`)) return;
+		const btn = $('#tvlApply'), prog = $('#tvlProg'), fails = [];
+		btn.disabled = true;
+		let done = 0;
+		// Four at a time (owner, 13 Dec 2026: «بطيئة»): the wait is about a quarter, and the server is never sent more.
+		const one = async id => {
+			const v = items.find(x => x.id === id) || { id };
+			try {
+				if (a === 'trash') {
+					await api({ path: `/wp/v2/${D.type}/${id}`, method: 'DELETE' });
+					items = items.filter(x => x.id !== id); total--; picked.delete(id);
+				} else {
+					const data = {}, cur = (k) => (v[k] || []).map(Number);
+					if (a === 'cat-add') data[D.catTax] = [...new Set(cur(D.catTax).concat(+val))];
+					if (a === 'cat-set') data[D.catTax] = [+val];
+					if (a === 'cat-rm') data[D.catTax] = cur(D.catTax).filter(x => x !== +val);
+					if (a === 'sk-set') data.tawhed_sheikh = [+val];
+					if (a === 'ser-set') {
+						data.tawhed_series = [+val];
+						// No lesson number yet: the one in its file's name («01 طلب العلم.mp3», «005.mp3») (owner, 13 Dec 2026: lessons
+						// made from a folder without their series could be put in it again in their order).
+						const m = v.meta || {};
+						if (!+m.tawhed_series_order) {
+							let file = ''; try { file = decodeURIComponent(new URL(m.tawhed_media_url || '').pathname.split('/').pop()); } catch (_) {}
+							const n = +((file.match(/^\s*(\d{1,4})(?!\d)/) || file.replace(/\.[a-z0-9]+$/i, '').match(/(\d{1,4})\D*$/) || [])[1] || 0);
+							if (n) data.meta = { tawhed_series_order: n };
+						}
+					}
+					if (a === 'ser-rm') data.tawhed_series = [];
+					if (a === 'st-publish') data.status = 'publish';
+					if (a === 'st-draft') data.status = 'draft';
+					if (a === 'kh-set' || a === 'kh-rm') data.meta = { tawhed_khatma: a === 'kh-set' ? val : '' };
+					await api({ path: `/wp/v2/${D.type}/${id}`, method: 'POST', data });
+					if (data.meta) { v.meta = Object.assign({}, v.meta, data.meta); delete data.meta; }
+					Object.assign(v, data);
+				}
+			} catch (err) { fails.push(`${(v.title && (v.title.raw || v.title.rendered)) || id}: ${err.message || ''}`); }
+			done++;
+			prog.textContent = `تم ${done} من ${ids.length}`;
+		};
+		let next = 0;
+		await Promise.all(Array.from({ length: Math.min(4, ids.length) }, async () => { while (next < ids.length) await one(ids[next++]); }));
+		// The bar goes away with the ticks: the result is said above the list.
+		prog.textContent = '';
+		if (a === 'kh-set' && val && !(D.khatmas || []).includes(val)) (D.khatmas = D.khatmas || []).push(val);
+		$('#tveNotice').innerHTML = fails.length
+			? `<div class="tve-notice bad">تم على ${many(done - fails.length)}، وتعذّر على ${fails.length}:<br>${fails.map(esc).join('<br>')}</div>`
+			: `<div class="tve-notice good"><i class="ti ti-circle-check"></i> «${esc(opt.textContent)}${name ? ': ' + esc(name) : ''}» على ${many(ids.length)}.</div>`;
+		$('#tveNotice').scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+		btn.disabled = false;
+		if (!fails.length) { picked.clear(); pickMode = false; }
+		paint();
+	});
+	$('#tvlMore').addEventListener('click', () => { page++; load(); });
+	$('#tvlGrid').addEventListener('change', e => {
+		const c = e.target.closest('[data-pick]'); if (!c) return;
+		const id = +c.dataset.pick;
+		c.checked ? picked.add(id) : picked.delete(id);
+		c.closest('.tvl-card').classList.toggle('picked', c.checked);
+		paintPicked();
+	});
+	// While selecting (owner's request, 11 Dec 2026): a click anywhere on a card selects or unselects it, its links and
+	// buttons included; a card opens again only once selection is over (no card ticked, «تحديد» off).
+	$('#tvlGrid').addEventListener('click', e => {
+		if (!(pickMode || picked.size)) return;
+		const card = e.target.closest('.tvl-card'); if (!card || e.target.closest('.tvl-pick')) return;
+		e.preventDefault(); e.stopPropagation();
+		const c = card.querySelector('[data-pick]'); if (!c) return;
+		c.checked = !c.checked; c.dispatchEvent(new Event('change', { bubbles: true }));
+	}, true);
+	$('#tvlGrid').addEventListener('click', async e => {
+		const b = e.target.closest('[data-del]'); if (!b) return;
+		const v = items.find(x => x.id === +b.dataset.del);
+		if (!confirm(`نقل «${(v && (v.title.raw || v.title.rendered)) || ''}» إلى المحذوفات؟ يمكن استرجاعه منها لاحقًا.`)) return;
+		b.disabled = true;
+		try {
+			await api({ path: `/wp/v2/${D.type}/${b.dataset.del}`, method: 'DELETE' });
+			items = items.filter(x => x.id !== +b.dataset.del); total--; paint();
+		} catch (err) { b.disabled = false; $('#tveNotice').innerHTML = `<div class="tve-notice bad">تعذّر الحذف: ${esc(err.message || '')}</div>`; }
+	});
+	load();
+	// Cards or rows (owner, 13 Dec 2026): the button in the header, remembered for each section.
+	function paintView() {
+		const g = root.querySelector('#tvlGrid'); if (g) g.classList.toggle('as-list', view === 'list');
+		root.querySelectorAll('.tvl-view [data-view]').forEach(b => { b.classList.toggle('on', b.dataset.view === view); b.setAttribute('aria-pressed', b.dataset.view === view ? 'true' : 'false'); });
+	}
+	root.querySelector('.tvl-view').addEventListener('click', e => { const b = e.target.closest('[data-view]'); if (!b) return; view = b.dataset.view; try { localStorage.setItem(VIEW, view); } catch (_) {} paintView(); });
+	paintView();
+})();

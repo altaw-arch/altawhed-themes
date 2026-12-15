@@ -1,0 +1,62 @@
+# Publishes a signed release for every theme whose version (style.css) has no release yet,
+# then keeps only the last 5 releases of that theme. Runs on each push to main, or by hand.
+name: release
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Altawhed_Bilbese/**'
+      - 'sheikh_altawhed/**'
+      - 'baraem-altawhed/**'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: release
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build, sign and publish
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SIGNING_KEY: ${{ secrets.TAWHED_SIGNING_KEY }}
+        run: |
+          set -euo pipefail
+          if [ -z "$SIGNING_KEY" ]; then echo "::error::secret TAWHED_SIGNING_KEY is missing"; exit 1; fi
+          keyfile="$RUNNER_TEMP/signing.key"
+          umask 077
+          printf '%s\n' "$SIGNING_KEY" > "$keyfile"
+          export TAWHED_SIGNING_KEY_FILE="$keyfile"
+          trap 'rm -f "$keyfile"' EXIT
+
+          for t in Altawhed_Bilbese sheikh_altawhed baraem-altawhed; do
+            ver=$(grep -m1 -iE '^\s*Version:' "$t/style.css" | sed -E 's/^\s*Version:\s*//I' | tr -d '\r ')
+            if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::$t: bad version '$ver'"; exit 1; fi
+            if ! grep -qF "'$ver'" "$t/functions.php"; then echo "::error::$t: functions.php does not have version $ver"; exit 1; fi
+            tag="$t-$ver"
+            if gh release view "$tag" >/dev/null 2>&1; then echo "$tag already released"; continue; fi
+
+            zip="$tag.zip"
+            python3 tools/build.py "$t" "$zip"
+            node tools/sign.js "$zip"
+            notes="release-notes/$tag.md"
+            if [ -f "$notes" ]; then
+              gh release create "$tag" "$zip" "$zip.sig" --title "$tag" --notes-file "$notes" --target "$GITHUB_SHA"
+            else
+              gh release create "$tag" "$zip" "$zip.sig" --title "$tag" --notes "$tag" --target "$GITHUB_SHA"
+            fi
+            echo "published $tag"
+
+            # Keep only the last 5 releases of this theme.
+            gh release list --limit 500 --json tagName --jq '.[].tagName' \
+              | grep -E "^$t-[0-9]+\.[0-9]+\.[0-9]+$" | sed "s/^$t-//" | sort -V -r | tail -n +6 \
+              | while read -r old; do gh release delete "$t-$old" --cleanup-tag --yes; echo "deleted $t-$old"; done
+          done

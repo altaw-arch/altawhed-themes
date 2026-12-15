@@ -1,0 +1,109 @@
+/* «عن الجمعية»: the design of the page's blocks (inc/about-design.php). Every part is an ordinary editor block carrying
+   one of these classes, so its words and pictures are edited in the page editor and the design stays. Loaded in the
+   footer's window (templates/embed-about.php), on the page itself, and in the block editor. */
+
+.tw-ab, .tw-ab-modal { --ab-burg: #7A1F1F; --ab-green: #1F6B45; --ab-gold: #C9A24A; --ab-sand: #F7F3EA; --ab-ink: #1F2328; --ab-ink2: #4B5563; --ab-line: #E7E0D0; --ab-card: #fff;
+  font-family: Cairo, sans-serif; color: var(--ab-ink); line-height: 1.9; display: grid; gap: 22px; }
+.tw-ab > * { margin: 0 !important; }
+/* Padding inside the width: content-box cards were 34px wider than their column and spilled past the page (0.6.8). */
+.tw-ab *, .tw-ab *::before, .tw-ab *::after, .tw-ab-modal * { box-sizing: border-box; }
+.tw-ab-svc { min-width: 0; }
+
+/* The opening: an arch with the logo, the name and a line under it. */
+.tw-ab-hero { position: relative; overflow: hidden; text-align: center; color: #fff; padding: 34px 20px 30px !important;
+  border-radius: 22px; /* even corners: the arched top was found ugly (owner, 10 Dec 2026) */
+  background:
+    /* Soft light instead of the diagonal lines of 0.6.7 (the owner found them tiring): a warm glow behind the logo,
+       a faint green haze low on one side, on the burgundy ground. */
+    radial-gradient(ellipse 70% 55% at 50% 0, rgba(233,201,106,.32), transparent 70%),
+    radial-gradient(ellipse 60% 50% at 0 100%, rgba(31,107,69,.28), transparent 70%),
+    radial-gradient(ellipse 50% 45% at 100% 85%, rgba(201,162,74,.12), transparent 70%),
+    linear-gradient(170deg, #8A2626, #3B0F0F 80%); }
+.tw-ab-hero::after { content: ""; position: absolute; inset: 10px; border: 1px solid rgba(233,201,106,.45); border-radius: 14px; pointer-events: none; }
+.tw-ab-hero figure, .tw-ab-hero .wp-block-image { margin: 0 auto 10px !important; }
+.tw-ab-hero img { width: 120px !important; height: 120px !important; object-fit: contain; border-radius: 50% !important; background: #fff; padding: 10px; box-shadow: 0 0 0 3px var(--ab-gold), 0 10px 30px rgba(0,0,0,.35); }
+.tw-ab-hero h1, .tw-ab-hero h2 { color: #fff !important; font-size: 26px !important; line-height: 1.5; margin: 6px 0 2px !important; }
+.tw-ab-hero p { color: #E9D9A6; margin: 0 !important; font-size: 15px; }
+.tw-ab-hero .tw-ab-badge { display: inline-block; margin-top: 10px !important; padding: 3px 16px; border-radius: 999px; background: rgba(233,201,106,.18); border: 1px solid rgba(233,201,106,.5); color: #F3E2B0; font-size: 13px; font-weight: 700; }
+
+/* A section heading with a gold ornament on each side. */
+.tw-ab-title { text-align: center; font-size: 20px !important; color: var(--ab-burg) !important; display: flex; align-items: center; justify-content: center; gap: 12px; }
+.tw-ab-title::before, .tw-ab-title::after { content: "✦"; color: var(--ab-gold); font-size: 14px; }
+
+/* The services: cards side by side (one column on a phone), each with its sign. */
+.tw-ab-services { display: grid !important; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.tw-ab-services > .wp-block-column, .tw-ab-services > * { margin: 0 !important; flex-basis: auto !important; }
+.tw-ab-svc { font: inherit; color: inherit; width: 100%; display: block; position: relative; background: var(--ab-card); border: .5px solid var(--ab-line); border-radius: 18px; padding: 18px 16px 16px !important; text-align: center; transition: transform .2s, border-color .2s, box-shadow .2s; }
+.tw-ab-svc:hover { transform: translateY(-4px); border-color: var(--ab-gold); box-shadow: 0 12px 28px rgba(122,31,31,.10); }
+/* The official data: a card of lines, each with its label; the long numbers can be copied (embed-about.php adds the button). */
+.tw-ab-facts { background: var(--ab-sand); border: .5px solid var(--ab-line); border-radius: 18px; padding: 8px 18px !important; }
+.tw-ab-facts p { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; margin: 0 !important; padding: 10px 0; border-bottom: .5px dashed var(--ab-line); font-size: 14.5px; }
+.tw-ab-facts p:last-child { border-bottom: 0; }
+.tw-ab-facts strong { color: var(--ab-burg); min-width: 96px; }
+.tw-ab-copy-btn { margin-inline-start: auto; border: .5px solid var(--ab-line); background: #fff; color: var(--ab-ink2); border-radius: 999px; padding: 0 12px; font: 600 12px Cairo, sans-serif; line-height: 26px; cursor: pointer; }
+.tw-ab-copy-btn:hover { border-color: var(--ab-gold); color: var(--ab-burg); }
+
+/* The address and its buttons (call, map). */
+.tw-ab-place { text-align: center; color: var(--ab-ink2); font-size: 14.5px; }
+.tw-ab-actions { display: flex !important; justify-content: center; flex-wrap: wrap; gap: 10px; }
+.tw-ab-actions .wp-block-button__link { border-radius: 999px !important; padding: 8px 22px !important; font: 700 14px Cairo, sans-serif !important; background: var(--ab-green) !important; color: #fff !important; text-decoration: none; }
+.tw-ab-actions .is-style-outline .wp-block-button__link { background: transparent !important; color: var(--ab-burg) !important; border: 1.5px solid var(--ab-burg) !important; }
+
+/* Gentle appearance on scrolling: only where its script runs (html.tw-ab-js, the footer's window), never in the editor,
+   and not for a visitor who asked for less motion. Without the script every part is simply there. */
+@media (prefers-reduced-motion: no-preference) {
+  .tw-ab-js .tw-ab-reveal { opacity: 0; transform: translateY(14px); transition: opacity .5s ease, transform .5s ease; }
+  .tw-ab-js .tw-ab-reveal.tw-ab-in { opacity: 1; transform: none; }
+}
+
+@media (max-width: 560px) {
+  .tw-ab-hero { border-radius: 18px; padding: 28px 14px 24px !important; }
+  .tw-ab-hero::after { border-radius: 11px; }
+  .tw-ab-hero h1, .tw-ab-hero h2 { font-size: 22px !important; }
+  .tw-ab-facts strong { min-width: 0; width: 100%; }
+}
+
+/* Dark mode: as the rest of the site (assets/site/scheme.js turns this rule on or off by the visitor's choice). */
+@media (prefers-color-scheme: dark) {
+  .tw-ab, .tw-ab-modal { --ab-sand: #221B1A; --ab-ink: #EDE6DA; --ab-ink2: #B8AC9C; --ab-line: rgba(255,255,255,.12); --ab-card: #1C1615; }
+  .tw-ab-title { color: #E9C96A !important; }
+  .tw-ab-facts strong { color: #E9C96A; }
+  .tw-ab-copy-btn { background: #1C1615; color: #D8CFC2; }
+  .tw-ab-actions .is-style-outline .wp-block-button__link { color: #E9C96A !important; border-color: #E9C96A !important; }
+}
+
+/* WordPress wraps a group's blocks in an inner box (.wp-block-group__inner-container) on this theme: the layout is
+   given to that box too, so the cards sit side by side whether it is there or not. */
+.tw-ab > .wp-block-group__inner-container { display: grid; gap: 22px; }
+.tw-ab > .wp-block-group__inner-container > * { margin: 0 !important; }
+.tw-ab-services > .wp-block-group__inner-container { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+.tw-ab-services:has(> .wp-block-group__inner-container) { display: block !important; }
+.tw-ab-services > .wp-block-group__inner-container > * { margin: 0 !important; }
+
+/* The card's sign, the «التفاصيل» line (a card with details or a picture opens them in a window), the buttons. */
+.tw-ab-ic { display: flex; align-items: center; justify-content: center; width: 46px; height: 46px; margin: 0 auto 10px; border-radius: 50%; background: var(--ab-green); color: #fff; font-size: 24px; box-shadow: 0 0 0 5px rgba(31,107,69,.12); }
+.tw-ab-svc.has-more { cursor: pointer; }
+.tw-ab-svc.has-more:focus-visible { outline: 2px solid var(--ab-gold); outline-offset: 3px; }
+.tw-ab-more { display: inline-flex; align-items: center; gap: 2px; margin-top: 8px; color: var(--ab-green); font-size: 13px; font-weight: 700; }
+.tw-ab-facts p > span { flex: 1; min-width: 0; }
+.tw-ab-btn { display: inline-flex; align-items: center; gap: 6px; padding: 8px 22px; border-radius: 999px; background: var(--ab-green); color: #fff !important; font: 700 14px Cairo, sans-serif; text-decoration: none; border: 1.5px solid var(--ab-green); }
+.tw-ab-btn:hover { background: #17573A; }
+.tw-ab-btn.alt { background: transparent; color: var(--ab-burg) !important; border-color: var(--ab-burg); }
+.tw-ab-btn.alt:hover { background: var(--ab-burg); color: #fff !important; }
+.tw-ab-hero figure { margin: 0 auto 10px; }
+
+/* The window a card opens (its details and picture), with ✕. */
+.tw-ab-modal { position: fixed; inset: 0; z-index: 50; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(20,12,10,.55); backdrop-filter: blur(2px); }
+.tw-ab-modal[hidden] { display: none; }
+.tw-ab-dlg { position: relative; width: min(560px, 100%); max-height: 88vh; overflow: auto; background: var(--ab-card, #fff); color: var(--ab-ink); border-radius: 20px; padding: 22px 20px 18px; box-shadow: 0 24px 60px rgba(0,0,0,.3); font-family: Cairo, sans-serif; line-height: 1.9; }
+.tw-ab-dlg h3 { display: flex; align-items: center; gap: 10px; margin: 0 0 12px; padding-inline-end: 44px; font-size: 19px; color: var(--ab-burg); }
+.tw-ab-dlg h3 .tw-ab-ic { margin: 0; width: 38px; height: 38px; font-size: 20px; flex: none; }
+.tw-ab-dlg img { width: 100%; height: auto; border-radius: 14px; margin-bottom: 10px; }
+.tw-ab-dlg p { margin: 0 0 10px; }
+.tw-ab-x { position: absolute; top: 12px; inset-inline-end: 12px; width: 34px; height: 34px; border-radius: 50%; border: .5px solid var(--ab-line); background: var(--ab-card, #fff); color: var(--ab-ink2); font-size: 18px; cursor: pointer; display: flex; align-items: center; justify-content: center; }
+.tw-ab-x:hover { color: var(--ab-burg); border-color: var(--ab-burg); }
+@media (prefers-color-scheme: dark) {
+  .tw-ab-dlg h3 { color: #E9C96A; }
+  .tw-ab-btn.alt { color: #E9C96A !important; border-color: #E9C96A; }
+  .tw-ab-btn.alt:hover { background: #E9C96A; color: #1C1C1C !important; }
+}

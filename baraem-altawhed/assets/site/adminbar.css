@@ -1,0 +1,24 @@
+/* Our bar on the public site for editors, in place of WordPress's toolbar (inc/admin/shell.php; ported from the Altawhed
+   theme in Baraem's colours). It stays at the top while scrolling, with the editors of the page being viewed. */
+.tab-bar{position:sticky;top:0;z-index:1200;display:flex;align-items:center;gap:2px;height:38px;padding:0 12px;background:#2B2A6E;border-bottom:3px solid #FFD23F;font:700 13.5px 'Baloo Bhaijaan 2',system-ui,sans-serif;box-shadow:0 2px 8px rgba(43,42,110,.25)}
+.tab-bar a,.tab-bar summary{display:inline-flex;align-items:center;gap:5px;height:28px;padding:0 10px;border-radius:8px;color:#FFF4D9;text-decoration:none;cursor:pointer;list-style:none;white-space:nowrap}
+.tab-bar summary::-webkit-details-marker{display:none}
+.tab-bar i{font-size:16px}
+.tab-bar a:hover,.tab-bar summary:hover{background:rgba(255,255,255,.12);color:#fff}
+.tab-home{color:#FFD23F!important}
+.tab-ctx{display:flex;align-items:center;gap:4px;min-width:0;overflow-x:auto;scrollbar-width:none;padding-inline-start:6px;margin-inline-start:4px;border-inline-start:1px solid rgba(255,255,255,.18)}
+.tab-ctx:empty{display:none}
+.tab-ctx::-webkit-scrollbar{display:none}
+.tab-ctx a{color:#fff;background:#E2457A}
+.tab-ctx a:hover{background:#FFD23F;color:#2B2A6E}
+.tab-dd{position:relative}
+.tab-dd>div{position:absolute;top:calc(100% + 4px);right:0;min-width:200px;background:#fff;border-radius:12px;box-shadow:0 10px 26px rgba(43,42,110,.25);padding:5px;display:grid}
+.tab-dd>div a{color:#2B2A6E;height:auto;padding:7px 10px}
+.tab-dd>div a i{color:#E0A800}
+.tab-dd>div a:hover{background:#FFF4D9;color:#E2457A}
+.tab-me{margin-inline-start:auto;display:inline-flex;align-items:center;gap:6px;color:#fff;padding:0 8px;white-space:nowrap}
+.tab-me img{width:22px;height:22px;border-radius:50%}
+/* The side menu opens under the bar. */
+.has-tab .drawer{top:38px}
+@media(max-width:700px){.tab-bar{padding:0 6px}.tab-out span,.tab-home span{display:none}.tab-me b{max-width:90px;overflow:hidden;text-overflow:ellipsis;font-size:12px}.tab-dd summary span{display:none}}
+@media print{.tab-bar{display:none}}
