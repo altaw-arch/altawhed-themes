@@ -1,0 +1,14 @@
+{
+ "landingPage": "/wp-admin/",
+ "login": true,
+ "preferredVersions": {
+  "php": "8.2",
+  "wp": "latest"
+ },
+ "steps": [
+  {
+   "step": "activateTheme",
+   "themeFolderName": "Altawhed_Bilbese"
+  }
+ ]
+}

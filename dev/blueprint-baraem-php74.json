@@ -1,0 +1,14 @@
+{
+ "landingPage": "/wp-admin/",
+ "login": true,
+ "preferredVersions": {
+  "php": "7.4",
+  "wp": "latest"
+ },
+ "steps": [
+  {
+   "step": "activateTheme",
+   "themeFolderName": "baraem-altawhed"
+  }
+ ]
+}
