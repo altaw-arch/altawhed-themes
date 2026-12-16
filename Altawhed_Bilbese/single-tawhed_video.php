@@ -15,7 +15,7 @@ body{margin:0;font-family:Cairo,sans-serif;background:var(--cream);color:var(--i
 a{color:inherit;text-decoration:none}
 
 /* Header */
-.hdr{background:linear-gradient(232deg,#6D0404 0%,#004900 100%)}
+.hdr{background:var(--grad,linear-gradient(232deg,#6D0404 0%,#004900 100%))}
 .hdr-top{max-width:1240px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px}
 /* Water-drop logo, shown alone. The demo crops it from the site header image; the theme uses its own file. */
@@ -382,7 +382,7 @@ function load(item, autoplay){
   const fileName = u => { try { return decodeURIComponent(String(u).split(/[?#]/)[0].split('/').pop()); } catch (_) { return String(u); } };
   $('vatt').hidden = !att.length;
   $('vatt').innerHTML = att.length ? '<b><i class="ti ti-paperclip"></i>مرفقات</b>' + att.map(a => `<a href="${escH(window.TawhedDL ? TawhedDL(a.url) : a.url)}" download><i class="ti ti-file-download" aria-hidden="true"></i><span>${escH(a.title || fileName(a.url))}</span></a>`).join('') : '';
-  document.title = item.title + ' – موقع التوحيد';
+  document.title = item.title + ' – ' + (window.TAWHED_SITE || '');
   // Suggestions, two tabs of at most MAX_SUG videos each, in random order (reshuffled for each video):
   // «للشيخ» the same sheikh's other videos; «مقترح» others not already listed there, the same topic first.
   const others = shuffle(ITEMS.filter(i => i.id !== item.id));

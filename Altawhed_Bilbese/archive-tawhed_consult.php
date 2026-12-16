@@ -68,7 +68,7 @@ get_header();
   <div class="cons">
     <div><div id="list"></div><button type="button" id="more" hidden></button></div>
     <aside>
-      <?php $tawhed_ask = tawhed_ask_href(); ?><div class="ask"><h3>لديك سؤال؟</h3><p>أرسل استشارتك، ويجيب عنها أحد مشايخ الجمعية.</p><a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a></div>
+      <?php $tawhed_ask = tawhed_ask_href(); ?><div class="ask"><h3>لديك سؤال؟</h3><p>أرسل استشارتك، ويجيب عنها أحد مشايخ <?php echo esc_html( tawhed_brand()['org'] ); ?>.</p><a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a></div>
     </aside>
   </div>
 </div>
@@ -90,7 +90,7 @@ const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','
 const fmtDate = d => { const [y, m, day] = d.split('-').map(Number); return day + '/\u200F' + m + '/\u200F' + y; };
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 let cat = window.TAWHED_CAT || 'all', who = 'all', q = '', sort = 'new';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الاستشارات' }), pg = F.pager($('more'), 20);
+const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الاستشارات' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_consult || 20);
 F.sort($('fSort'), v => { sort = v; pg.reset(); render(); });
 $('more').addEventListener('click', () => { pg.more(); render(); });
 const saved = () => JSON.parse(localStorage.getItem('tawhed-saved') || '[]');

@@ -11,7 +11,7 @@ a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 
 /* Header */
-.hdr{background:linear-gradient(232deg,#6D0404 0%,#004900 100%)}
+.hdr{background:var(--grad,linear-gradient(232deg,#6D0404 0%,#004900 100%))}
 .hdr-top{max-width:1180px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px}
 /* Water-drop logo, shown alone. The demo crops it from the site header image; the theme uses its own file. */
@@ -165,7 +165,7 @@ button{font-family:inherit}
 }
 
 /* Footer */
-.ft{background:linear-gradient(230deg,#8B0000 0%,#007F29 100%);padding:9px 18px;display:flex;gap:16px;justify-content:center}
+.ft{background:var(--ft-grad,linear-gradient(230deg,#8B0000 0%,#007F29 100%));padding:9px 18px;display:flex;gap:16px;justify-content:center}
 .ft a{color:#fff;font-size:17px;transition:opacity .15s}
 .ft a:hover{opacity:.85}
 .copy{background:#000;color:#E9E4D6;text-align:center;font-size:12px;padding:7px 18px}

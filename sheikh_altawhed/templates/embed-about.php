@@ -12,7 +12,7 @@ $tawhed_about = function_exists( 'tawhed_about_get' ) ? tawhed_about_get() : nul
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light">
 <meta name="robots" content="noindex">
-<title><?php echo esc_html( 'عن الشيخ – ' . get_bloginfo( 'name' ) ); ?></title>
+<title><?php echo esc_html( tawhed_about_label() . ' – ' . get_bloginfo( 'name' ) ); ?></title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&family=Amiri:wght@400;700&display=swap">
 <?php tawhed_icons_preload(); ?><link rel="stylesheet" href="<?php echo esc_url( tawhed_icons_css() . "?ver=" . TAWHED_VERSION ); ?>">
 <link rel="stylesheet" href="<?php echo esc_url( TAWHED_URI . '/assets/site/about.css?ver=' . ( function_exists( 'tawhed_asset_ver' ) ? tawhed_asset_ver( 'assets/site/about.css' ) : TAWHED_VERSION ) ); ?>">

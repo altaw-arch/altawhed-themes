@@ -26,7 +26,8 @@ function tawhed_manage_screens() {
 		'slider'   => array( 'السلايدر', 'edit_theme_options' ),
 		'live'     => array( 'جدول البث', 'edit_theme_options' ), // inc/live.php
 		'home'     => array( 'الرئيسية والقائمة', 'edit_theme_options' ),
-		'about'    => array( 'عن الشيخ', 'edit_theme_options' ),
+		'numbers'  => array( 'أرقام العرض', 'edit_theme_options' ), // inc/numbers.php
+		'about'    => array( tawhed_about_label(), 'edit_theme_options' ),
 		'versions' => array( 'نسخ القالب', 'update_themes' ),
 		'media'    => array( 'الوسائط', 'upload_files' ), // the media library in sections by use (inc/admin/media-library.php)
 		'files'    => array( 'الملفات', 'upload_files' ),
@@ -579,7 +580,7 @@ function tawhed_home_blocks() {
 	// key => [label, icon, default count, shown by default]
 	return array(
 		// «بقلم المشرف» right under the slider (owner's request, 10 Dec 2026); shown only while the section is on and has items.
-		'msh'         => array( 'بقلم المشرف', 'ti-pencil', 5, true ),
+		'msh'         => array( tawhed_msh_label(), 'ti-pencil', 5, true ),
 		'videos'      => array( 'المرئيات', 'ti-video', 8, true ),
 		'recitations' => array( 'التلاوات', 'ti-book', 5, true ), // as many as the audio beside them (owner's request, 11 Dec 2026)
 		'audio'       => array( 'الصوتيات', 'ti-headphones', 5, true ),

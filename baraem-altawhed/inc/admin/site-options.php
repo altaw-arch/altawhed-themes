@@ -18,6 +18,23 @@ function baraem_site_text_options() {
 		'baraem_install_title' => array( 'اسم زر «ثبّت التطبيق»', 'text', 'يقرؤه قارئ الشاشة، ويظهر عند المرور على الزر.' ),
 		'baraem_install_text'  => array( 'سطر نافذة التثبيت', 'text', '' ),
 		'baraem_share_text'    => array( 'وصف الموقع', 'textarea', 'يظهر عند مشاركة الموقع في مواقع التواصل، وفي أسفل الصفحات.' ),
+		'baraem_app_short'        => array( 'اسم التطبيق تحت الأيقونة', 'text', 'على شاشة الجوال. يفضّل ألا يزيد على 12 حرفًا.' ),
+		'baraem_app_color'        => array( 'لون شريط الجوال', 'color', '' ),
+		'baraem_app_bg'           => array( 'لون شاشة فتح التطبيق', 'color', '' ),
+		'baraem_copy'             => array( 'سطر الحقوق', 'text', 'فارغ: «جميع الحقوق محفوظة © السنة» واسم الموقع.' ),
+		'baraem_home_heading'     => array( 'عنوان الحلقات في الرئيسية', 'text', '' ),
+		'baraem_title_video'      => array( 'عنوان صفحة الحلقات', 'text', '' ),
+		'baraem_title_audio'      => array( 'عنوان صفحة الصوتيات', 'text', 'وفي زر الرجوع من الحلقة الصوتية.' ),
+		'baraem_title_recitation' => array( 'عنوان صفحة التلاوات', 'text', 'وفي زر الرجوع من التلاوة.' ),
+		'baraem_404_title'        => array( 'عنوان صفحة «غير موجودة»', 'text', '' ),
+		'baraem_404_text'         => array( 'سطر صفحة «غير موجودة»', 'text', '' ),
+		'baraem_new_days'       => array( 'مدة شارة «جديد» على البطاقات (أيام)', 'number', 'المعتاد 7.', 1, 60 ),
+		'baraem_new_count'      => array( 'عدد الحلقات التي تحمل «جديد» في كل قسم', 'number', 'المعتاد 10.', 1, 50 ),
+		'baraem_feat_new_days'  => array( 'مدة «جديد!» على الحلقة المميزة في الرئيسية (أيام)', 'number', 'المعتاد 14.', 1, 60 ),
+		'baraem_home_count'     => array( 'عدد الحلقات في الرئيسية', 'number', 'المعتاد 24.', 6, 60 ),
+		'baraem_series_per'     => array( 'حلقات صفحة المسلسل في كل صفحة', 'number', 'المعتاد 48.', 12, 120 ),
+		'baraem_install_delay'  => array( 'ظهور زر التثبيت بعد (ثوانٍ)', 'number', 'المعتاد 2.', 1, 60 ),
+		'baraem_install_snooze' => array( 'اختفاء زر التثبيت بعد إغلاقه (أيام)', 'number', 'المعتاد 7.', 1, 90 ),
 	);
 }
 
@@ -132,6 +149,20 @@ add_action(
 					$v = (array) $req->get_param( 'values' );
 					foreach ( baraem_site_text_options() as $k => $f ) {
 						if ( array_key_exists( $k, $v ) ) {
+							if ( 'number' === $f[1] ) {
+								if ( '' === trim( (string) $v[ $k ] ) ) {
+									remove_theme_mod( $k ); // emptied: back to the default
+								} else {
+									set_theme_mod( $k, max( (int) $f[3], min( (int) $f[4], (int) $v[ $k ] ) ) );
+								}
+								delete_transient( 'baraem_new_ids' ); // the «جديد» list follows the new numbers
+								continue;
+							}
+							if ( 'color' === $f[1] ) {
+								$c = sanitize_hex_color( (string) $v[ $k ] );
+								$c ? set_theme_mod( $k, strtoupper( $c ) ) : remove_theme_mod( $k );
+								continue;
+							}
 							set_theme_mod( $k, 'textarea' === $f[1] ? sanitize_textarea_field( (string) $v[ $k ] ) : sanitize_text_field( (string) $v[ $k ] ) );
 						}
 					}

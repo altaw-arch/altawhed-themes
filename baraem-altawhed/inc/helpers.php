@@ -605,7 +605,7 @@ function baraem_new_ids() {
 			array(
 				'post_type'        => $s['type'],
 				'post_status'      => 'publish',
-				'numberposts'      => 10,
+				'numberposts'      => baraem_num( 'baraem_new_count' ),
 				'orderby'          => array( 'date' => 'DESC', 'ID' => 'DESC' ),
 				'fields'           => 'ids',
 				'no_found_rows'    => true,
@@ -616,7 +616,7 @@ function baraem_new_ids() {
 			continue;
 		}
 		$top = get_the_date( 'Y-m-d', $last[0] );
-		if ( ( strtotime( $today ) - strtotime( $top ) ) / DAY_IN_SECONDS >= 7 ) {
+		if ( ( strtotime( $today ) - strtotime( $top ) ) / DAY_IN_SECONDS >= baraem_num( 'baraem_new_days' ) ) {
 			continue; // the section's newest day is a week old: nothing is new
 		}
 		foreach ( $last as $id ) {

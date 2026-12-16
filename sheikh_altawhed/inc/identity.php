@@ -33,7 +33,29 @@ function tawhed_identity() {
 		// The square icon (browser tab, installed app): WordPress's own site icon.
 		'icon_id' => (int) get_option( 'site_icon' ),
 		'icon'    => tawhed_square_icon( 192 ),
+		// Words of the site (owner, 16 Dec 2026): empty = the theme's own.
+		'copy'        => (string) ( $saved['copy'] ?? '' ),        // the footer's rights line
+		'about_label' => (string) ( $saved['about_label'] ?? '' ), // «عن الشيخ»
+		'msh_label'   => (string) ( $saved['msh_label'] ?? '' ),   // «بقلم المشرف»
 	);
+}
+
+/** «عن الشيخ»: the menu item, the page's title and its screen. */
+function tawhed_about_label() {
+	$v = trim( (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['about_label'] ?? '' ) );
+	return '' !== $v ? $v : 'عن الشيخ';
+}
+
+/** «بقلم المشرف»: the supervisor's section. */
+function tawhed_msh_label() {
+	$v = trim( (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['msh_label'] ?? '' ) );
+	return '' !== $v ? $v : 'بقلم المشرف';
+}
+
+/** The footer's rights line. */
+function tawhed_copy_line() {
+	$v = trim( (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['copy'] ?? '' ) );
+	return '' !== $v ? $v : 'جميع الحقوق محفوظة لموقع ' . get_bloginfo( 'name' );
 }
 
 /**
@@ -138,6 +160,9 @@ function tawhed_identity_save( WP_REST_Request $r ) {
 			'logo_size'  => in_array( $r['logo_size'], array( 's', 'm', 'l' ), true ) ? $r['logo_size'] : 'm',
 			'logo_plate' => (bool) $r['logo_plate'],
 			'logo_named' => (bool) $r['logo_named'],
+			'copy'        => sanitize_text_field( (string) $r['copy'] ),
+			'about_label' => sanitize_text_field( (string) $r['about_label'] ),
+			'msh_label'   => sanitize_text_field( (string) $r['msh_label'] ),
 		)
 	);
 	// The sheikh: the site's own term, made on the first save.

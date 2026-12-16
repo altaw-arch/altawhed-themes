@@ -15,15 +15,16 @@ $tawhed_current = tawhed_current_key();
 </head>
 <body <?php body_class(); ?>>
 <?php wp_body_open(); ?>
+<script>window.TAWHED_SITE=<?php echo wp_json_encode( tawhed_brand()['name'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?>;window.TAWHED_SITE_FULL=<?php echo wp_json_encode( tawhed_brand_full(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?>;window.TAWHED_NUM=<?php echo wp_json_encode( tawhed_numbers() ); ?>;window.TAWHED_ORG=<?php echo wp_json_encode( tawhed_brand()['org'], JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?>;</script>
 <?php echo '<script>' . ( function_exists( 'tawhed_scheme_default_js' ) ? tawhed_scheme_default_js() : '' ) . file_get_contents( TAWHED_DIR . '/assets/site/scheme.js' ) . '</script>'; // phpcs:ignore -- the theme's own file, inline so the chosen mode applies before the page is drawn ?>
 <header class="hdr">
   <div class="hdr-top">
-    <a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( 'موقع التوحيد - بلبيس، الصفحة الرئيسية' ); ?>"><span class="logo-drop" aria-hidden="true"></span><div><div class="logo-name">موقع التوحيد</div><div class="logo-sub">بلبيس</div></div></a>
+    <a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="<?php echo esc_attr( tawhed_brand_full() . '، الصفحة الرئيسية' ); ?>"><?php echo tawhed_logo_html() . tawhed_logo_text_html(); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside (inc/brand.php) ?></a>
     <form class="search" role="search" method="get" action="<?php echo esc_url( home_url( '/' ) ); ?>"><input name="s" value="<?php echo esc_attr( get_search_query() ); ?>" placeholder="بحث عن..." aria-label="بحث"><button aria-label="بحث"><i class="ti ti-search"></i></button></form>
     <button type="button" class="scheme-btn" id="schemeBtn" aria-label="الوضع الداكن"><i class="ti ti-moon" aria-hidden="true"></i></button>
   </div>
   <nav class="nav" id="nav" aria-label="القائمة الرئيسية"><div class="nav-in">
-    <a class="nav-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="الصفحة الرئيسية" tabindex="-1"><span class="logo-drop" aria-hidden="true"></span></a>
+    <a class="nav-logo" href="<?php echo esc_url( home_url( '/' ) ); ?>" aria-label="الصفحة الرئيسية" tabindex="-1"><?php echo tawhed_logo_html(); // phpcs:ignore WordPress.Security.EscapeOutput ?></a>
     <?php foreach ( tawhed_menu_items() as list( $key, $label, $url ) ) : ?><a<?php echo $key === $tawhed_current ? ' class="on" aria-current="page"' : ''; ?><?php echo 'library' === $key ? ' data-sub="library"' : ''; ?> href="<?php echo esc_url( $url ); ?>"><?php echo esc_html( $label ); ?><?php echo 'library' === $key ? ' <i class="ti ti-chevron-down nav-caret" aria-hidden="true"></i>' : ''; ?></a><?php endforeach; ?>
   </div></nav>
 </header>

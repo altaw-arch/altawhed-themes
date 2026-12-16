@@ -8,7 +8,7 @@
 	const { api, esc, pickMedia } = A;
 	const $ = s => root.querySelector(s);
 	const st = {
-		name: D.identity.name || '', sub: D.identity.sub || '', desc: D.identity.desc || '', logo_id: D.identity.logo_id || 0, logo: D.identity.logo || '', logo_size: D.identity.logo_size || 'm', logo_plate: !!D.identity.logo_plate, logo_named: D.identity.logo_named !== false, icon_id: D.identity.icon_id || 0, icon: D.identity.icon || '',
+		name: D.identity.name || '', sub: D.identity.sub || '', desc: D.identity.desc || '', logo_id: D.identity.logo_id || 0, logo: D.identity.logo || '', logo_size: D.identity.logo_size || 'm', logo_plate: !!D.identity.logo_plate, logo_named: D.identity.logo_named !== false, icon_id: D.identity.icon_id || 0, icon: D.identity.icon || '', copy: D.identity.copy || '', about_label: D.identity.about_label || '', msh_label: D.identity.msh_label || '',
 		sheikh: Object.assign({ name: '', kind: 'sheikh', late: false, photo: '' }, D.sheikh),
 		palette: Object.assign({ key: '', main: '', second: '', gold: '', bg: 'cream' }, D.palette),
 	};
@@ -54,6 +54,8 @@
 				<label class="f">اسم الموقع <b class="req">*</b><input type="text" id="idName" maxlength="80" placeholder="الملتقى العلمي"><span class="err" id="idNameErr"></span></label>
 				<label class="f">سطر تحت الاسم<input type="text" id="idSub" maxlength="120" placeholder="موقع فضيلة الشيخ الدكتور …"></label>
 				<label class="f">وصف قصير<textarea id="idDesc" rows="2" maxlength="300" placeholder="يظهر عند مشاركة رابط الموقع، وفي التطبيق المثبت"></textarea></label>
+				<label class="f">سطر الحقوق في أسفل الصفحة<input type="text" id="idCopy" maxlength="120" placeholder="جميع الحقوق محفوظة لموقع (اسم الموقع)"><span class="hint">فارغ: «جميع الحقوق محفوظة لموقع» واسم الموقع.</span></label>
+				<label class="f">اسم صفحة «عن الشيخ»<input type="text" id="idAbout" maxlength="40" placeholder="عن الشيخ"><span class="hint">في القائمة وعنوان الصفحة.</span></label>
 				<div class="f"><span>أيقونة الموقع</span><div class="tid-pick" id="idIconBox"></div>
 					<p class="hint">صورة مربعة (512×512 أو أكبر): تظهر في تبويب المتصفح وأيقونةً للتطبيق المثبت.</p></div>
 			</div></section>
@@ -66,6 +68,7 @@
 			</div></section>
 			<section class="tve-card"><h2><i class="ti ti-pencil"></i>قسم «بقلم المشرف»</h2><div class="tve-body">
 				<label class="tve-toggle"><input type="checkbox" id="idMsh"> إظهار قسم «بقلم المشرف»</label>
+				<label class="f">اسم القسم<input type="text" id="idMshLabel" maxlength="40" placeholder="بقلم المشرف"><span class="hint">يُحفظ مع زر «حفظ» أعلى الصفحة.</span></label>
 				<p class="hint">قسم لمقالات المشرف على الموقع، غير مقالات الشيخ. يُحفظ فور تغييره، وإيقافه يخفي القسم فقط ولا يحذف مقالاته.</p>
 			</div></section>
 		</div>
@@ -149,6 +152,7 @@
 	$('#idName').addEventListener('input', e => { st.name = e.target.value; $('#idNameErr').textContent = ''; touch(); });
 	$('#idSub').addEventListener('input', e => { st.sub = e.target.value; touch(); });
 	$('#idDesc').addEventListener('input', e => { st.desc = e.target.value; touch(); });
+	[['#idCopy', 'copy'], ['#idAbout', 'about_label'], ['#idMshLabel', 'msh_label']].forEach(([id, k]) => { $(id).value = st[k]; $(id).addEventListener('input', e => { st[k] = e.target.value; touch(); }); });
 	$('#idSk').addEventListener('input', e => { st.sheikh.name = e.target.value.replace(/^\s*(الشيخ|د)\s*\/\s*/, ''); $('#idSkErr').textContent = ''; touch(); });
 	$('#idLate').addEventListener('change', e => { st.sheikh.late = e.target.checked; touch(); });
 	root.querySelectorAll('input[name="idKind"]').forEach(r => r.addEventListener('change', () => { st.sheikh.kind = r.value; touch(); }));
@@ -166,7 +170,7 @@
 		if (pal.key === 'custom') { pal.main = $('#idMain').value; pal.second = $('#idSecond').value; pal.gold = $('#idGold').value; }
 		const b = $('#idSave'); b.disabled = true;
 		try {
-			const r = await api({ path: '/tawhed/v1/identity', method: 'POST', data: { name: st.name.trim(), sub: st.sub.trim(), desc: st.desc.trim(), logo_id: st.logo_id, logo: st.logo, logo_size: st.logo_size, logo_plate: !!st.logo_plate, logo_named: !!st.logo_named, icon_id: st.icon_id,
+			const r = await api({ path: '/tawhed/v1/identity', method: 'POST', data: { name: st.name.trim(), sub: st.sub.trim(), desc: st.desc.trim(), logo_id: st.logo_id, logo: st.logo, logo_size: st.logo_size, logo_plate: !!st.logo_plate, logo_named: !!st.logo_named, icon_id: st.icon_id, copy: st.copy.trim(), about_label: st.about_label.trim(), msh_label: st.msh_label.trim(),
 				sheikh: { name: st.sheikh.name.trim(), kind: st.sheikh.kind, late: !!st.sheikh.late, photo: st.sheikh.photo }, palette: pal } });
 			dirty = false;
 			if (r.adjusted) { st.palette.main = r.main; st.palette.second = r.second; $('#idMain').value = r.main; $('#idSecond').value = r.second; paint(); }

@@ -141,7 +141,7 @@ let tab = series.length && !(PLAY && singles.some(x => x.id === PLAY)) ? 'series
 // The open tab is kept in the address (?t=), so a reload returns to it.
 { const P0 = new URLSearchParams(location.search), t0 = P0.get('t'); if ((t0 === 'series' || t0 === 'singles') && !P0.get('play')) tab = t0; }
 const keepTab = t => { const u = new URL(location.href); u.searchParams.set('t', t); history.replaceState(history.state, '', u); };
-document.title = S.display(sh) + ' – صوتيات – موقع التوحيد';
+document.title = S.display(sh) + ' – صوتيات – ' + (window.TAWHED_SITE || '');
 $('crumb').innerHTML = S.displayHTML(sh); $('nm').innerHTML = S.displayHTML(sh); S.render($('ph'), sh);
 $('stats').textContent = [arCount(series.length, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']), arCount(singles.length, ['محاضرة مفردة', 'محاضرتان مفردتان', 'محاضرات مفردة', 'محاضرة مفردة'])].join(' · ');
 $('n1').textContent = series.length; $('n2').textContent = singles.length;

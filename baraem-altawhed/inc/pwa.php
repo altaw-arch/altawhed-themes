@@ -38,10 +38,10 @@ function baraem_sw_url() {
 function baraem_manifest() {
 	$img  = get_template_directory_uri() . '/assets/img/';
 	$name = get_bloginfo( 'name' );
-	return array(
+	$m = array(
 		'id'               => baraem_home_path(),
 		'name'             => $name ? $name : 'براعم التوحيد',
-		'short_name'       => 'براعم',
+		'short_name'       => baraem_text( 'baraem_app_short' ),
 		'description'      => baraem_opt( 'baraem_share_text' ),
 		'lang'             => 'ar',
 		'dir'              => 'rtl',
@@ -49,8 +49,8 @@ function baraem_manifest() {
 		'scope'            => baraem_home_path(),
 		'display'          => 'standalone',
 		'orientation'      => 'any',
-		'background_color' => '#FFFFFF',
-		'theme_color'      => '#169FD9',
+		'background_color' => baraem_text( 'baraem_app_bg' ),
+		'theme_color'      => baraem_text( 'baraem_app_color' ),
 		'categories'       => array( 'kids', 'entertainment', 'education' ),
 		'icons'            => array(
 			array(
@@ -73,6 +73,15 @@ function baraem_manifest() {
 			),
 		),
 	);
+	// The site icon chosen in WordPress (Settings → General / the Customizer), else the theme's own.
+	if ( has_site_icon() ) {
+		$m['icons'] = array(
+			array( 'src' => get_site_icon_url( 192 ), 'sizes' => '192x192', 'purpose' => 'any' ),
+			array( 'src' => get_site_icon_url( 512 ), 'sizes' => '512x512', 'purpose' => 'any' ),
+			array( 'src' => get_site_icon_url( 512 ), 'sizes' => '512x512', 'purpose' => 'maskable' ),
+		);
+	}
+	return $m;
 }
 
 /**
@@ -107,10 +116,10 @@ function baraem_pwa_head() {
 	$img = get_template_directory_uri() . '/assets/img/';
 	?>
 <link rel="manifest" href="<?php echo esc_url( baraem_manifest_url() ); ?>">
-<meta name="theme-color" content="#169FD9">
+<meta name="theme-color" content="<?php echo esc_attr( baraem_text( 'baraem_app_color' ) ); ?>">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
-<meta name="apple-mobile-web-app-title" content="براعم">
+<meta name="apple-mobile-web-app-title" content="<?php echo esc_attr( baraem_text( 'baraem_app_short' ) ); ?>">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 	<?php if ( ! has_site_icon() ) : ?>
 <link rel="icon" type="image/png" sizes="192x192" href="<?php echo esc_url( $img . 'icon-192.png' ); ?>">

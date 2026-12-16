@@ -10,6 +10,8 @@
 
 	const field = (k, [label, type, hint]) => `<label class="f">${esc(label)}${type === 'textarea'
 		? `<textarea rows="2" data-k="${k}">${esc(st.values[k])}</textarea>`
+		: type === 'number' ? `<input type="number" data-k="${k}" min="${D.text[k][3]}" max="${D.text[k][4]}" step="1" value="${esc(st.values[k])}" style="max-width:140px">`
+		: type === 'color' ? `<input type="color" data-k="${k}" value="${esc(st.values[k] || '#000000')}">`
 		: `<input type="text" data-k="${k}" value="${esc(st.values[k])}">`}${hint ? `<small class="hint">${esc(hint)}</small>` : ''}</label>`;
 	const pic = (k, title, note) => `<div class="f"><span>${esc(title)}</span>
 		<div class="tvo-pic"><span class="tvo-th" data-th="${k}"></span>
@@ -34,6 +36,17 @@
 			<label class="tve-toggle"><input type="checkbox" id="opInstall" ${st.installOn ? 'checked' : ''}> إظهار زر «ثبّت التطبيق» للزوار</label>
 			${field('baraem_install_title', D.text.baraem_install_title)}
 			${field('baraem_install_text', D.text.baraem_install_text)}
+		</div></section>
+		<section class="tve-card"><h2><i class="ti ti-device-mobile"></i> التطبيق والحقوق</h2><div class="tve-body">
+			${['baraem_app_short', 'baraem_app_color', 'baraem_app_bg', 'baraem_copy'].map(k => field(k, D.text[k])).join('')}
+			<small class="hint">أيقونة التطبيق هي «أيقونة الموقع» في ووردبريس إن اخترتها، وإلا أيقونة القالب.</small>
+		</div></section>
+		<section class="tve-card"><h2><i class="ti ti-adjustments-horizontal"></i> أرقام العرض</h2><div class="tve-body">
+			${Object.keys(D.text).filter(k => D.text[k][1] === 'number').map(k => field(k, D.text[k])).join('')}
+		</div></section>
+		<section class="tve-card"><h2><i class="ti ti-typography"></i> عناوين الصفحات</h2><div class="tve-body">
+			<small class="hint">أي حقل يُترك فارغًا يعود إلى العنوان المعتاد.</small>
+			${['baraem_home_heading', 'baraem_title_video', 'baraem_title_audio', 'baraem_title_recitation', 'baraem_404_title', 'baraem_404_text'].map(k => field(k, D.text[k])).join('')}
 		</div></section>
 		<section class="tve-card"><h2><i class="ti ti-brand-google-drive"></i> Google Drive</h2><div class="tve-body">
 			<p class="hint">بهذا المفتاح تُشغَّل حلقات Google Drive (${D.driveItems} مادة) في مشغّل الموقع بدل مشغّل Drive. بلا مفتاح: مشغّل Drive كما كان.</p>

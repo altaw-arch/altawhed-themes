@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BARAEM_VER', '2.0.29' );
+define( 'BARAEM_VER', '2.0.30' );
 define( 'BARAEM_VERSION', BARAEM_VER ); // the name the dashboard code (ported from the Altawhed theme) uses
 define( 'BARAEM_DIR', get_template_directory() );
 define( 'BARAEM_URI', get_template_directory_uri() );
@@ -125,8 +125,8 @@ function baraem_assets() {
 		array(
 			'sw'           => baraem_sw_url(),
 			'scope'        => baraem_home_path(),
-			'installDelay' => 2000,
-			'snoozeDays'   => 7,
+			'installDelay' => 1000 * baraem_num( 'baraem_install_delay' ),
+			'snoozeDays'   => baraem_num( 'baraem_install_snooze' ),
 			'searchIndex'  => rest_url( 'baraem/v1/search-index' ), // the live search (13 Dec 2026)
 		)
 	);

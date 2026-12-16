@@ -7,7 +7,7 @@
   if (!form || !input) return;
   const SEC = {
     vid: ['المرئيات', 'ti-video'], aud: ['الصوتيات', 'ti-headphones'], ser: ['السلاسل', 'ti-list-numbers'], qur: ['التلاوات', 'ti-book'],
-    bok: ['الكتب', 'ti-books'], art: ['المقالات', 'ti-article'], msh: ['بقلم المشرف', 'ti-pencil'], ask: ['الاستشارات', 'ti-message-question'], shk: ['الدعاة', 'ti-user'],
+    bok: ['الكتب', 'ti-books'], art: ['المقالات', 'ti-article'], msh: [window.TAWHED_MSH || 'بقلم المشرف', 'ti-pencil'], ask: ['الاستشارات', 'ti-message-question'], shk: ['الدعاة', 'ti-user'],
   };
   const ORDER = ['shk', 'ser', 'vid', 'aud', 'bok', 'art', 'msh', 'ask', 'qur'];
   const norm = s => String(s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')

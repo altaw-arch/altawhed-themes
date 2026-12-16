@@ -88,7 +88,7 @@ function tawhed_ask_receive( WP_REST_Request $req ) {
 	// Limited by address (owner's choice, 12 Dec 2026): at most 5 questions a day from one address (an IPv6 visitor is
 	// one /64). The whole site's ceiling, 300 a day, is only a guard against many addresses at once: it was 50, which
 	// questions from five addresses could use up, closing the form for everyone for the day.
-	if ( ! tawhed_rate_ok( 'ask', 5, 300, DAY_IN_SECONDS ) ) {
+	if ( ! tawhed_rate_ok( 'ask', tawhed_num( 'ask_daily' ), 300, DAY_IN_SECONDS ) ) {
 		return new WP_Error( 'tawhed_ask', 'وصل الحد اليومي للأسئلة؛ حاول غدًا إن شاء الله.', array( 'status' => 429 ) );
 	}
 	// A question waits unpublished: saving it does not rebuild the site's data files (a stream of questions did, each time).

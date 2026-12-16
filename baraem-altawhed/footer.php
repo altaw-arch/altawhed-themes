@@ -38,7 +38,7 @@ defined( 'ABSPATH' ) || exit; // not opened directly (it would show the server's
 			<?php endif; ?>
 		</div>
 		<div class="wrap footer-bottom">
-			<span>جميع الحقوق محفوظة © <?php echo esc_html( wp_date( 'Y' ) ); ?> <?php bloginfo( 'name' ); ?></span>
+			<span><?php echo '' !== trim( (string) baraem_opt( 'baraem_copy' ) ) ? esc_html( baraem_opt( 'baraem_copy' ) ) : 'جميع الحقوق محفوظة © ' . esc_html( wp_date( 'Y' ) ) . ' ' . esc_html( get_bloginfo( 'name' ) ); ?></span>
 		</div>
 	</div>
 </footer>
@@ -54,7 +54,7 @@ defined( 'ABSPATH' ) || exit; // not opened directly (it would show the server's
 			<path d="M4.5 15.5v2.5a2.5 2.5 0 0 0 2.5 2.5h10a2.5 2.5 0 0 0 2.5-2.5v-2.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"/>
 		</svg>
 	</button>
-	<span class="install-sub" data-ios="اضغط زر المشاركة في المتصفح ثم «إضافة إلى الشاشة الرئيسية»" hidden></span>
+	<span class="install-sub" data-ios="اضغط زر المشاركة في المتصفح ثم «إضافة إلى الشاشة الرئيسية»"<?php echo '' !== baraem_owner_text( 'baraem_install_text' ) ? '>' . esc_html( baraem_owner_text( 'baraem_install_text' ) ) : ' hidden>'; ?></span>
 </div>
 <?php endif; ?>
 

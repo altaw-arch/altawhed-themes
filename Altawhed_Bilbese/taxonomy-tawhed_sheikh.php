@@ -241,7 +241,7 @@ const h = holdings(sh);
 const MISC = !!(S.find(sh) && S.find(sh).misc); // «منوعات»: not a sheikh (owner's rule, 11 Dec 2026)
 const tabsList = SECTIONS.filter(s => h[s.k].length);
 let tab = new URLSearchParams(location.search).get('t') || (tabsList[0] && tabsList[0].k);
-document.title = S.display(sh) + ' – موقع التوحيد';
+document.title = S.display(sh) + ' – ' + (window.TAWHED_SITE || '');
 $('crumb').innerHTML = S.displayHTML(sh); $('nm').innerHTML = S.displayHTML(sh); S.render($('ph'), sh);
 $('counts').innerHTML = tabsList.map(s => `<span><i class="ti ${s.icon}"></i>${arCount(h[s.k].length, s.forms)}</span>`).join('') || `<span>${MISC ? 'لا توجد مواد بعد' : 'لا توجد مواد لهذا الشيخ بعد'}</span>`;
 $('tabs').innerHTML = tabsList.map(s => `<button data-t="${s.k}"><i class="ti ${s.icon}" style="vertical-align:-2px"></i> ${s.label}<span class="n">${h[s.k].length}</span></button>`).join('');

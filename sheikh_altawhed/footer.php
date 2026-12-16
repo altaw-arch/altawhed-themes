@@ -17,7 +17,7 @@ $tawhed_site_css = esc_url( TAWHED_URI . '/assets/site' );
   <a<?php echo 0 === $tawhed_i ? ' class="ft-s1"' : ''; ?> href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" target="_blank" rel="noopener"><i class="fa-brands <?php echo esc_attr( $icon ); ?>"></i></a>
   <?php endforeach; ?>
 </div>
-<div class="copy">جميع الحقوق محفوظة لموقع <?php echo esc_html( get_bloginfo( 'name' ) ); ?></div>
+<div class="copy"><?php echo esc_html( tawhed_copy_line() ); ?></div>
 <div class="toast" id="toast"></div>
 <?php /* Back to the top: shown once the page is scrolled down, above the audio player when it is open. */ ?>
 <button type="button" class="to-top" id="toTop" aria-label="العودة إلى أعلى الصفحة" title="أعلى الصفحة" hidden><i class="ti ti-arrow-up" aria-hidden="true"></i></button>

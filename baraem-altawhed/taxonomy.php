@@ -22,7 +22,7 @@ $baraem_paged = max( 1, (int) get_query_var( 'paged' ) );
 if ( 'baraem_series' === $baraem_term->taxonomy ) :
 	/* ---------- SERIES: its episodes in their order ---------- */
 	$baraem_all   = baraem_series_ids( $baraem_term->term_id );
-	$baraem_per   = 48;
+	$baraem_per   = baraem_num( 'baraem_series_per' );
 	$baraem_pages = (int) ceil( count( $baraem_all ) / $baraem_per );
 	$baraem_eps   = array_slice( $baraem_all, ( $baraem_paged - 1 ) * $baraem_per, $baraem_per );
 	?>

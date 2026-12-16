@@ -19,7 +19,7 @@ get_header();
 .tw-about-page .about-body a{color:var(--burgundy, #7A1F1F)}
 </style>
 <div class="wrap tw-about-page sk-own">
-  <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><span class="cur">عن الشيخ</span></div>
+  <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><span class="cur"><?php echo esc_html( tawhed_about_label() ); ?></span></div>
   <div class="about-body">
 	<?php
 	if ( $tawhed_about ) {

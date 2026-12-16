@@ -312,7 +312,7 @@
       audio.addEventListener('loadedmetadata', () => { if (track !== t) return; if (at) audio.currentTime = at * audio.duration; else if (saved > 5 && saved < audio.duration - 5) audio.currentTime = saved; }, { once: true });
       if ('mediaSession' in navigator) {
         const img = S?.find(t.sheikh)?.img;
-        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: S ? S.display(t.sheikh) : t.sheikh, album: 'موقع التوحيد - بلبيس', artwork: img ? [{ src: encodeURI(img), sizes: '300x300' }] : [] });
+        navigator.mediaSession.metadata = new MediaMetadata({ title: t.title, artist: S ? S.display(t.sheikh) : t.sheikh, album: window.TAWHED_SITE_FULL || window.TAWHED_SITE || '', artwork: img ? [{ src: encodeURI(img), sizes: '300x300' }] : [] });
       }
     }
     if (!track) return;

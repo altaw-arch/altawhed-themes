@@ -152,7 +152,7 @@ function tawhed_shell_menu() {
 		$content[] = array( $s['plural'], tawhed_screen_url( $key, 'library' ), $s['ti'], 'edit_posts', 0 === strpos( $page, "tawhed-{$key}-" ), tawhed_screen_url( $key, 'editor' ) );
 	}
 	$settings = array();
-	$icons    = array( 'sheikhs' => 'ti-users', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'about' => 'ti-info-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
+	$icons    = array( 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'sheikhs' => 'ti-users', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'about' => 'ti-info-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
 	$tools    = array( 'transfer', 'relink', 'versions', 'revert' );
 	// Every import tool behind one entry (inc/admin/import-hub.php): «تنظيم آلي» stays lit on each of them.
 	$imp_on   = $cur( 'tawhed-import' ) || in_array( sanitize_key( $_GET['page'] ?? '' ), array_keys( tawhed_import_tools() ), true ); // phpcs:ignore WordPress.Security.NonceVerification
@@ -221,10 +221,10 @@ add_action(
 		}
 		global $title;
 		$user = wp_get_current_user();
-		$logo = TAWHED_URI . '/assets/site/logo-mark.png';
+		$logo = tawhed_brand()['logo'] ?: ( tawhed_square_icon( 192 ) ?: TAWHED_URI . '/assets/site/logo-mark.png' );
 
 		echo '<input type="checkbox" id="tsbOpen" class="tsb-open" hidden><aside class="tsb" aria-label="قائمة لوحة التحكم">';
-		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"><img src="' . esc_url( $logo ) . '" alt=""><span><b>موقع التوحيد</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
+		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"><img src="' . esc_url( $logo ) . '" alt=""><span><b>' . esc_html( tawhed_brand()['name'] ) . '</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
 		foreach ( tawhed_shell_menu() as $group => $items ) {
 			$items = array_filter( $items, fn( $i ) => current_user_can( $i[3] ) );
 			if ( ! $items ) {
@@ -290,7 +290,7 @@ add_action(
 function tawhed_dashboard_render() {
 	$user = wp_get_current_user();
 	echo '<div class="tdb" dir="rtl">';
-	echo '<div class="tdb-hello"><div><h2>أهلًا، ' . esc_html( $user->display_name ) . '</h2><p>لوحة تحكم موقع التوحيد – بلبيس</p></div>';
+	echo '<div class="tdb-hello"><div><h2>أهلًا، ' . esc_html( $user->display_name ) . '</h2><p>لوحة تحكم ' . esc_html( '' !== tawhed_brand()['sub'] ? tawhed_brand()['name'] . ' – ' . tawhed_brand()['sub'] : tawhed_brand()['name'] ) . '</p></div>';
 	echo '<a class="tdb-btn" href="' . esc_url( home_url( '/' ) ) . '" target="_blank"><i class="ti ti-world"></i>عرض الموقع</a></div>';
 	echo tawhed_update_note(); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped (inc/admin/updater.php)
 

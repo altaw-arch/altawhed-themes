@@ -98,7 +98,7 @@ $tawhed_who  = function ( $p ) {
         <b data-sheikh-name="<?php echo esc_attr( $tawhed_full ); ?>"><?php echo tawhed_sheikh_display_html( $tawhed_full ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></b>
         <?php if ( $tawhed_count > 1 ) : ?><span class="n"><?php echo esc_html( $tawhed_count <= 10 ? $tawhed_count . ' مقالات' : $tawhed_count . ' مقالًا' ); ?></span><?php endif; ?>
       </div>
-      <a class="go" href="<?php echo esc_url( tawhed_url( 'about' ) ); ?>">عن الشيخ <i class="ti ti-chevron-left"></i></a>
+      <a class="go" href="<?php echo esc_url( tawhed_url( 'about' ) ); ?>"><?php echo esc_html( tawhed_about_label() ); ?> <i class="ti ti-chevron-left"></i></a>
     </section>
     <?php endif; ?>
 

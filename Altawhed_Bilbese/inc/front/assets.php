@@ -113,13 +113,20 @@ add_action(
 		echo '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' . "\n";
 		echo '<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>' . "\n";
 		echo '<meta name="color-scheme" content="light dark">' . "\n";
-		echo '<link rel="icon" href="' . $site . '/favicon-light.png" media="(prefers-color-scheme: light)">' . "\n";
-		echo '<link rel="icon" href="' . $site . '/favicon-dark.png" media="(prefers-color-scheme: dark)">' . "\n";
-		echo '<link rel="apple-touch-icon" href="' . $site . '/apple-touch-icon.png">' . "\n";
+		// The square icon chosen in «هوية الموقع», else the theme's own (light and dark versions).
+		if ( '' !== ( $ic = tawhed_square_icon( 32 ) ) ) {
+			echo '<link rel="icon" href="' . esc_url( $ic ) . '" sizes="32x32">' . "\n";
+			echo '<link rel="icon" href="' . esc_url( tawhed_square_icon( 192 ) ) . '" sizes="192x192">' . "\n";
+			echo '<link rel="apple-touch-icon" href="' . esc_url( tawhed_square_icon( 180 ) ) . '">' . "\n";
+		} else {
+			echo '<link rel="icon" href="' . $site . '/favicon-light.png" media="(prefers-color-scheme: light)">' . "\n";
+			echo '<link rel="icon" href="' . $site . '/favicon-dark.png" media="(prefers-color-scheme: dark)">' . "\n";
+			echo '<link rel="apple-touch-icon" href="' . $site . '/apple-touch-icon.png">' . "\n";
+		}
 	},
 	1
 );
-// WordPress's own site icon would compete with the two above.
+// WordPress's own site icon would compete with the ones above (the square icon is chosen in «هوية الموقع»).
 add_filter( 'get_site_icon_url', '__return_empty_string' );
 
 // Nothing from WordPress that the design does not use on the public pages.

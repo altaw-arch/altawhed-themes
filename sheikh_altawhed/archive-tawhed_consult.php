@@ -90,7 +90,7 @@ const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','
 const fmtDate = d => { const [y, m, day] = d.split('-').map(Number); return day + '/\u200F' + m + '/\u200F' + y; };
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 let cat = window.TAWHED_CAT || 'all', who = 'all', q = '', sort = 'new';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الاستشارات' }), pg = F.pager($('more'), 20);
+const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الاستشارات' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_consult || 20);
 F.sort($('fSort'), v => { sort = v; pg.reset(); render(); });
 $('more').addEventListener('click', () => { pg.more(); render(); });
 const saved = () => JSON.parse(localStorage.getItem('tawhed-saved') || '[]');

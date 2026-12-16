@@ -93,6 +93,12 @@ function tawhed_media_usage() {
 			$urls[] = array( $s['image'], 'sld', $s['title'] ?? '', tawhed_manage_url( 'slider' ) );
 		}
 	}
+	foreach ( array( 'logo' => 'شعار الموقع', 'share_img' => 'صورة المشاركة' ) as $k => $label ) { // «هوية الموقع» (inc/brand.php)
+		$v = (string) ( ( (array) get_option( 'tawhed_brand', array() ) )[ $k ] ?? '' );
+		if ( '' !== $v ) {
+			$urls[] = array( $v, 'site', $label, tawhed_manage_url( 'identity' ) );
+		}
+	}
 	$about = get_option( 'tawhed_about' );
 	if ( is_array( $about ) ) {
 		if ( ! empty( $about['logo'] ) ) {

@@ -75,7 +75,7 @@ const arCount = (n, [one, two, few, many]) => n === 1 ? one : n === 2 ? two : (n
 const VIDEOS = window.TawhedSiteData.VIDEOS;
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 let who = 'all', type = window.TAWHED_CAT || 'all', q = '', sort = 'new';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'جديد المرئيات' }), pg = F.pager($('more'), 24);
+const F = TawhedFilters, head = F.head($('fHead'), { all: 'جديد المرئيات' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_video || 24);
 F.sort($('fSort'), v => { sort = v; pg.reset(); render(); });
 $('more').addEventListener('click', () => { pg.more(); render(); });
 const sheikhs = [...new Set(VIDEOS.map(v => v.sheikh))];

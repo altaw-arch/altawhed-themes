@@ -26,7 +26,9 @@ function tawhed_manage_screens() {
 		'slider'   => array( 'السلايدر', 'edit_theme_options' ),
 		'live'     => array( 'جدول البث', 'edit_theme_options' ), // inc/live.php
 		'home'     => array( 'الرئيسية والقائمة', 'edit_theme_options' ),
-		'about'    => array( 'عن الجمعية', 'edit_theme_options' ),
+		'numbers'  => array( 'أرقام العرض', 'edit_theme_options' ), // inc/numbers.php
+		'identity' => array( 'هوية الموقع', 'edit_theme_options' ), // inc/brand.php
+		'about'    => array( tawhed_about_label(), 'edit_theme_options' ),
 		'versions' => array( 'نسخ القالب', 'update_themes' ),
 		'media'    => array( 'الوسائط', 'upload_files' ), // the media library in sections by use (inc/admin/media-library.php)
 		'files'    => array( 'الملفات', 'upload_files' ),
@@ -106,7 +108,7 @@ add_action(
 			return;
 		}
 		tawhed_enqueue_admin_base();
-		if ( in_array( $key, array( 'sheikhs', 'series', 'slider', 'about', 'media' ), true ) ) {
+		if ( in_array( $key, array( 'sheikhs', 'series', 'slider', 'about', 'media', 'identity' ), true ) ) {
 			tawhed_enqueue_media_library(); // «الوسائط», in place of WordPress's media window
 		}
 		wp_enqueue_style( 'tawhed-manage', TAWHED_URI . '/assets/admin/manage.css', array( 'tawhed-admin' ), TAWHED_VERSION );

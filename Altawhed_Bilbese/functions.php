@@ -5,11 +5,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAWHED_VERSION', '0.7.12' ); // raise with every release so browsers fetch the new files
+define( 'TAWHED_VERSION', '0.7.13' ); // raise with every release so browsers fetch the new files
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
 require TAWHED_DIR . '/inc/content-model.php';
+require TAWHED_DIR . '/inc/numbers.php'; // «أرقام العرض»
+require TAWHED_DIR . '/inc/brand.php'; // «هوية الموقع»
 require TAWHED_DIR . '/inc/hardening.php';
 require TAWHED_DIR . '/inc/sheikhs.php';
 require TAWHED_DIR . '/inc/live.php'; // «جدول البث المباشر»

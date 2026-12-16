@@ -44,10 +44,10 @@ get_header();
 <div class="wrap">
   <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><a href="<?php echo esc_url( tawhed_url( 'library' ) ); ?>">المكتبة</a><i class="ti ti-chevron-left"></i><span class="cur" id="crumb">المقالات</span></div>
   <div class="lhead">
-    <div><h1 id="h1"><?php echo $tawhed_msh ? 'بقلم المشرف' : 'المقالات'; ?></h1><p id="count"></p></div>
+    <div><h1 id="h1"><?php echo esc_html( $tawhed_msh ? tawhed_msh_label() : 'المقالات' ); ?></h1><p id="count"></p></div>
   </div>
   <div id="people"></div>
-  <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="<?php echo $tawhed_msh ? 'ابحث في بقلم المشرف' : 'ابحث في المقالات'; ?>"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
+  <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="<?php echo esc_attr( $tawhed_msh ? 'ابحث في ' . tawhed_msh_label() : 'ابحث في المقالات' ); ?>"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
   <div id="fHead"></div>
   <div class="alist" id="list"></div>
   <button class="amore" id="more" hidden>عرض المزيد</button>

@@ -27,21 +27,21 @@ window.TawhedLive = function () {
 /* The heading: a band the box's whole width, in the site's colour, white text and icon (owner's request, 11 Dec 2026). */
 .lv-h{display:flex;align-items:center;gap:8px;margin:-14px -16px 0;padding:11px 16px;background:var(--burgundy,#7A1F1F);color:#fff;font-size:14.5px;font-weight:700}
 .lv-h i{font-size:18px;color:#fff}
-.lv-main{border-radius:16px;padding:12px 14px;display:grid;gap:6px;background:linear-gradient(135deg,#7A1F1F,#3B0F0F);color:#fff}
+.lv-main{border-radius:16px;padding:12px 14px;display:grid;gap:6px;background:linear-gradient(135deg,var(--burgundy,#7A1F1F),var(--deep,#3B0F0F));color:#fff}
 .lv-main.wait{background:linear-gradient(135deg,#FBF6EA,#F5EEDD);border:1px solid #EFE3C6;color:#1F2328}
 .lv-tag{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#FFD9D9}
 .lv-main.wait .lv-tag{color:#8A6A1F}
 .lv-dot{width:9px;height:9px;border-radius:50%;background:#E5484D;animation:lvPulse 1.6s infinite}
-.lv-main.wait .lv-dot{background:#C9A24A;animation:none}
+.lv-main.wait .lv-dot{background:var(--gold,#C9A24A);animation:none}
 @keyframes lvPulse{0%{box-shadow:0 0 0 0 rgba(229,72,77,.6)}70%{box-shadow:0 0 0 9px rgba(229,72,77,0)}100%{box-shadow:0 0 0 0 rgba(229,72,77,0)}}
 .lv-main h3{margin:0;font-size:16px;line-height:1.5;font-weight:700}
 .lv-sk{font-size:13px}.lv-main:not(.wait) .lv-sk .sk-t,.lv-main:not(.wait) .lv-sk .sk-r,.lv-main:not(.wait) .lv-sk .sk-n{color:#fff}
-.lv-go{all:unset;box-sizing:border-box;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:10px;font-size:13.5px;font-weight:700;background:#C9A24A;color:#1C1C1C}
+.lv-go{all:unset;box-sizing:border-box;cursor:pointer;justify-self:start;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 16px;border-radius:10px;font-size:13.5px;font-weight:700;background:var(--gold,#C9A24A);color:#1C1C1C}
 .lv-go:hover{background:#fff}
-.lv-main.wait .lv-go{background:#7A1F1F;color:#fff}.lv-main.wait .lv-go:hover{background:#5E1616}
-.lv-go:focus-visible,.lv-ic:focus-visible,.lv-cal:focus-visible{outline:2px solid #1F6B45;outline-offset:2px}
+.lv-main.wait .lv-go{background:var(--burgundy,#7A1F1F);color:#fff}.lv-main.wait .lv-go:hover{background:var(--burgundy-d,#5E1616)}
+.lv-go:focus-visible,.lv-ic:focus-visible,.lv-cal:focus-visible{outline:2px solid var(--green,#1F6B45);outline-offset:2px}
 .lv-tbl{position:relative;overflow-y:auto;min-height:0;flex:1;display:grid;align-content:start;scrollbar-width:thin}
-.lv-day{display:flex;align-items:baseline;gap:8px;padding:8px 2px 4px;border-bottom:2px solid #F1E6CC;font-size:13.5px;font-weight:700;color:#7A1F1F}
+.lv-day{display:flex;align-items:baseline;gap:8px;padding:8px 2px 4px;border-bottom:2px solid #F1E6CC;font-size:13.5px;font-weight:700;color:var(--burgundy,#7A1F1F)}
 .lv-day small{font-size:11.5px;font-weight:600;color:#9A8F7A}
 /* A broadcast: its title across the whole row, then its details with the two buttons beside them (owner, 12 Dec 2026:
    the buttons' column narrowed the title, which broke onto a second line on a phone). */
@@ -53,17 +53,17 @@ window.TawhedLive = function () {
 .lv-row .t small{font-weight:500;color:#7A7363;font-size:11.5px}
 .lv-row .m{font-size:12px;color:#5E5546;line-height:1.6}
 .lv-row .m em{font-style:normal;color:#7A7363}
-.lv-row .cd{display:block;margin-top:5px;font-size:12px;color:#1F6B45;font-weight:700}
+.lv-row .cd{display:block;margin-top:5px;font-size:12px;color:var(--green,#1F6B45);font-weight:700}
 .lv-row .cdl{color:#1F2328}
-.lv-row .cdp{display:inline-block;padding:1px 9px;border-radius:999px;background:#1F6B45;color:#fff;font-weight:700;direction:rtl}
+.lv-row .cdp{display:inline-block;padding:1px 9px;border-radius:999px;background:var(--green,#1F6B45);color:#fff;font-weight:700;direction:rtl}
 .lv-row .sk{display:flex;align-items:center;gap:6px;margin-top:3px;font-size:12.5px;line-height:1.4}
-.lv-row .sk .mini{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:#7A1F1F;color:#E9D9A6;font-size:9px;box-shadow:0 0 0 1px #C9A24A}
+.lv-row .sk .mini{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--burgundy,#7A1F1F);color:#E9D9A6;font-size:9px;box-shadow:0 0 0 1px var(--gold,#C9A24A)}
 .lv-row .pill{display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:3px 10px;border-radius:999px;background:#F5F0E6;color:#5E5546;font-size:12px;line-height:1.6}
-.lv-row .pill i{font-size:13px;color:#C9A24A}
+.lv-row .pill i{font-size:13px;color:var(--gold,#C9A24A)}
 .lv-row .pill.multi{border-radius:10px;align-items:flex-start}
 .lv-row .pill.multi i{margin-top:4px}
-.lv-today{margin-inline-start:6px;font-size:11px;font-weight:700;color:#fff;background:#1F6B45;border-radius:999px;padding:1px 8px}
-.lv-ic{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:#FBF3F3;color:#7A1F1F}
+.lv-today{margin-inline-start:6px;font-size:11px;font-weight:700;color:#fff;background:var(--green,#1F6B45);border-radius:999px;padding:1px 8px}
+.lv-ic{all:unset;box-sizing:border-box;cursor:pointer;flex:none;width:32px;height:32px;border-radius:9px;display:inline-flex;align-items:center;justify-content:center;font-size:18px;background:#FBF3F3;color:var(--burgundy,#7A1F1F)}
 .lv-ic.yt{color:#E5484D}.lv-ic.tg{color:#229ED9;background:#EEF7FC}.lv-ic.fb{color:#1877F2;background:#EEF3FD}
 /* «أضف إلى التقويم» as the platform's button beside it: the same size and square, a light ground, the site's colour
    (owner, 12 Dec 2026: grey and smaller, it looked switched off). */

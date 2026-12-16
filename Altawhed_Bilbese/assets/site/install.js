@@ -33,7 +33,7 @@
   const standalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
   if (standalone) put(L, KEY, '1');
   const installed = () => get(L, KEY) === '1';
-  const AT = 'tawhed-app-bar-at', VISIT = 'tawhed-app-bar-visit', REST = 15 * 3600 * 1000;
+  const AT = 'tawhed-app-bar-at', VISIT = 'tawhed-app-bar-visit', REST = ((window.TAWHED_NUM || {}).bar_rest || 15) * 3600 * 1000;
   const due = () => get(S, VISIT) === '1' || !(Date.now() - (+get(L, AT) || 0) < REST);
   const ua = navigator.userAgent;
   const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
@@ -295,7 +295,7 @@
       if (playing()) return; // never over something the visitor is listening to
       if (kind === 'install') return; // already there for this visit
       if (canInstall()) showInstall(); else showSuggestion();
-    }, 3000);
+    }, ((window.TAWHED_NUM || {}).bar_delay || 3) * 1000);
   }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });
   addEventListener('appinstalled', () => { put(L, KEY, '1'); if (kind === 'install') hide(false); });

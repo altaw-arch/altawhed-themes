@@ -158,7 +158,7 @@ window.TawhedAboutOpen = () => { const u = (window.TAWHED_URLS && TAWHED_URLS.ab
   function form() {
     return `<div class="ask-box" role="dialog" aria-label="أرسل استشارتك"><button type="button" class="ask-x" aria-label="إغلاق"><i class="ti ti-x"></i></button>
       <h2><i class="ti ti-message-question"></i>أرسل استشارتك</h2>
-      <p>اكتب سؤالك، ويجيب عنه أحد مشايخ الجمعية، ثم يُنشر الجواب في قسم الاستشارات دون ذكر اسمك.</p>
+      <p>اكتب سؤالك، ويجيب عنه أحد مشايخ ${String(window.TAWHED_ORG || 'الجمعية').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}، ثم يُنشر الجواب في قسم الاستشارات دون ذكر اسمك.</p>
       <form novalidate>
         <label><span class="lb">سؤالك</span><textarea name="question" required maxlength="4000" placeholder="اكتب سؤالك بوضوح…"></textarea></label>
         <div class="two">

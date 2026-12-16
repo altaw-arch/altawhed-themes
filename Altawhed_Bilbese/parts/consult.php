@@ -159,7 +159,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
       <?php if ( ! $tawhed_article && $tawhed_ask ) : ?>
       <div class="ask">
         <h3>لديك سؤال؟</h3>
-        <p>أرسل استشارتك، ويجيب عنها أحد مشايخ الجمعية.</p>
+        <p>أرسل استشارتك، ويجيب عنها أحد مشايخ <?php echo esc_html( tawhed_brand()['org'] ); ?>.</p>
         <a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a>
       </div>
       <?php endif; ?>

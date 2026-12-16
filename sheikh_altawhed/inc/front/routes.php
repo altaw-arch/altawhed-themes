@@ -201,7 +201,7 @@ add_filter(
 	'document_title_parts',
 	function ( $parts ) {
 		$page   = tawhed_known_page();
-		$titles = array( 'series-index' => 'السلاسل', 'duaat' => 'الدعاة', 'library' => 'المكتبة', 'about' => 'عن الشيخ' );
+		$titles = array( 'series-index' => 'السلاسل', 'duaat' => 'الدعاة', 'library' => 'المكتبة', 'about' => tawhed_about_label() );
 		if ( is_search() ) {
 			$parts['title'] = 'نتائج البحث عن «' . get_search_query() . '»';
 		} elseif ( is_404() ) {

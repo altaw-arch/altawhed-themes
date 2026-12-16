@@ -141,7 +141,7 @@ if (!catItems.some(i => i.value === cat)) cat = 'all'; // a category page with n
 const fCat = TawhedCombo.create($('fCat'), { label: 'التصنيف', placeholder: 'ابحث عن تصنيف', value: cat, onChange: v => { cat = v; pg.reset(); render(); }, items: catItems });
 const fSort = F.sort($('fSort'), v => { sort = v; pg.reset(); render(); });
 const head = F.head($('fHead'), { all: 'جديد الصوتيات' });
-const pg = F.pager($('more'), 30);
+const pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_audio || 30);
 $('more').addEventListener('click', () => { pg.more(); render(); });
 $('q').addEventListener('input', e => { qRaw = e.target.value.trim(); q = norm(qRaw); pg.reset(); render(); });
 function clearAll() { q = qRaw = ''; $('q').value = ''; cat = 'all'; fCat.set('all'); who = 'all'; fWho.set('all'); PR.set('all'); pg.reset(); render(); }

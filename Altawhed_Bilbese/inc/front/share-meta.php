@@ -12,8 +12,8 @@ defined( 'ABSPATH' ) || exit;
 
 function tawhed_share_meta() {
 	$site  = get_bloginfo( 'name' );
-	$desc  = 'جمعية أنصار السنة المحمدية – بلبيس: مرئيات، وصوتيات، وتلاوات، وكتب، واستشارات، ومجلة التوحيد.';
-	$image = TAWHED_URI . '/assets/site/share-default.jpg';
+	$desc  = tawhed_brand()['desc']; // «هوية الموقع» (inc/brand.php)
+	$image = tawhed_brand()['share_img'] ?: TAWHED_URI . '/assets/site/share-default.jpg';
 	$type  = 'website';
 	$title = html_entity_decode( wp_get_document_title(), ENT_QUOTES, 'UTF-8' );
 	$url   = home_url( add_query_arg( array(), $GLOBALS['wp']->request ? '/' . $GLOBALS['wp']->request . '/' : '/' ) );

@@ -235,7 +235,7 @@ add_action(
 		$logo = function_exists( 'baraem_logo_url' ) ? baraem_logo_url() : BARAEM_URI . '/assets/img/logo.png';
 
 		echo '<input type="checkbox" id="tsbOpen" class="tsb-open" hidden><aside class="tsb" aria-label="قائمة لوحة التحكم">';
-		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"><img src="' . esc_url( $logo ) . '" alt=""><span><b>براعم التوحيد</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
+		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"><img src="' . esc_url( $logo ) . '" alt=""><span><b>' . esc_html( get_bloginfo( 'name' ) ?: 'براعم التوحيد' ) . '</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
 		foreach ( baraem_shell_menu() as $group => $items ) {
 			$items = array_filter( $items, fn( $i ) => current_user_can( $i[3] ) );
 			if ( ! $items ) {
@@ -301,7 +301,7 @@ add_action(
 function baraem_dashboard_render() {
 	$user = wp_get_current_user();
 	echo '<div class="tdb" dir="rtl">';
-	echo '<div class="tdb-hello"><div><h2>أهلًا، ' . esc_html( $user->display_name ) . '</h2><p>لوحة تحكم موقع براعم التوحيد</p></div>';
+	echo '<div class="tdb-hello"><div><h2>أهلًا، ' . esc_html( $user->display_name ) . '</h2><p>لوحة تحكم موقع ' . esc_html( get_bloginfo( 'name' ) ?: 'براعم التوحيد' ) . '</p></div>';
 	echo '<a class="tdb-btn" href="' . esc_url( home_url( '/' ) ) . '" target="_blank"><i class="ti ti-world"></i>عرض الموقع</a></div>';
 	echo baraem_update_note(); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped (inc/admin/updater.php)
 

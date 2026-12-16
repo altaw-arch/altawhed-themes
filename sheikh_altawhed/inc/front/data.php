@@ -801,7 +801,7 @@ function tawhed_front_parts( $data ) {
 	$new_ids = function ( $list, $top ) use ( $day_of, $key_of ) {
 		$on = array_values( array_filter( $list, fn( $x ) => '' !== $top && $day_of( $x ) === $top && '' !== $key_of( $x ) ) );
 		usort( $on, fn( $a, $b ) => (int) preg_replace( '/\D/', '', $key_of( $b ) ) <=> (int) preg_replace( '/\D/', '', $key_of( $a ) ) );
-		return array_values( array_unique( array_map( $key_of, array_slice( $on, 0, 10 ) ) ) );
+		return array_values( array_unique( array_map( $key_of, array_slice( $on, 0, tawhed_num( 'new_count' ) ) ) ) );
 	};
 	$tw_new_ids = array(
 		'video'   => $new_ids( $site['VIDEOS'], $tw_newest['video'] ),

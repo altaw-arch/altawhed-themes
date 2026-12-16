@@ -43,7 +43,7 @@ while ( have_posts() ) :
 	} elseif ( $baraem_section ) {
 		$baraem_back = array( $baraem_section->name, get_term_link( $baraem_section ) );
 	} elseif ( $baraem_ours && 'baraem_video' !== $baraem_type ) {
-		$baraem_back = array( 'baraem_audio' === $baraem_type ? 'صوتيات' : 'تلاوات', get_post_type_archive_link( $baraem_type ) );
+		$baraem_back = array( baraem_text( 'baraem_audio' === $baraem_type ? 'baraem_title_audio' : 'baraem_title_recitation' ), get_post_type_archive_link( $baraem_type ) );
 	} else {
 		$baraem_back = null;
 	}

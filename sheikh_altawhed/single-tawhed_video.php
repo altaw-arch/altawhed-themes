@@ -381,7 +381,7 @@ function load(item, autoplay){
     TawhedSheikhs.hydrate($('chans'));
   }
   // The sheikh (photo and name) leads to the «عن الشيخ» page (TawhedAboutOpen, assets/site/share.js; before, a window).
-  Object.assign($('chOne'), { tabIndex: 0, title: 'عن الشيخ' }); $('chOne').setAttribute('role', 'link'); $('chOne').style.cursor = 'pointer';
+  Object.assign($('chOne'), { tabIndex: 0, title: <?php echo wp_json_encode( tawhed_about_label(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?> }); $('chOne').setAttribute('role', 'link'); $('chOne').style.cursor = 'pointer';
   $('chOne').onclick = e => { if (e.target.closest('a')) return; e.preventDefault(); window.TawhedAboutOpen && TawhedAboutOpen(); };
   $('chOne').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); window.TawhedAboutOpen && TawhedAboutOpen(); } };
   $('meta').innerHTML = [item.date, item.cat && `<span>${item.cat}</span>`, item.series && `<span>سلسلة: ${item.series}</span>`].filter(Boolean).join(' · ');

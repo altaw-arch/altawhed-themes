@@ -89,7 +89,7 @@ const S = TawhedSheikhs, $ = id => document.getElementById(id);
 const dec = s => { const t = document.createElement('textarea'); t.innerHTML = String(s == null ? '' : s); return t.value; };
 const ex = s => dec(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 let who = 'all', q = '', sort = 'new';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الأعداد' }), pg = F.pager($('more'), 24);
+const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الأعداد' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_mag || 24);
 $('more').addEventListener('click', () => { pg.more(); render(); });
 const shortTitle = t => t.replace(/^كتاب\s+/, '');
 const coverTitle = t => { const w = shortTitle(t).split(' '); return w.length > 2 ? w.slice(0, Math.ceil(w.length / 2)).join(' ') + '<br>' + w.slice(Math.ceil(w.length / 2)).join(' ') : w.join(' '); };

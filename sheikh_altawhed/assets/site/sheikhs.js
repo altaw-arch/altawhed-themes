@@ -167,7 +167,7 @@ window.TawhedPlain = (() => {
   const is = (x, sec) => {
     const d = dayOf(x); if (!d || !sec) return false;
     const age = Math.round((today() - utc(d)) / 864e5);
-    if (age < -1 || age >= 7) return false; // -1: a visitor whose day has not yet begun where the site is
+    if (age < -1 || age >= ((window.TAWHED_NUM || {}).new_days || 7)) return false; // -1: a visitor whose day has not yet begun where the site is
     // Owner, 15 Dec 2026: only the section's newest day, its 10 added last (the magazine: its newest issue only), until
     // 7 days pass or something is added on a later day. The site names them (TawhedNewIds); an item without an id (a
     // search result) goes by its day.

@@ -193,7 +193,7 @@ let i = Math.max(0, byPost >= 0 ? byPost : L.findIndex(l => String(l.n) === P.ge
 // Something to watch: a YouTube video or an uploaded video file (series 341 «صفة الحج» has MP4 files only).
 const vid = l => !!(l && (l.yt || l.file));
 const fileUrl = u => { try { return encodeURI(decodeURI(u)); } catch (_) { return u; } };
-document.title = ser.title + ' – موقع التوحيد';
+document.title = ser.title + ' – ' + (window.TAWHED_SITE || '');
 if (ser.sheikh) { $('crumbSh').innerHTML = S.displayHTML(ser.sheikh); $('crumbSh').href = sheikhUrl(ser.sheikh); } else { $('crumbSh').nextElementSibling?.remove(); $('crumbSh').remove(); }
 $('crumb').textContent = ser.title;
 $('stitle').textContent = ser.title;

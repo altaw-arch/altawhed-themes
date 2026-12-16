@@ -15,13 +15,13 @@ $tawhed_site_css = esc_url( TAWHED_URI . '/assets/site' );
 <link rel="stylesheet" href="<?php echo $tawhed_site_css; ?>/theme-dark.css?ver=<?php echo rawurlencode( tawhed_asset_ver( 'assets/site/theme-dark.css' ) ); ?>" onload="window.TawhedScheme&&TawhedScheme.apply()"><?php // phpcs:ignore ?>
 <div class="ft">
   <?php if ( function_exists( 'tawhed_about_get' ) ) : // its content comes from «إعدادات الموقع ← عن الجمعية» (the association's own data until then) ?>
-  <a class="ft-about" href="<?php echo esc_url( tawhed_url( 'about' ) ); ?>"><i class="ti ti-info-circle"></i>عن الجمعية</a>
+  <a class="ft-about" href="<?php echo esc_url( tawhed_url( 'about' ) ); ?>"><i class="ti ti-info-circle"></i><?php echo esc_html( tawhed_about_label() ); ?></a>
   <?php endif; ?>
   <?php foreach ( tawhed_social_links() as $tawhed_i => list( $icon, $label, $url ) ) : // the first one is pushed to the left edge ?>
   <a<?php echo 0 === $tawhed_i ? ' class="ft-s1"' : ''; ?> href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" target="_blank" rel="noopener"><i class="fa-brands <?php echo esc_attr( $icon ); ?>"></i></a>
   <?php endforeach; ?>
 </div>
-<div class="copy">جميع الحقوق محفوظة لموقع التوحيد (بلبيس)</div>
+<div class="copy"><?php echo esc_html( tawhed_brand()['copy'] ); ?></div>
 <div class="toast" id="toast"></div>
 <?php /* Back to the top: shown once the page is scrolled down, above the audio player when it is open. */ ?>
 <button type="button" class="to-top" id="toTop" aria-label="العودة إلى أعلى الصفحة" title="أعلى الصفحة" hidden><i class="ti ti-arrow-up" aria-hidden="true"></i></button>

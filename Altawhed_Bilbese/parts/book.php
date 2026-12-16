@@ -97,7 +97,7 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
         <div class="orn">✦ ✦ ✦</div>
         <div class="ct"><?php echo esc_html( $tawhed_short ); ?></div>
         <?php if ( $tawhed_full || $tawhed_auth ) : ?><div class="ca"><?php echo $tawhed_author_html; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?></div><?php endif; ?>
-        <div class="cb">موقع التوحيد · بلبيس</div>
+        <div class="cb"><?php echo esc_html( '' !== tawhed_brand()['sub'] ? tawhed_brand()['name'] . ' · ' . tawhed_brand()['sub'] : tawhed_brand()['name'] ); ?></div>
       </div>
       <div>
         <div class="bhead">

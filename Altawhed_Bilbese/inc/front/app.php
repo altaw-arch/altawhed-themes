@@ -11,37 +11,44 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const TAWHED_APP_NAME  = 'موقع التوحيد - بلبيس';
-const TAWHED_APP_SHORT = 'موقع التوحيد';
-const TAWHED_APP_COLOR = '#5A1414'; // the header's burgundy: the phone's status bar in the app
+// The app's names and colours come from «هوية الموقع» (inc/brand.php).
+function tawhed_app_icons() {
+	if ( '' !== tawhed_square_icon() ) {
+		return array(
+			array( 'src' => tawhed_square_icon( 192 ), 'sizes' => '192x192', 'purpose' => 'any' ),
+			array( 'src' => tawhed_square_icon( 512 ), 'sizes' => '512x512', 'purpose' => 'any' ),
+		);
+	}
+	$icons = TAWHED_URI . '/assets/site/app-icon-';
+	return array(
+		array( 'src' => $icons . '192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
+		array( 'src' => $icons . '512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
+		array( 'src' => $icons . '512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ),
+	);
+}
 
 add_action(
 	'init',
 	function () {
 		// phpcs:disable WordPress.Security.NonceVerification -- public, read-only files
 		if ( isset( $_GET['tawhed_manifest'] ) ) {
-			$icons = TAWHED_URI . '/assets/site/app-icon-';
 			$home  = home_url( '/' );
 			header( 'Content-Type: application/manifest+json; charset=utf-8' );
 			header( 'Cache-Control: public, max-age=86400' );
 			echo wp_json_encode(
 				array(
-					'name'             => TAWHED_APP_NAME,
-					'short_name'       => TAWHED_APP_SHORT,
-					'description'      => 'مرئيات وصوتيات وكتب ومقالات وتلاوات واستشارات جمعية أنصار السنة المحمدية ببلبيس',
+					'name'             => tawhed_brand()['app_name'],
+					'short_name'       => tawhed_brand()['app_short'],
+					'description'      => tawhed_brand()['app_desc'],
 					'lang'             => 'ar',
 					'dir'              => 'rtl',
 					'id'               => $home,
 					'start_url'        => $home,
 					'scope'            => $home,
 					'display'          => 'standalone',
-					'background_color' => '#2A0808',
-					'theme_color'      => TAWHED_APP_COLOR,
-					'icons'            => array(
-						array( 'src' => $icons . '192.png', 'sizes' => '192x192', 'type' => 'image/png', 'purpose' => 'any' ),
-						array( 'src' => $icons . '512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any' ),
-						array( 'src' => $icons . '512.png', 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'maskable' ),
-					),
+					'background_color' => tawhed_brand()['app_bg'],
+					'theme_color'      => tawhed_brand()['app_color'],
+					'icons'            => tawhed_app_icons(),
 				),
 				JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES
 			);
@@ -61,7 +68,7 @@ add_action(
 
 /** The service worker: passes every request through; a page that fails is tried again, then its last kept copy, then a short note. */
 function tawhed_app_sw() {
-	$offline = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . TAWHED_APP_SHORT . '</title>'
+	$offline = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html( tawhed_brand()['app_short'] ) . '</title>'
 		. '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2A0808;color:#F3E6C4;font-family:Cairo,Tahoma,sans-serif;text-align:center}'
 		. 'div{padding:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 18px;color:#E9DFC4}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 22px;background:#C9A24A;color:#1C1C1C;cursor:pointer}</style></head>'
 		. '<body><div><h1 id="h">تعذّر الوصول إلى الموقع الآن</h1><p id="p">قد يكون الموقع مشغولًا لحظات، وسنعيد المحاولة وحدنا.</p><button onclick="location.reload()">إعادة المحاولة</button><p id="n" style="font-size:13px;margin:14px 0 0;opacity:.8"></p></div>'
@@ -120,7 +127,7 @@ self.addEventListener('fetch', e => {
   })());
 });
 JS;
-	return '/* ' . TAWHED_APP_NAME . ' ' . TAWHED_VERSION . " */\n"
+	return '/* ' . str_replace( array( '*/', '/*' ), '', wp_strip_all_tags( tawhed_brand()['app_name'] ) ) . ' ' . TAWHED_VERSION . " */\n"
 		. "const OFFLINE = " . wp_json_encode( $offline, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . ";\n"
 		. $js . "\n";
 }
@@ -130,10 +137,10 @@ add_action(
 	'wp_head',
 	function () {
 		echo '<link rel="manifest" href="' . esc_url( add_query_arg( 'tawhed_manifest', '1', home_url( '/' ) ) ) . '">' . "\n";
-		echo '<meta name="theme-color" content="' . esc_attr( TAWHED_APP_COLOR ) . '">' . "\n";
+		echo '<meta name="theme-color" content="' . esc_attr( tawhed_brand()['app_color'] ) . '">' . "\n";
 		echo '<meta name="apple-mobile-web-app-capable" content="yes">' . "\n";
 		echo '<meta name="mobile-web-app-capable" content="yes">' . "\n";
-		echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr( TAWHED_APP_SHORT ) . '">' . "\n";
+		echo '<meta name="apple-mobile-web-app-title" content="' . esc_attr( tawhed_brand()['app_short'] ) . '">' . "\n";
 	},
 	2
 );
@@ -142,7 +149,7 @@ add_action(
 	'wp_enqueue_scripts',
 	function () {
 		wp_enqueue_script( 'tawhed-install', TAWHED_URI . '/assets/site/install.js', array(), tawhed_asset_ver( 'assets/site/install.js' ), true );
-		wp_add_inline_script( 'tawhed-install', 'window.TAWHED_SW=' . wp_json_encode( add_query_arg( 'tawhed_sw', '1', home_url( '/' ) ) ) . ';window.TAWHED_SW_SCOPE=' . wp_json_encode( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) . ';window.TAWHED_APP_ICON=' . wp_json_encode( TAWHED_URI . '/assets/site/app-icon-192.png', JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_PICKS=' . wp_json_encode( add_query_arg( 'v', TAWHED_VERSION, rest_url( 'tawhed/v1/picks' ) ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_COUNTM=' . wp_json_encode( rest_url( 'tawhed/v1/count-media' ), JSON_UNESCAPED_SLASHES ) . ';', 'before' );
+		wp_add_inline_script( 'tawhed-install', 'window.TAWHED_SW=' . wp_json_encode( add_query_arg( 'tawhed_sw', '1', home_url( '/' ) ) ) . ';window.TAWHED_SW_SCOPE=' . wp_json_encode( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) . ';window.TAWHED_APP_ICON=' . wp_json_encode( tawhed_square_icon( 192 ) ?: TAWHED_URI . '/assets/site/app-icon-192.png', JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_PICKS=' . wp_json_encode( add_query_arg( 'v', TAWHED_VERSION, rest_url( 'tawhed/v1/picks' ) ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_COUNTM=' . wp_json_encode( rest_url( 'tawhed/v1/count-media' ), JSON_UNESCAPED_SLASHES ) . ';', 'before' );
 	},
 	30
 );

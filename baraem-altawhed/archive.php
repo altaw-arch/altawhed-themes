@@ -20,9 +20,9 @@ if ( ! $baraem_key || ! is_post_type_archive() ) {
 get_header();
 
 $baraem_names = array(
-	'video'      => array( 'الحلقات', '#169FD9' ),
-	'audio'      => array( 'صوتيات', '#E05A9F' ),
-	'recitation' => array( 'تلاوات', '#13A3A3' ),
+	'video'      => array( baraem_text( 'baraem_title_video' ), '#169FD9' ),
+	'audio'      => array( baraem_text( 'baraem_title_audio' ), '#E05A9F' ),
+	'recitation' => array( baraem_text( 'baraem_title_recitation' ), '#13A3A3' ),
 );
 list( $baraem_title, $baraem_color ) = $baraem_names[ $baraem_key ];
 $baraem_paged    = max( 1, (int) get_query_var( 'paged' ) );

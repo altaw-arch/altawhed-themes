@@ -86,7 +86,7 @@ const BOOKS = window.TawhedSiteData.BOOKS; // a category page chooses its catego
 const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 let who = 'all', q = '', sort = 'new', cat = window.TAWHED_CAT || 'all';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'جديد الكتب' }), pg = F.pager($('more'), 24);
+const F = TawhedFilters, head = F.head($('fHead'), { all: 'جديد الكتب' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_book || 24);
 $('more').addEventListener('click', () => { pg.more(); render(); });
 const shortTitle = t => t.replace(/^كتاب\s+/, '');
 const coverTitle = t => { const w = shortTitle(t).split(' '); return w.length > 2 ? w.slice(0, Math.ceil(w.length / 2)).join(' ') + '<br>' + w.slice(Math.ceil(w.length / 2)).join(' ') : w.join(' '); };
