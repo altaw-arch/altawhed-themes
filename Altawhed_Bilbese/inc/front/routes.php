@@ -41,7 +41,7 @@ add_action(
 	},
 	20
 );
-add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'tawhed_page', 'tawhed_embed' ) ) );
+add_filter( 'query_vars', fn( $v ) => array_merge( $v, array( 'tawhed_page', 'tawhed_embed', 'tawhed_mlf' ) ) );
 
 /**
  * The address of the theme's «about» page: /about/, unless the site already has a WordPress page at /about/ (security
@@ -208,6 +208,8 @@ add_filter(
 			$parts['title'] = 'الصفحة غير موجودة';
 		} elseif ( isset( $titles[ $page ] ) ) {
 			$parts['title'] = $titles[ $page ];
+		} elseif ( 'season' === $page ) {
+			$parts['title'] = tawhed_season_current() ? 'ملف ' . tawhed_season_current()->name : 'ملفات المواسم';
 		} elseif ( 'sheikh-audio' === $page ) {
 			$t = get_term_by( 'slug', get_query_var( 'tawhed_sheikh' ), 'tawhed_sheikh' );
 			$parts['title'] = ( $t ? tawhed_sheikh_display( $t ) . ' – ' : '' ) . 'صوتيات';
@@ -226,7 +228,7 @@ add_filter(
  */
 function tawhed_known_page() {
 	$page = (string) get_query_var( 'tawhed_page' );
-	if ( ! in_array( $page, array( 'library', 'series-index', 'duaat', 'sheikh-audio', 'about' ), true ) ) {
+	if ( ! in_array( $page, array( 'library', 'series-index', 'duaat', 'sheikh-audio', 'about', 'season' ), true ) ) {
 		return '';
 	}
 	// Only at its own address (/lib/, /shk/20/aud/…) or at the site's root with the query form; any other address
@@ -236,6 +238,10 @@ function tawhed_known_page() {
 		return '';
 	}
 	if ( 'sheikh-audio' === $page && ! get_term_by( 'slug', (string) get_query_var( 'tawhed_sheikh' ), 'tawhed_sheikh' ) ) {
+		return '';
+	}
+	// «ملفات المواسم» (inc/seasons.php): /mlf/ every file, /mlf/<slug>/ one that exists.
+	if ( 'season' === $page && '' !== (string) get_query_var( 'tawhed_mlf' ) && ! tawhed_season_current() ) {
 		return '';
 	}
 	return $page;

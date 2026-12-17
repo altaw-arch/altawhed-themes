@@ -27,6 +27,7 @@ function tawhed_manage_screens() {
 		'live'     => array( 'جدول البث', 'edit_theme_options' ), // inc/live.php
 		'home'     => array( 'الرئيسية والقائمة', 'edit_theme_options' ),
 		'numbers'  => array( 'أرقام العرض', 'edit_theme_options' ), // inc/numbers.php
+		'seasons'  => array( 'ملفات المواسم', 'edit_theme_options' ), // inc/seasons.php
 		'identity' => array( 'هوية الموقع', 'edit_theme_options' ), // inc/brand.php
 		'about'    => array( tawhed_about_label(), 'edit_theme_options' ),
 		'versions' => array( 'نسخ القالب', 'update_themes' ),
@@ -108,7 +109,7 @@ add_action(
 			return;
 		}
 		tawhed_enqueue_admin_base();
-		if ( in_array( $key, array( 'sheikhs', 'series', 'slider', 'about', 'media', 'identity' ), true ) ) {
+		if ( in_array( $key, array( 'sheikhs', 'series', 'slider', 'about', 'media', 'identity', 'seasons' ), true ) ) {
 			tawhed_enqueue_media_library(); // «الوسائط», in place of WordPress's media window
 		}
 		wp_enqueue_style( 'tawhed-manage', TAWHED_URI . '/assets/admin/manage.css', array( 'tawhed-admin' ), TAWHED_VERSION );

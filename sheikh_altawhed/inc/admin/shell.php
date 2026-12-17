@@ -152,7 +152,7 @@ function tawhed_shell_menu() {
 		$content[] = array( $s['plural'], tawhed_screen_url( $key, 'library' ), $s['ti'], 'edit_posts', 0 === strpos( $page, "tawhed-{$key}-" ), tawhed_screen_url( $key, 'editor' ) );
 	}
 	$settings = array();
-	$icons    = array( 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'about' => 'ti-user-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'mirror' => 'ti-arrows-exchange', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
+	$icons    = array( 'seasons' => 'ti-moon-stars', 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'about' => 'ti-user-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'mirror' => 'ti-arrows-exchange', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
 	$tools    = array( 'mirror', 'transfer', 'relink', 'versions', 'revert' );
 	// Every import tool behind one entry (inc/admin/import-hub.php): «تنظيم آلي» stays lit on each of them.
 	$imp_on   = $cur( 'tawhed-import' ) || in_array( sanitize_key( $_GET['page'] ?? '' ), array_keys( tawhed_import_tools() ), true ); // phpcs:ignore WordPress.Security.NonceVerification

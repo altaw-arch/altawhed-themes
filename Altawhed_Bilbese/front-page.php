@@ -184,6 +184,7 @@ get_header();
 </style>
 <div class="wrap home">
   <div class="hero-row solo" id="heroRow"><div id="hero"></div><aside class="live-box" id="liveBox" hidden aria-label="جدول البث المباشر"></aside></div>
+  <?php if ( function_exists( 'tawhed_season_home_band' ) ) { tawhed_season_home_band(); } // «ملفات المواسم» in their season (inc/seasons.php) ?>
 
   <section class="hb" data-k="videos"><h2 class="sec-h"><i class="ti ti-video"></i>جديد المرئيات<a href="<?php echo esc_url( tawhed_url( 'videos' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="vgrid" id="hVideos"></div><button class="vnext" id="vNext" aria-label="المقطع التالي"><i class="ti ti-chevron-left"></i></button></div></section>
   <section class="hb" data-k="audio"><h2 class="sec-h"><i class="ti ti-headphones"></i>جديد الصوتيات<a href="<?php echo esc_url( tawhed_url( 'audio' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="tracks" id="hAudio"></div></section>
