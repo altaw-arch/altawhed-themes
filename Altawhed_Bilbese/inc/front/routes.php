@@ -240,9 +240,12 @@ function tawhed_known_page() {
 	if ( 'sheikh-audio' === $page && ! get_term_by( 'slug', (string) get_query_var( 'tawhed_sheikh' ), 'tawhed_sheikh' ) ) {
 		return '';
 	}
-	// «ملفات المواسم» (inc/seasons.php): /mlf/ every file, /mlf/<slug>/ one that exists.
-	if ( 'season' === $page && '' !== (string) get_query_var( 'tawhed_mlf' ) && ! tawhed_season_current() ) {
-		return '';
+	// «ملفات المواسم» (inc/seasons.php): /mlf/ while a file is shown, /mlf/<slug>/ one that exists.
+	if ( 'season' === $page ) {
+		$slug = (string) get_query_var( 'tawhed_mlf' );
+		if ( '' === $slug ? ! tawhed_season_any_shown() : ! tawhed_season_current() ) {
+			return '';
+		}
 	}
 	return $page;
 }

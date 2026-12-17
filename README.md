@@ -64,7 +64,7 @@ powershell -File dev\start.ps1 altawhed
 
 ## آخر ما تم (2026-12-17)
 
-**A 0.7.14 / B 0.2.79**: «ملفات المواسم» (`inc/seasons.php`، `templates/season.php`، `assets/admin/manage-seasons.js`):
+**A 0.7.15 / B 0.2.80** (0.7.14 / 0.2.79 ثم إصلاح رمز 404 لـ`/mlf/` الفارغة): «ملفات المواسم» (`inc/seasons.php`، `templates/season.php`، `assets/admin/manage-seasons.js`):
 - لوحة التحكم ← «ملفات المواسم»: مواسم مقترحة بكلماتها، ومراجعة المواد قبل إنشاء الملف (تصنيف `tawhed_file` مخفي)، ونجمة «ابدأ من هنا»، وضبط التاريخ الهجري (`tawhed_hijri_offset`).
 - الموقع: `/mlf/` و`/mlf/<slug>/`، وبطاقة في الرئيسية في موسم الملف (أو دائمًا/مخفي).
 - البراعم لم تُضف لها بعد.

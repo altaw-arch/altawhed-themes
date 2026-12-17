@@ -77,7 +77,7 @@ add_action(
 			return;
 		}
 		$slug = (string) get_query_var( 'tawhed_mlf' );
-		$none = '' === $slug ? ! array_filter( tawhed_season_files(), fn( $t ) => $t->count && 'hide' !== $t->tw['show'] ) : ! tawhed_season_current();
+		$none = '' === $slug ? ! tawhed_season_any_shown() : ! tawhed_season_current();
 		if ( $none ) {
 			global $wp_query;
 			$wp_query->set_404();
@@ -86,6 +86,11 @@ add_action(
 		}
 	}
 );
+
+/** Whether any file is shown on /mlf/ (it has items and is not hidden). */
+function tawhed_season_any_shown() {
+	return (bool) array_filter( tawhed_season_files(), fn( $t ) => $t->count && 'hide' !== $t->tw['show'] );
+}
 
 /** A file's page address; '' for the page of every file. */
 function tawhed_season_url( $term = null ) {
