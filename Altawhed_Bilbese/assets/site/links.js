@@ -51,8 +51,9 @@ window.TawhedMark = function (id) {
 	if (!id) return;
 	const row = typeof id === 'object' ? id : document.querySelector('[data-id="' + String(id).replace(/[^\w-]/g, '') + '"]');
 	if (!row) return;
-	row.style.outline = '2px solid var(--gold, #C9A24A)';
-	row.style.outlineOffset = '2px';
+	// Drawn inside the row (a frame outside it is cut by the list's own rounded frame), on a light gold ground.
+	row.style.boxShadow = 'inset 0 0 0 2px var(--gold, #C9A24A)';
+	row.style.background = '#FFF8E6';
 	row.style.borderRadius = row.style.borderRadius || '10px';
 	setTimeout(() => row.scrollIntoView({ block: 'center', behavior: 'smooth' }), 200);
 };

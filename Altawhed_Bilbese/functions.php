@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAWHED_VERSION', '0.7.16' ); // raise with every release so browsers fetch the new files
+define( 'TAWHED_VERSION', '0.7.17' ); // raise with every release so browsers fetch the new files
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
