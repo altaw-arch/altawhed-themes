@@ -119,6 +119,10 @@
 				</div>
 				<p class="hint">المادة تظهر منفردة، وتظهر أيضًا ضمن سلسلتها بترتيبها، صوتية كانت أو مرئية.</p>
 			</div></section>` : ''}
+			${D.seasons ? `<section class="tve-card" id="tveFilesCard"><h2><i class="ti ti-moon-stars"></i>ملفات المواسم</h2><div class="tve-body"><div id="tveSeasonFiles"></div></div>
+				<style>#tveFilesCard .tve-sf{display:flex;align-items:flex-start;gap:10px;padding:9px 0;border-top:1px solid #F1ECDF;cursor:pointer;margin:0}#tveFilesCard .tve-sf:first-child{border-top:0;padding-top:0}
+				#tveFilesCard .tve-sf input{width:17px;height:17px;margin:3px 0 0;accent-color:#1F6B45;flex:none;cursor:pointer}#tveFilesCard .dot{width:10px;height:10px;border-radius:50%;margin-top:7px;flex:none}
+				#tveFilesCard .t{display:grid;gap:2px;min-width:0}#tveFilesCard .t b{font:600 14px Cairo,sans-serif;color:#1F2328}#tveFilesCard .t small{font-size:12px;color:#6B7280;line-height:1.6}#tveFilesCard .hint{margin:8px 0 0}</style></section>` : ''}
 			${D.image ? `<section class="tve-card"><h2><i class="ti ti-photo"></i>${MEDIA === 'pdf' ? 'الغلاف' : 'صورة المادة'}</h2><div class="tve-body">
 				<div class="tve-img${MEDIA === 'pdf' ? ' cover' : ''}" id="tveImg">${MEDIA === 'pdf' ? 'يُستخرج الغلاف من أول صفحة في الملف إن لم يكن له غلاف مصمم.' : 'لم تُختر صورة. الصورة المصممة للمادة هي التي تظهر في الموقع والسلايدر.'}</div>
 				<div class="tve-row"><button class="tve-btn" id="tvePick"><i class="ti ti-photo-plus"></i>${MEDIA === 'pdf' ? 'اختيار غلاف' : 'اختيار صورة'}</button>
@@ -687,10 +691,11 @@
 			// The saved date shows only for a published or scheduled item (a draft's is the moment it was saved, not a choice).
 			if (r.status === 'publish' || r.status === 'future') state.when = String(r.date || '').slice(0, 16);
 			state.whenLoaded = state.when; $('#tveWhen').value = state.when; paintPubWhen();
-			if (r.status === 'future') { history.replaceState(null, '', D.editorUrl + '&post=' + r.id); paintStatus(); buttons.forEach(b => b.disabled = false); notice(`جُدولت: تُنشر وحدها في ${esc(whenText(state.when))}.` + imageWarning, imageWarning ? 'bad' : 'ok'); return; }
+			if (r.status === 'future') { history.replaceState(null, '', D.editorUrl + '&post=' + r.id); paintStatus(); const fn = await saveFiles(); buttons.forEach(b => b.disabled = false); notice(`جُدولت: تُنشر وحدها في ${esc(whenText(state.when))}${fn}.` + imageWarning, imageWarning ? 'bad' : 'ok'); return; }
 			history.replaceState(null, '', D.editorUrl + '&post=' + r.id);
 			paintStatus();
-			notice((r.status === 'publish' ? `نُشر. <a href="${esc(r.link)}" target="_blank">عرضه في الموقع</a> · <a href="${esc(D.editorUrl)}">${esc(D.add)}</a>` : 'حُفظت المسودة.') + imageWarning, imageWarning ? 'bad' : 'ok');
+			const filesNote = await saveFiles();
+			notice((r.status === 'publish' ? `نُشر${filesNote}. <a href="${esc(r.link)}" target="_blank">عرضه في الموقع</a> · <a href="${esc(D.editorUrl)}">${esc(D.add)}</a>` : `حُفظت المسودة${filesNote}.`) + imageWarning, imageWarning ? 'bad' : 'ok');
 		} catch (e) {
 			notice('تعذّر الحفظ: ' + esc(e.message || ''), 'bad');
 		}
@@ -789,6 +794,51 @@
 			paintImage(); paintStatus(); loadPlaylist(false);
 			state.dirty = false;
 		} catch (e) { paintStatus(); notice('تعذّر التحميل: ' + esc(e.message || ''), 'bad'); }
+	}
+	// ---------- «ملفات المواسم» (inc/seasons.php) ----------
+	// The files the title and description match, ticked (one the item was taken out of before stays unticked). Once the
+	// item is published it goes into those ticked and out of those unticked (taken out: not suggested again); a draft
+	// changes nothing until it is published. Followed while the title changes, typed or filled from the file.
+	const SF = { list: [], pick: {}, last: null, seq: 0 };
+	// The description counts too (a short fingerprint of it, so a word added there is matched again).
+	const bodyKey = b => { let h = 0; for (let i = 0; i < Math.min(b.length, 1500); i++) h = (h * 31 + b.charCodeAt(i)) | 0; return h; };
+	async function matchFiles(force) {
+		if (!D.seasons || !$('#tveSeasonFiles')) return;
+		const body = getBody() || '', key = state.title.trim() + '|' + (state.id || 0) + '|' + state.status + '|' + bodyKey(body);
+		if (!force && key === SF.last) return;
+		SF.last = key;
+		const seq = ++SF.seq; // a slower, older answer never replaces a newer one
+		let list = [];
+		if (state.title.trim()) {
+			try { list = await api({ path: '/tawhed/v1/seasons/match', method: 'POST', data: { post: state.id, title: state.title, content: body } }); } catch (_) { if (seq === SF.seq) SF.last = null; return; }
+		}
+		if (seq !== SF.seq) return;
+		SF.list = list;
+		SF.list.forEach(f => { if (!(f.id in SF.pick)) SF.pick[f.id] = f.in || !f.excluded; });
+		paintFiles();
+	}
+	function paintFiles() {
+		const box = $('#tveSeasonFiles'); if (!box) return;
+		box.innerHTML = SF.list.length
+			? SF.list.map(f => `<label class="tve-sf"><input type="checkbox" data-sf="${f.id}"${SF.pick[f.id] ? ' checked' : ''}><span class="dot" style="background:${esc(f.color)}"></span><span class="t"><b>${esc(f.name)}</b><small>${f.in ? 'المادة في هذا الملف' : 'تطابق: ' + f.hits.map(esc).join('، ')}${f.excluded && !f.in ? ' · استُبعدت منه من قبل' : ''}</small></span></label>`).join('')
+				+ `<p class="hint">${state.status === 'publish' ? 'تُحفظ مع المادة: المختارة تُضاف، وغير المختارة لا تُقترح لها مرة أخرى.' : 'تُضاف إلى الملفات المختارة عند نشر المادة.'}</p>`
+			: `<p class="hint" style="margin:0">${state.title.trim() ? 'لا يطابق عنوانها ووصفها أي ملف.' : 'اكتب العنوان لتظهر الملفات التي تطابقه.'}</p>`;
+	}
+	async function saveFiles() {
+		if (!D.seasons || !SF.list.length) return '';
+		const add = SF.list.filter(f => SF.pick[f.id] && !f.in).map(f => f.id);
+		const remove = SF.list.filter(f => !SF.pick[f.id] && (f.in || !f.excluded)).map(f => f.id);
+		if (!add.length && !remove.length && state.status === 'publish') return '';
+		const names = l => l.map(n => '«' + esc(n) + '»').join(' و');
+		try {
+			const r = await api({ path: '/tawhed/v1/seasons/assign', method: 'POST', data: { post: state.id, add, remove } });
+			await matchFiles(true);
+			return r.pending.length ? '، وتُضاف إلى ' + names(r.pending) + ' عند نشرها' : r.in.length ? '، وهي في ' + names(r.in) : '';
+		} catch (e) { return '، وتعذّر حفظ ملفات المواسم: ' + esc(e.message || ''); }
+	}
+	if (D.seasons) {
+		root.addEventListener('change', e => { const c = e.target.closest('[data-sf]'); if (c) { SF.pick[c.dataset.sf] = c.checked; touch(); } });
+		paintFiles(); setInterval(() => matchFiles(false), 1500);
 	}
 	load();
 })();

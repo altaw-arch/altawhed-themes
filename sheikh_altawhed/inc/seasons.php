@@ -339,7 +339,7 @@ function tawhed_manage_data_seasons() {
 	$used  = array();
 	foreach ( tawhed_season_files() as $t ) {
 		$used[ $t->tw['season'] ] = true;
-		$files[] = tawhed_season_file_json( $t );
+		$files[] = tawhed_season_file_json( $t, true );
 	}
 	$presets = array();
 	foreach ( tawhed_season_presets() as $k => $p ) {
@@ -358,7 +358,8 @@ function tawhed_manage_data_seasons() {
 	);
 }
 
-function tawhed_season_file_json( $t ) {
+/** A file for the screen; $with_new adds the count of items its words find anew (a scan of every item: only when needed). */
+function tawhed_season_file_json( $t, $with_new = false ) {
 	$s = $t->tw ?? tawhed_season_settings( $t );
 	return array_merge(
 		$s,
@@ -368,8 +369,74 @@ function tawhed_season_file_json( $t ) {
 			'count'  => (int) $t->count,
 			'url'    => tawhed_season_url( $t ),
 			'active' => tawhed_season_active( $t ),
+			'new'    => $with_new ? tawhed_season_new_count( $t ) : null, // null: the screen keeps what it had
 		)
 	);
+}
+
+/** How many items a file's words find that are neither in it nor taken out (added since it was made, mostly). */
+function tawhed_season_new_count( $t ) {
+	$s = $t->tw ?? tawhed_season_settings( $t );
+	if ( ! $s['kw'] ) {
+		return 0;
+	}
+	$in = get_objects_in_term( (int) $t->term_id, 'tawhed_file' );
+	$in = is_wp_error( $in ) ? array() : array_flip( array_map( 'intval', (array) $in ) );
+	$ex = array_flip( $s['excluded'] );
+	$n  = 0;
+	foreach ( tawhed_season_corpus() as $id => $row ) {
+		if ( ! isset( $in[ $id ] ) && ! isset( $ex[ $id ] ) && tawhed_season_hits( $row[2], $s['kw'] ) ) {
+			++$n;
+		}
+	}
+	return $n;
+}
+
+/** An item into the files of 'add' and out of those of 'remove' (taken out: not suggested again). */
+function tawhed_season_assign( $post_id, $sel ) {
+	foreach ( array( 'add', 'remove' ) as $k ) {
+		foreach ( (array) ( $sel[ $k ] ?? array() ) as $f ) {
+			$f = absint( $f );
+			if ( $f && term_exists( $f, 'tawhed_file' ) ) {
+				'add' === $k ? tawhed_season_set_items( $f, array( $post_id ), array(), array() ) : tawhed_season_set_items( $f, array(), array(), array( $post_id ) );
+			}
+		}
+	}
+}
+
+// The files chosen in the editor for a draft or a scheduled item, done once it is published (by hand or on its date).
+add_action(
+	'transition_post_status',
+	function ( $new, $old, $post ) {
+		if ( 'publish' !== $new || 'publish' === $old ) {
+			return;
+		}
+		$sel = get_post_meta( $post->ID, '_tawhed_season_pending', true );
+		if ( is_array( $sel ) ) {
+			delete_post_meta( $post->ID, '_tawhed_season_pending' );
+			tawhed_season_assign( (int) $post->ID, $sel );
+		}
+	},
+	10,
+	3
+);
+
+/**
+ * The files an item belongs to or whose words its title and description match (the item's editor, before saving):
+ * [{ id, name, color, in, hits, excluded }].
+ */
+function tawhed_season_match( $post_id, $title, $content ) {
+	$text = tawhed_season_norm( $title . ' ' . wp_strip_all_tags( mb_substr( (string) $content, 0, 1500 ) ) );
+	$out  = array();
+	foreach ( tawhed_season_files() as $t ) {
+		$s    = $t->tw;
+		$in   = $post_id && has_term( (int) $t->term_id, 'tawhed_file', $post_id );
+		$hits = $s['kw'] ? tawhed_season_hits( $text, $s['kw'] ) : array();
+		if ( $in || $hits ) {
+			$out[] = array( 'id' => (int) $t->term_id, 'name' => $t->name, 'color' => $s['color'], 'in' => (bool) $in, 'hits' => $hits, 'excluded' => in_array( (int) $post_id, $s['excluded'], true ) );
+		}
+	}
+	return $out;
 }
 
 add_action(
@@ -377,6 +444,54 @@ add_action(
 	function () {
 		$can = fn() => current_user_can( 'edit_theme_options' );
 		$r   = fn( $path, $method, $cb ) => register_rest_route( 'tawhed/v1', $path, array( 'methods' => $method, 'permission_callback' => $can, 'callback' => $cb ) );
+		// The item's editor: the files its title and description match. Body: { post, title, content }.
+		$r(
+			'/seasons/match',
+			'POST',
+			function ( WP_REST_Request $q ) {
+				$id = absint( $q['post'] );
+				if ( $id && ! current_user_can( 'edit_post', $id ) ) {
+					return new WP_Error( 'tawhed_season', 'لا تملك تعديل هذه المادة.', array( 'status' => 403 ) );
+				}
+				return tawhed_season_match( $id, (string) $q['title'], (string) $q['content'] );
+			}
+		);
+		// The item's editor, once it is published: into the files ticked (add), out of those unticked (remove: taken
+		// out, as in the review, so it is not suggested again). Body: { post, add[], remove[] }.
+		$r(
+			'/seasons/assign',
+			'POST',
+			function ( WP_REST_Request $q ) {
+				$id = absint( $q['post'] );
+				if ( ! $id || ! current_user_can( 'edit_post', $id ) ) {
+					return new WP_Error( 'tawhed_season', 'لا تملك تعديل هذه المادة.', array( 'status' => 403 ) );
+				}
+				$sel = array(
+					'add'    => array_values( array_filter( array_unique( array_map( 'absint', (array) $q['add'] ) ) ) ),
+					'remove' => array_values( array_filter( array_unique( array_map( 'absint', (array) $q['remove'] ) ) ) ),
+				);
+				// A draft or a scheduled item: kept with it, and done when it is published (the transition_post_status hook above).
+				if ( 'publish' !== get_post_status( $id ) ) {
+					update_post_meta( $id, '_tawhed_season_pending', $sel );
+					$names = array();
+					foreach ( tawhed_season_files() as $t ) {
+						if ( in_array( (int) $t->term_id, $sel['add'], true ) ) {
+							$names[] = $t->name;
+						}
+					}
+					return array( 'in' => array(), 'pending' => $names );
+				}
+				delete_post_meta( $id, '_tawhed_season_pending' );
+				tawhed_season_assign( $id, $sel );
+				$names = array();
+				foreach ( tawhed_season_files() as $t ) {
+					if ( has_term( (int) $t->term_id, 'tawhed_file', $id ) ) {
+						$names[] = $t->name;
+					}
+				}
+				return array( 'in' => $names, 'pending' => array() );
+			}
+		);
 		// The items of a file, or of a season not made yet: GET ?file=ID or ?season=key.
 		$r(
 			'/seasons/review',
@@ -440,7 +555,7 @@ add_action(
 					}
 				}
 				tawhed_season_save_fields( $id, $q );
-				return tawhed_season_file_json( get_term( $id, 'tawhed_file' ) );
+				return tawhed_season_file_json( get_term( $id, 'tawhed_file' ), true ); // its words may have changed
 			}
 		);
 		// Its items. Body: { file, add[], remove[], exclude[], picks[]? }.
@@ -632,22 +747,58 @@ function tawhed_season_cards_css() {
 		. '@media(max-width:600px){.mlf-card{padding:13px 14px;gap:10px}.mlf-ic{width:42px;height:42px;font-size:22px}.mlf-tx b{font-size:17px}.mlf-n{display:none}}</style>';
 }
 
-/** The home page's band: the files in their season (printed under the slider). */
+/**
+ * The home page's files in their season (under the slider): tiles side by side, three in view; more move like the
+ * videos' row (dragged, or the arrow on its edge: front-page.php's edgeArrow), with a heading and «كل الملفات».
+ */
 function tawhed_season_home_band() {
 	$files = tawhed_season_active_files();
 	if ( ! $files ) {
 		return;
 	}
-	echo tawhed_season_cards_css() . '<div class="mlf-band">'; // phpcs:ignore WordPress.Security.EscapeOutput -- the theme's own CSS
+	$n    = count( $files );
+	$more = $n > 3;
+	echo tawhed_season_tiles_css(); // phpcs:ignore WordPress.Security.EscapeOutput -- the theme's own CSS
+	echo '<section class="mlf-home">';
+	if ( $more ) {
+		echo '<h2 class="sec-h"><i class="ti ti-moon-stars"></i>ملفات المواسم<a href="' . esc_url( tawhed_season_url() ) . '">كل الملفات <i class="ti ti-chevron-left"></i></a></h2>';
+	}
+	echo '<div class="vrow"><div class="mlf-tiles n' . (int) min( $n, 4 ) . '" id="hFiles">';
 	foreach ( $files as $t ) {
 		$s    = $t->tw;
 		$when = tawhed_season_when( $t );
-		$bg   = $s['cover'] ? 'background-image:linear-gradient(90deg,rgba(0,0,0,.15),rgba(0,0,0,.55)),url(&quot;' . esc_url( tawhed_season_safe_url( $s['cover'] ) ) . '&quot;);' : '';
-		echo '<a class="mlf-card" href="' . esc_url( tawhed_season_url( $t ) ) . '" style="--mc:' . esc_attr( $s['color'] ) . ';' . $bg . '">' // phpcs:ignore WordPress.Security.EscapeOutput -- url escaped above
-			. '<span class="mlf-ic"><i class="ti ti-moon-stars"></i></span><span class="mlf-tx"><small>ملف الموسم</small><b>' . esc_html( $t->name ) . '</b>'
-			. ( $when ? '<em>' . esc_html( $when ) . '</em>' : ( $s['desc'] ? '<em>' . esc_html( $s['desc'] ) . '</em>' : '' ) ) . '</span>'
-			. '<span class="mlf-n">' . esc_html( tawhed_season_count( $t->count ) ) . '</span><span class="mlf-go"><i class="ti ti-chevron-left"></i></span></a>';
+		$desc = (string) $s['desc'];
+		if ( mb_strlen( $desc ) > 110 ) { // two lines at most on the tile; the full text is on the file's page
+			$desc = rtrim( mb_substr( $desc, 0, 105 ), " \t،,.؛" ) . '…';
+		}
+		$bg = $s['cover'] ? 'background-image:linear-gradient(160deg,rgba(0,0,0,.1),rgba(0,0,0,.6)),url(&quot;' . esc_url( tawhed_season_safe_url( $s['cover'] ) ) . '&quot;);' : '';
+		echo '<a class="mlf-tile" href="' . esc_url( tawhed_season_url( $t ) ) . '" style="--mc:' . esc_attr( $s['color'] ) . ';' . $bg . '">' // phpcs:ignore WordPress.Security.EscapeOutput -- url escaped above
+			. '<span class="mlf-top"><span class="mlf-ic"><i class="ti ti-moon-stars"></i></span><span class="mlf-n">' . esc_html( tawhed_season_count( $t->count ) ) . '</span></span>'
+			. '<b>' . esc_html( $t->name ) . '</b>'
+			. ( '' !== $desc ? '<span class="mlf-d">' . esc_html( $desc ) . '</span>' : '' )
+			. '<span class="mlf-foot">' . ( $when ? '<em>' . esc_html( $when ) . '</em>' : '<em class="dim">ملف الموسم</em>' ) . '<span class="mlf-go" aria-hidden="true"><i class="ti ti-chevron-left"></i></span></span></a>';
 	}
-	echo '</div>';
+	echo '</div><button class="vnext" id="fNext" aria-label="الملف التالي"><i class="ti ti-chevron-left"></i></button></div></section>';
+}
+
+/** The tiles of the home page (one to three side by side; a sideways row on phones). */
+function tawhed_season_tiles_css() {
+	return '<style>'
+		. '.mlf-home{margin:18px 0 6px}.mlf-home .sec-h{margin-bottom:12px}'
+		. '.mlf-tiles{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x proximity;scrollbar-width:none;padding:6px 4px 18px;margin:-6px -4px -16px;scroll-padding-inline:4px;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x pan-y}.mlf-tiles::-webkit-scrollbar{display:none}'
+		. '.mlf-tiles.n4{cursor:grab}.mlf-tiles > .mlf-tile{flex:0 0 calc((100% - 28px) / 3);min-width:0;scroll-snap-align:start}.mlf-tiles.n1 > .mlf-tile{flex-basis:100%}.mlf-tiles.n2 > .mlf-tile{flex-basis:calc((100% - 14px) / 2)}'
+		. '.mlf-tile{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:6px;min-height:178px;padding:16px 16px 14px;border-radius:18px;color:#fff;text-decoration:none;background-color:var(--mc);background:linear-gradient(150deg,var(--mc),color-mix(in srgb,var(--mc) 55%,#000)) center/cover no-repeat;box-shadow:0 8px 22px -12px var(--mc);transition:transform .15s,box-shadow .15s}'
+		. '.mlf-tile:hover{transform:translateY(-3px);box-shadow:0 14px 28px -14px var(--mc)}.mlf-tile:focus-visible{outline:3px solid #C9A24A;outline-offset:3px}'
+		. '.mlf-tile::after{content:"";position:absolute;inset-inline-end:-38px;top:-38px;width:130px;height:130px;border-radius:50%;border:16px solid rgba(255,255,255,.06);pointer-events:none}'
+		. '.mlf-top{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:4px}'
+		. '.mlf-tile .mlf-ic{width:42px;height:42px;flex:none;border-radius:12px;background:rgba(255,255,255,.16);display:flex;align-items:center;justify-content:center;font-size:22px;color:#F3DFA2}'
+		. '.mlf-tile .mlf-n{font-size:12px;background:rgba(255,255,255,.16);padding:3px 10px;border-radius:999px;white-space:nowrap}'
+		. '.mlf-tile b{font-size:19px;line-height:1.4}'
+		. '.mlf-d{font-size:13px;line-height:1.7;opacity:.88;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}'
+		. '.mlf-foot{margin-top:auto;padding-top:8px;display:flex;align-items:center;justify-content:space-between;gap:8px}'
+		. '.mlf-foot em{font-style:normal;font-size:12.5px;color:#F3DFA2;line-height:1.5}.mlf-foot em.dim{color:rgba(255,255,255,.7)}'
+		. '.mlf-tile .mlf-go{width:30px;height:30px;flex:none;border-radius:50%;background:#fff;color:var(--mc);display:flex;align-items:center;justify-content:center;font-size:16px;transition:transform .15s}.mlf-tile:hover .mlf-go{transform:translateX(-3px)}'
+		. '@media(max-width:700px){.mlf-tiles{gap:12px}.mlf-tiles > .mlf-tile,.mlf-tiles.n2 > .mlf-tile{flex-basis:min(80%,290px);min-height:160px}.mlf-tiles.n1 > .mlf-tile{flex-basis:100%}.mlf-tile b{font-size:17px}}'
+		. '</style>';
 }
 

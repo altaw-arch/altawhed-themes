@@ -184,7 +184,7 @@ function rowHTML(x, opts = {}) {
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
       <a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>
-      <button class="hide-sm" data-share data-share-title="${x.t}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
+      <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
 // Rows play through the site-wide bottom player and show which one is playing.

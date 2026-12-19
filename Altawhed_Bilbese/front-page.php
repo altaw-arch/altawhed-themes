@@ -249,7 +249,7 @@ function rowHTML(x, opts = {}) {
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
       <a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>
-      <button class="hide-sm" data-share data-share-title="${x.t}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
+      <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
 // Rows play through the site-wide bottom player and show which one is playing.
@@ -367,6 +367,7 @@ $('hMag').innerHTML = MAGS.map((m, k) => `<div class="bc"><a href="${m.page || '
   <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${m.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${m.pdf ? `<a class="ic" href="${window.TawhedDL ? TawhedDL(m.pdf) : m.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 edgeArrow('hMag', 'mNext', '.bc', '.cover');
 edgeArrow('hSeries', 'sNext', '.sercard', '.top');
+edgeArrow('hFiles', 'fNext', '.mlf-tile', '.mlf-tile'); // «ملفات المواسم» (inc/seasons.php), when there
 
 // Recitations at random (owner's request): a new pick from the pool on every visit.
 const R = D.RECITATIONS.map(x => [Math.random(), x]).sort((a, b) => a[0] - b[0]).map(p => p[1]).slice(0, HN('recitations', 4));

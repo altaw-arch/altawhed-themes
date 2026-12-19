@@ -108,7 +108,7 @@ function rowHTML(x, opts = {}) {
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
       <a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>
-      <button class="hide-sm" data-share data-share-title="${x.t}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
+      <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
 // Rows play through the site-wide bottom player and show which one is playing.
@@ -134,6 +134,9 @@ addEventListener('pagehide', A.onChange(paintRows));
 const F = TawhedFilters, ONE = !!window.TAWHED_ONE;
 const ALL = D.SERIES.flatMap(s => s.lessons.filter(l => l.mp3 || l.yt).map(l => Object.assign({ seriesTitle: s.title, series: s.id, sheikh: s.sheikh }, l)))
   .concat(D.SINGLES).map((x, i) => [x, i]).sort((p, r) => String(r[0].date || '').localeCompare(String(p[0].date || '')) || p[1] - r[1]).map(p => p[0]);
+// A shared item's link (/aud/<id>/ → ?play=): that item first in the list, and marked.
+const PLAY = new URLSearchParams(location.search).get('play');
+{ const i = PLAY ? ALL.findIndex(x => x.id === PLAY) : -1; if (i > 0) ALL.unshift(ALL.splice(i, 1)[0]); }
 let q = '', qRaw = '', cat = window.TAWHED_CAT || 'all', who = 'all', sort = 'new', shownList = ALL;
 const forms = ['مادة صوتية واحدة', 'مادتان صوتيتان', 'مواد صوتية', 'مادة صوتية'];
 $('count').textContent = ONE
@@ -169,6 +172,7 @@ wireRows($('latest'), () => shownList);
 const PR = TawhedPeople.mount($('people'), { people: D.sheikhs.map(s => ({ name: s, count: ALL.filter(x => x.sheikh === s).length })),
   forms, total: ALL.length, all: 'كل المشايخ', value: who, onPick: v => { who = v; fWho.set(v); pg.reset(); render(); } });
 render();
+TawhedMark(PLAY);
 
 
 

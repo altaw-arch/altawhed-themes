@@ -446,7 +446,10 @@ add_action(
 	function () {
 		$page = tawhed_known_page();
 		if ( 'sheikh-audio' === $page ) {
-			wp_safe_redirect( tawhed_url( 'audio' ) ?: home_url( '/' ), 301 );
+			// A shared lecture's mark (?play=, from /aud/<id>/) goes along to the audio section.
+			$play = isset( $_GET['play'] ) ? preg_replace( '/[^a-z0-9]/', '', strtolower( (string) wp_unslash( $_GET['play'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$to   = tawhed_url( 'audio' ) ?: home_url( '/' );
+			wp_safe_redirect( $play ? add_query_arg( 'play', $play, $to ) : $to, 301 );
 			exit;
 		}
 		if ( 'duaat' === $page || is_tax( 'tawhed_sheikh' ) ) {

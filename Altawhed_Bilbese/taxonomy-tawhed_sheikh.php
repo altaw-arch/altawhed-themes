@@ -181,7 +181,7 @@ function rowHTML(x, opts = {}) {
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
       <a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>
-      <button class="hide-sm" data-share data-share-title="${x.t}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
+      <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
 // Rows play through the site-wide bottom player and show which one is playing.
@@ -259,7 +259,7 @@ function render() {
     <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${b.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('') + '</div>';
   if (tab === 'qa') p.innerHTML = h.qa.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<article class="qcard"><h2><a href="${x.page || 'consultation.html'}">${x.t}</a>${TawhedNew.badge(x, 'qa')}</h2>${x.q ? `<p class="ex">${String(x.q).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>` : ''}
     <div class="meta"><a class="cat" href="consultations.html" style="text-decoration:none">${x.cat}</a><span><i class="ti ti-calendar" style="vertical-align:-2px"></i> ${fmtDate(x.date)}</span>
-    <span class="acts"><button data-share data-share-title="${x.t}" aria-label="مشاركة"><i class="ti ti-share"></i></button></span></div></article>`).join('');
+    <span class="acts"><button data-share data-share-title="${x.t}" data-share-url="${x.page || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button></span></div></article>`).join('');
   if (tab === 'recit') p.innerHTML = '<div class="tracks">' + h.recit.map(x => rowHTML(x, { noSheikh: true })).join('') + '</div>';
   S.hydrate(p); paintRows(A.state());
 }
