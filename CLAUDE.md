@@ -6,7 +6,7 @@ Read `README.md` first: it describes the three themes, the sites, the release wo
 - Always reply in **Arabic**.
 - **Agree before building:** propose any new feature or design and wait for the owner's OK before writing code.
 - **Never publish without the owner's explicit OK.** Pushing a theme change to `main` publishes it to the live sites, so treat that push as publishing.
-- Before asking to publish: review the change for bugs and security, then test it locally (`dev/start.ps1`) on Altawhed_Bilbese **and** sheikh_altawhed (and baraem-altawhed when it is touched), including a phone-sized viewport.
+- Before asking to publish: review the change for bugs and security, then test it locally (`dev/start.ps1` on Windows, `bash dev/start.sh` elsewhere) on Altawhed_Bilbese **and** sheikh_altawhed (and baraem-altawhed when it is touched), including a phone-sized viewport.
 
 ## Publishing (Claude does all of it; the owner does not edit version numbers)
 1. `git pull` before starting any work.
@@ -19,6 +19,15 @@ Read `README.md` first: it describes the three themes, the sites, the release wo
    This updates `style.css`, `functions.php`, `changelog.php` and writes `release-notes/<theme>-<version>.md`. Use `--to x.y.z` only when the owner asks for a bigger jump.
 4. Commit (one commit per release is fine) and `git push origin main`. GitHub Actions then builds, signs, publishes and keeps the last 5 releases per theme.
 5. Watch the run (`gh run list --repo altaw-arch/altawhed-themes`) and tell the owner the result. Each site installs the update by itself within a few minutes.
+
+## Claude Code on the web or in the mobile app (claude.ai/code)
+The owner also works from other devices this way and expects the same result: after their OK, the change is live without any step on GitHub.
+- The session starts on a branch of its own (`claude/...`). After the owner says to publish, follow the steps above and push that work to `main` itself: `git fetch origin main && git rebase origin/main`, then `git push origin HEAD:main`. Do not stop at a branch or a pull request.
+- Only if that push is refused: push the branch, open a pull request to `main`, and tell the owner that pressing **Merge** publishes it.
+- Never force-push `main`, and never create the release or its tag by hand: GitHub Actions does both.
+- `gh pr`, `gh run` and other GraphQL commands may be refused there. Watch the release with REST: `gh api "repos/altaw-arch/altawhed-themes/actions/runs?per_page=1" --jq '.workflow_runs[0]|.status,.conclusion'` and `gh api "repos/altaw-arch/altawhed-themes/releases?per_page=3" --jq '.[].tag_name'`.
+- Test with `bash dev/start.sh sheikh` (or `altawhed`, `baraem`, `baraem74`). It downloads WordPress; if the network rules of the environment block that, or the sites cannot be reached to check the update, say so to the owner **before** asking to publish.
+- Work in one place at a time: start from the latest `main`, because the other device may have published since.
 
 ## Rules for the code
 - Changes in Altawhed_Bilbese usually need the same change in sheikh_altawhed (a one-sheikh fork, same `tawhed_` prefix). baraem-altawhed uses the `baraem_` prefix and must stay compatible with **PHP 7.4**.

@@ -2,14 +2,14 @@
 
 كود قوالب موقع التوحيد ومواقع المشايخ والبراعم، وإصداراتها الموقّعة التي تحدّث المواقع نفسها تلقائيًا.
 
-> **آخر تحديث للملخص:** 2026-12-16
+> **آخر تحديث للملخص:** 2026-12-22
 
 ## القوالب والمواقع
 
 | المجلد | الموقع | البادئة في الكود | الإصدار الحالي | ملاحظات |
 |---|---|---|---|---|
-| `Altawhed_Bilbese` | altawhed.net | `tawhed_` | **0.7.13** | الموقع الرئيسي، متعدد المشايخ. |
-| `sheikh_altawhed` | alalmy.com | `tawhed_` | **0.2.78** | فرع من القالب الرئيسي لموقع شيخ واحد (`TAWHED_ONE=true`). أي تعديل في الرئيسي يُنقل إليه غالبًا. |
+| `Altawhed_Bilbese` | altawhed.net | `tawhed_` | **0.7.18** | الموقع الرئيسي، متعدد المشايخ. |
+| `sheikh_altawhed` | alalmy.com | `tawhed_` | **0.2.84** | فرع من القالب الرئيسي لموقع شيخ واحد (`TAWHED_ONE=true`). أي تعديل في الرئيسي يُنقل إليه غالبًا. |
 | `baraem-altawhed` | kids.altawhed.net | `baraem_` | **2.0.30** | قالب الأطفال. يجب أن يعمل على **PHP 7.4**. REST: `baraem/v1`. |
 
 - رقم الإصدار موجود في مكانين ويجب أن يتطابقا: `style.css` (`Version:`) و`functions.php` (`TAWHED_VERSION` أو `BARAEM_VER`).
@@ -27,6 +27,13 @@ git clone https://github.com/altaw-arch/altawhed-themes.git
 3. عند النشر يرفع Claude رقم الإصدار درجة واحدة ويكتب السجل وملاحظات الإصدار بأداة واحدة:
    `python tools/bump.py <المجلد> -n "سطر للسجل"` (و`--to 0.8.0` لقفزة أكبر).
 4. ارفع إلى `main`. سير العمل `.github/workflows/release.yml` يقوم بالباقي.
+
+### من المتصفح أو الجوال (دون تثبيت شيء)
+
+1. افتح [claude.ai/code](https://claude.ai/code) أو تبويب Code في تطبيق Claude، بحسابك في Claude.
+2. مرة واحدة فقط: اربط GitHub بحساب **altaw-arch** (صاحب المستودع)، وثبّت تطبيق Claude على المستودع `altawhed-themes`. بحساب آخر يُقرأ المستودع ولا يُرفع إليه.
+3. في إعدادات البيئة ← الشبكة: اختر Full، أو أضف نطاقات المواقع الثلاثة ونطاقات WordPress، ليتمكن Claude من التجربة وفحص المواقع.
+4. اختر المستودع واطلب التعديل. بعد التجربة يستأذنك Claude، فإذا قلت «انشر» رفع إلى `main`، فيُوقَّع الإصدار وتُحدَّث المواقع وحدها.
 
 تعليمات Claude الكاملة في `CLAUDE.md`، ويقرؤها Claude Code تلقائيًا عند فتح المستودع.
 
@@ -50,6 +57,8 @@ git clone https://github.com/altaw-arch/altawhed-themes.git
 ```powershell
 powershell -File dev\start.ps1 altawhed
 ```
+
+على Linux وmacOS وClaude على الويب: `bash dev/start.sh altawhed`.
 
 الخيارات: `altawhed` (المنفذ 9400)، `sheikh` (9401)، `baraem` (9402)، `baraem74` (9403، على PHP 7.4). تفتح لوحة التحكم مسجّل الدخول. `dev/seed-recitations.php` محتوى تجريبي لصفحة التلاوات.
 

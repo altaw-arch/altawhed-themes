@@ -1,5 +1,5 @@
 # Raises a theme's version by one step (x.y.z -> x.y.z+1), or to a given version, in style.css and
-# functions.php, adds the notes to changelog.php and writes release-notes/<theme>-<version>.md.
+# functions.php, adds the notes to changelog.php, writes release-notes/<theme>-<version>.md and updates README's table.
 # Line endings of each file are kept as they are.
 #
 # Usage (from the repo root):
@@ -78,6 +78,10 @@ def main():
     write(cl_p, cl)
     os.makedirs('release-notes', exist_ok=True)
     write(os.path.join('release-notes', f'{t}-{new}.md'), f'ما الجديد في {t} {new}:\n' + ''.join(f'- {x}\n' for x in a.note))
+    # The table of current versions in README.md.
+    if os.path.exists('README.md'):
+        rd = read('README.md')
+        write('README.md', re.sub(r'^(\| `' + re.escape(t) + r'` \|.*?\*\*)[0-9]+\.[0-9]+\.[0-9]+(\*\*)', r'\g<1>' + new + r'\g<2>', rd, count=1, flags=re.M))
     print(f'{t}: {old} -> {new}')
 
 
