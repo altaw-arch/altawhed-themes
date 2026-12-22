@@ -384,7 +384,7 @@ function load(item, autoplay){
   Object.assign($('chOne'), { tabIndex: 0, title: <?php echo wp_json_encode( tawhed_about_label(), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ); ?> }); $('chOne').setAttribute('role', 'link'); $('chOne').style.cursor = 'pointer';
   $('chOne').onclick = e => { if (e.target.closest('a')) return; e.preventDefault(); window.TawhedAboutOpen && TawhedAboutOpen(); };
   $('chOne').onkeydown = e => { if (e.key === 'Enter') { e.preventDefault(); window.TawhedAboutOpen && TawhedAboutOpen(); } };
-  $('meta').innerHTML = [item.date, item.cat && `<span>${item.cat}</span>`, item.series && `<span>سلسلة: ${item.series}</span>`].filter(Boolean).join(' · ');
+  $('meta').innerHTML = [item.date, item.cat && `<span>${item.cat}</span>`, item.series && `<span>سلسلة: ${item.series}</span>`].filter(Boolean).join(' · ') + TawhedVw(item, 'v', { long: true });
   $('desc').textContent = item.desc || '';
   // Attachments [{title, url}]: each downloads through the site's download link, named by its title or file name.
   const att = (item.attach || []).filter(a => a && a.url);
@@ -431,6 +431,7 @@ function renderList(){
   $('list').querySelectorAll('.sg').forEach(el => el.onclick = () => {
     const it = ITEMS.find(i => i.id === el.dataset.id);
     load(it, true); window.scrollTo({top:0,behavior:'smooth'});
+    TawhedViews.hit(+String(it.id).slice(1)); // no page is opened, so it is counted here
     // The address follows the video (its own page on the site, else #id): reloading or sharing keeps it; back returns.
     const u = it.url ? new URL(it.url, location.href) : new URL('#' + it.id, location.href);
     u.search = location.search;

@@ -80,7 +80,7 @@ const cover = (b, k, sub) => `<a class="lbook" href="${b.page}">
 if ($('books')) $('books').innerHTML = BOOKS.slice(0, 6).map((b, k) => cover(b, k, b.author && !window.TAWHED_ONE ? S.display(b.author) : '')).join('');
 if ($('arts')) $('arts').innerHTML = ARTS.slice(0, 5).map(a => `<a class="lart" href="${a.page}">
   <h3>${esc(a.title)}</h3>${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
-  <span class="by">${a.who && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${esc(a.who)}"></span><span>بقلم ${S.displayHTML(a.who)}</span><span>·</span>` : ''}<span>${fmtDate(a.date)}</span></span></a>`).join('');
+  <span class="by">${a.who && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${esc(a.who)}"></span><span>بقلم ${S.displayHTML(a.who)}</span><span>·</span>` : ''}<span>${fmtDate(a.date)}</span>${TawhedVw(a)}</span></a>`).join('');
 S.hydrate(document);
 
 

@@ -238,10 +238,10 @@ main.watch h1#title, .stage .info h1, .bhead .btitle{font-size:24px;font-weight:
 /* One sheikh's site (sheikh_altawhed): no filter by sheikh, writer or author, no «كل مواد الشيخ» (there is one sheikh). */
 #fSheikh, #fWho, #fAuthor, .all-sk, #allBtn { display: none !important; }
 
-/* «جديد» (TawhedNew in sheikhs.js): a small red capsule, white text and icon (owner, 12 Dec 2026: the gold one was hard to see; contrast 5.6:1) with its icon; on a picture in its corner, in a list after the title. */
+/* «جديد» (TawhedNew in sheikhs.js): a small red capsule, white text and icon (owner, 12 Dec 2026: the gold one was hard to see; contrast 5.6:1) with its icon; in the top left corner of its card. */
 .tw-new{display:inline-flex;align-items:center;gap:3px;flex:none;font:500 11px/1 Cairo,sans-serif;padding:4px 8px;border-radius:20px;background:#C62828;color:#fff;border:.5px solid #C62828;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0}
 .tw-new i{font-size:11px;line-height:1}
-.tw-new.on-pic{position:absolute;top:8px;right:8px;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.9)}
+.tw-new.on-pic{position:absolute;top:8px;left:8px;z-index:2;box-shadow:0 1px 3px rgba(0,0,0,.18);border:1px solid rgba(255,255,255,.9)}
 .tw-nl{display:flex;align-items:center;gap:6px;min-width:0}
 .tw-nl>:first-child{min-width:0}
 .tw-new:not(.on-pic){margin-inline-start:6px}.tw-nl>.tw-new{margin:0}
@@ -282,8 +282,8 @@ input[type=checkbox]:disabled{opacity:.45;cursor:not-allowed}
    them (owner, 12 Dec 2026). The body keeps its padding (audio.js), so pages without this strip are unchanged. */
 body .copy{padding-bottom:calc(7px + var(--player-h,0px));margin-bottom:calc(-1 * var(--player-h,0px))}
 
-/* «غير كاملة» (sheikhs.js TawhedNew): a book published unfinished. Amber, white text (5.3:1); on a cover in the corner
-   opposite «جديد». */
+/* «غير كاملة» (sheikhs.js TawhedNew): a book published unfinished. Amber, white text (5.3:1); on a cover in the top
+   left corner, under «جديد» when both are there. */
 .tw-prev{display:inline-flex;align-items:center;gap:3px;flex:none;font:700 11px/1 Cairo,sans-serif;padding:4px 8px;border-radius:20px;background:#9A5B00;color:#fff;border:.5px solid #9A5B00;white-space:nowrap;vertical-align:middle}
 .tw-prev i{font-size:11px;line-height:1}
 .tw-prev:not(.on-pic){margin-inline-start:6px}.tw-nl>.tw-prev{margin:0}
@@ -297,7 +297,15 @@ a.ser i.ti-stack-2{font-size:12px;margin-inline-end:3px;vertical-align:-1px}
 .tw-nl{align-items:first baseline}
 /* «جديد» and «غير كاملة» on one cover: one under the other in the same corner (owner, 13 Dec 2026: on a phone's narrow
    cover, the two corners met and they covered each other). */
-.tw-new.on-pic ~ .tw-prev.on-pic{left:auto;right:8px;top:36px}
+.tw-new.on-pic ~ .tw-prev.on-pic{top:36px}
+/* «جديد» stands in the card's top left corner everywhere (owner, 22 Dec 2026): cards, list rows, suggestions, search
+   results. The title leaves it room; in an audio row the buttons go down under it. In the recitations' small menu it stays after the name. */
+.arow,.qcard,.hq,.tr,.sg-it,.lsr{position:relative}
+.arow h2>.tw-new,.qcard h2>.tw-new,:is(.hq,.tr,.sg-it,.lsr) .tw-nl>.tw-new{position:absolute;inset-block-start:12px;inset-inline-end:16px;margin:0}
+.arow h2:has(>.tw-new),.qcard h2:has(>.tw-new),:is(.hq,.sg-it,.lsr) .tw-nl:has(>.tw-new){padding-inline-end:66px}
+.tr .tw-nl>.tw-new{inset-block-start:7px}
+@media(max-width:560px){.tr .tw-nl>.tw-new{inset-inline-end:12px}}
+.tr:has(.tw-nl>.tw-new) .acts{margin-top:20px;min-width:54px;justify-content:flex-end}
 /* The titles of the audio and recitation lists wrap onto more lines instead of being cut with «…» (owner, 13 Dec 2026).
    More specific than each page's own «.tt b», which cut it. */
 html body .tr .tt b,html body .tt b{white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere}
@@ -309,3 +317,25 @@ html body :is(.who,.by,.author,.tvm-sk-who) > span:not(.mini):not(.av),html body
 html body .art-author b{white-space:normal}
 html body .tr .who > .mini + span{flex:1 1 calc(100% - 40px)} /* the name fills the line beside the photo; the series and duration follow below */
 html body .tr .who{align-items:flex-start}
+
+/* An audio row on a phone (owner, 22 Dec 2026: too many lines with room to spare in each): the title takes the row's whole
+   width, only its first line leaving room for «جديد»; under it the sheikh and the length, then the series and the plays,
+   with the button beside them. The small photo and the moving bars (a line more while playing) are left out, and a long series name is cut with «…». */
+@media(max-width:560px){
+html body .tr:has(>.tt){display:grid;grid-template-columns:auto minmax(0,1fr) auto;column-gap:9px;row-gap:3px;align-items:center}
+html body .tr:has(>.num){grid-template-columns:auto auto minmax(0,1fr) auto}
+html body .tr>.tt{display:contents}
+.tr>.pb,.tr>.num{grid-row:1/3}
+.tr>.tt>:is(b,.tw-nl){grid-row:1;grid-column:-3/-1}
+.tr>.tt>.who{grid-row:2;grid-column:-3/-2;margin:0}
+html body .tr:has(>.tt)>.acts{grid-row:2;grid-column:-2/-1;margin:0;min-width:0}
+html body .tr .tw-nl{display:block;font-size:14.5px;line-height:1.6}
+html body .tr .tw-nl>b{display:inline}
+.tr .tw-nl:has(>.tw-new)::before{content:"";float:left;width:64px;height:20px}
+html body .tr .who>.mini{display:none!important}
+html body .tr .who>.mini+span{flex:0 1 auto}
+.tr .who:has(>.mini)>.dur{order:1}.tr .who:has(>.mini)>.ser{order:2}.tr .who>.dur.vw,.tr .who:has(>.mini)>.dur.vw{order:3}.tr .who>.eq{display:none!important}
+html body .tr .who>.ser{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+html body .tr .who:has(>.mini):has(>.vw:not([hidden]))>.ser{max-width:calc(100% - 76px)}
+html body .tr .who>.ser>i.ti:first-child{margin-inline-end:5px!important}
+}

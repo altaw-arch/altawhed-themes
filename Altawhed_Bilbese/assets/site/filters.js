@@ -3,7 +3,8 @@
    heading that says what is shown («صوتيات الشيخ فلان · العقيدة») with its count, and «مسح التصفية» when anything is
    chosen; long lists show a part, then «عرض المزيد».
 
-   TawhedFilters.sort(host, onChange, { alpha: true }) → combo («الأحدث» · «الأقدم» · «أبجديًا»)
+   TawhedFilters.sort(host, onChange, { alpha: true, views: 'video', word }) → combo («الأحدث» · «الأقدم» · «أبجديًا»;
+     views: the section, for «الأكثر مشاهدة» (views.js), offered while the counts are shown)
    TawhedFilters.order(list, mode, titleOf) → a new list in that order (the data comes newest first)
    TawhedFilters.head(host, { all: 'جديد الصوتيات', icon }) → { show({ parts: [ text ], count: 'n مادة' }, onClear) }
    TawhedFilters.pager(button, per) → { reset(), take(list) → the part to show, and the button set for the rest }  */
@@ -29,13 +30,17 @@ html[data-scheme="dark"] .fhead .n{background:#2A2220;color:#CFC6B8}`;
 
   function sort(host, onChange, o = {}) {
     if (!host || !window.TawhedCombo) return null;
-    return TawhedCombo.create(host, { label: 'الترتيب', search: false, onChange,
-      items: [{ value: 'new', label: 'الأحدث' }, { value: 'old', label: 'الأقدم' }].concat(o.alpha === false ? [] : [{ value: 'az', label: 'أبجديًا' }]) });
+    const V = window.TawhedViews, views = o.views && V && V.on;
+    let last = 'new';
+    const change = v => { last = v; v === 'views' ? V.load(o.views).then(() => { if (last === v && host.isConnected) onChange(v); }) : onChange(v); };
+    return TawhedCombo.create(host, { label: 'الترتيب', search: false, onChange: change,
+      items: [{ value: 'new', label: 'الأحدث' }, { value: 'old', label: 'الأقدم' }].concat(views ? [{ value: 'views', label: o.word || 'الأكثر مشاهدة' }] : [], o.alpha === false ? [] : [{ value: 'az', label: 'أبجديًا' }]) });
   }
   const coll = (() => { try { return new Intl.Collator('ar', { numeric: true }); } catch (_) { return { compare: (a, b) => String(a).localeCompare(String(b)) }; } })();
   function order(list, mode, titleOf = x => x.title || x.t || '') {
     const l = list.slice();
     if (mode === 'old') return l.reverse();
+    if (mode === 'views') { const V = window.TawhedViews, m = new Map(l.map(x => [x, V ? V.of(x) : 0])); return l.sort((a, b) => m.get(b) - m.get(a)); } // equal: newest first
     if (mode === 'az') return l.sort((a, b) => coll.compare(titleOf(a), titleOf(b)));
     return l;
   }

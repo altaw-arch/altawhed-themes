@@ -5,7 +5,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAWHED_VERSION', '0.7.18' ); // raise with every release so browsers fetch the new files
+define( 'TAWHED_VERSION', '0.7.19' ); // raise with every release so browsers fetch the new files
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
@@ -29,6 +29,7 @@ require TAWHED_DIR . '/inc/front/assets.php';
 require TAWHED_DIR . '/inc/front/share-meta.php';
 require TAWHED_DIR . '/inc/front/counts.php';
 require TAWHED_DIR . '/inc/front/picks.php';
+require TAWHED_DIR . '/inc/front/views.php';
 require TAWHED_DIR . '/inc/front/ask.php';
 require TAWHED_DIR . '/inc/speed.php';
 require TAWHED_DIR . '/inc/front/app.php';

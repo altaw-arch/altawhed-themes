@@ -96,8 +96,7 @@ const authors = [...new Set(BOOKS.filter(b => b.author).map(b => b.author))];
 const fAu = TawhedCombo.create($('fAuthor'), { label: 'المؤلف', placeholder: 'ابحث عن مؤلف', onChange: v => { who = v; PR.set(v); pg.reset(); render(); },
   items: [{ value: 'all', label: 'كل المؤلفين', icon: 'ti-users', count: BOOKS.length },
     ...authors.map(a => ({ value: a, sheikh: a, count: BOOKS.filter(b => b.author === a).length }))] });
-TawhedCombo.create($('fSort'), { label: 'الترتيب', search: false, onChange: v => { sort = v; pg.reset(); render(); },
-  items: [{ value: 'new', label: 'الأحدث' }, { value: 'old', label: 'الأقدم' }, { value: 'az', label: 'أبجديًا' }] });
+F.sort($('fSort'), v => { sort = v; pg.reset(); render(); }, { views: 'book', word: 'الأكثر قراءة' });
 const cats = [...new Set(BOOKS.flatMap(b => b.cats || []))];
 if (cat !== 'all' && !cats.includes(cat)) cat = 'all';
 const fCa = cats.length ? TawhedCombo.create($('fCat'), { label: 'التصنيف', placeholder: 'ابحث عن تصنيف', value: cat, onChange: v => { cat = v; pg.reset(); render(); },
@@ -112,6 +111,7 @@ const PR = TawhedPeople.mount($('people'), { people: authors.filter(a => S.find(
 function render() {
   let list = BOOKS.filter(b => (who === 'all' || b.author === who) && (cat === 'all' || (b.cats || []).includes(cat)) && (!q || b.title.includes(q)));
   list.sort((a, b) => sort === 'az' ? shortTitle(a.title).localeCompare(shortTitle(b.title), 'ar') : sort === 'old' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
+  if (sort === 'views') list = F.order(list, sort);
   const n = arCount(list.length, ['كتاب واحد', 'كتابان', 'كتب', 'كتابًا']);
   $('count').textContent = n;
   head.show({ parts: [who !== 'all' ? 'كتب ' + (S.find(who) ? S.display(who) : who) : '', cat !== 'all' ? cat : '', q ? 'بحث «' + q + '»' : ''], count: n }, clearAll);
@@ -119,7 +119,7 @@ function render() {
     <div class="bc">
       <a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[BOOKS.indexOf(b) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}
         ${b.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${coverTitle(b.title)}</div>${b.author ? `<div class="ca" data-sheikh-name="${String(b.author ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}" data-plain></div>` : ''}`}</div></a>
-      <h3>${b.title}</h3>
+      <h3>${b.title}</h3>${TawhedVw(b, 'r')}
       ${b.author ? `<div class="who"><span class="mini" data-sheikh="${String(b.author ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(b.author)}</span></div>` : '<div class="who none">—</div>'}
       <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${b.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div>
     </div>`).join('') : (pg.take([]), '<div class="empty">لا توجد نتائج</div>');

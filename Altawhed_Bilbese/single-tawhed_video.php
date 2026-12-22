@@ -375,7 +375,7 @@ function load(item, autoplay){
     $('chans').innerHTML = many.map(sh => `<a class="chan" href="sheikh.html?s=${encodeURIComponent(sh)}"><span class="avatar" data-sheikh="${String(sh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="ch-name">${TawhedSheikhs.displayHTML(sh)}</span></a>`).join('');
     TawhedSheikhs.hydrate($('chans'));
   }
-  $('meta').innerHTML = [item.date, item.cat && `<span>${item.cat}</span>`, item.series && `<span>سلسلة: ${item.series}</span>`].filter(Boolean).join(' · ');
+  $('meta').innerHTML = [item.date, item.cat && `<span>${item.cat}</span>`, item.series && `<span>سلسلة: ${item.series}</span>`].filter(Boolean).join(' · ') + TawhedVw(item, 'v', { long: true });
   $('desc').textContent = item.desc || '';
   // Attachments [{title, url}]: each downloads through the site's download link, named by its title or file name.
   const att = (item.attach || []).filter(a => a && a.url);
@@ -421,6 +421,7 @@ function renderList(){
   $('list').querySelectorAll('.sg').forEach(el => el.onclick = () => {
     const it = ITEMS.find(i => i.id === el.dataset.id);
     load(it, true); window.scrollTo({top:0,behavior:'smooth'});
+    TawhedViews.hit(+String(it.id).slice(1)); // no page is opened, so it is counted here
     // The address follows the video (its own page on the site, else #id): reloading or sharing keeps it; back returns.
     const u = it.url ? new URL(it.url, location.href) : new URL('#' + it.id, location.href);
     u.search = location.search;

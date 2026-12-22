@@ -24,10 +24,10 @@ get_header();
 .arow:hover{background:#FBF8F1}
 .arow::before{content:"";position:absolute;inset-block:18px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--gold);opacity:0;transition:opacity .15s}
 .arow:hover::before{opacity:1}
-.arow .top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;font-size:12px;color:var(--ink-2)}
+.arow .top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--ink-2)}
 .arow .top i{color:var(--gold)}
 .acat{display:inline-block;background:var(--burgundy);color:#fff;font-size:11px;font-weight:700;padding:2px 10px;border-radius:999px}
-.arow h2{font-size:19px;line-height:1.6;margin:8px 0 6px;color:var(--ink)}
+.arow h2{font-size:19px;line-height:1.6;margin:0 0 6px;color:var(--ink)}
 .arow:hover h2{color:var(--burgundy)}
 .arow .ex{margin:0;color:var(--ink-2);font-family:Amiri,serif;font-size:17px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .by{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
@@ -69,7 +69,7 @@ const S = TawhedSheikhs, $ = id => document.getElementById(id);
 const PER = 15;
 let cat = window.TAWHED_CAT || 'all', q = '', shown = PER, sort = 'new';
 const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث المقالات' });
-F.sort($('fSort'), v => { sort = v; shown = PER; render(); });
+F.sort($('fSort'), v => { sort = v; shown = PER; render(); }, { views: 'article' });
 
 // Searchable dropdowns as in every section: categories and writers (with photos); only what has articles is listed.
 let who = 'all';
@@ -95,8 +95,8 @@ function render() {
   head.show({ parts: [who !== 'all' ? 'مقالات ' + S.display(who) : '', cat !== 'all' ? cat : '', qs ? 'بحث «' + qs + '»' : ''], count: n }, clearAll);
   if ($('crumb')) $('crumb').textContent = cat === 'all' ? 'المقالات' : cat;
   $('list').innerHTML = list.length ? list.slice(0, shown).map(a => `<a class="arow" href="${a.page}">
-    <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0])}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span></div>
     <h2>${esc(a.title)}${TawhedNew.badge(a, 'article')}</h2>
+    <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0])}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
     ${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
     ${a.who ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}
     <span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span>

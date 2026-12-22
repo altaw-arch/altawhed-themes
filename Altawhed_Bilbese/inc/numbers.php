@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** key => [label, default, min, max, group]. */
+/** key => [label, default, min, max, group]; from 0 to 1 is a yes/no box. */
 function tawhed_number_fields() {
 	return array(
 		'new_days'     => array( 'مدة شارة «جديد» بالأيام', 7, 1, 60, 'جديد' ),
@@ -19,6 +19,8 @@ function tawhed_number_fields() {
 		'page_book'    => array( 'الكتب في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
 		'page_consult' => array( 'الاستشارات في كل دفعة', 20, 6, 96, 'صفحات الأقسام' ),
 		'page_mag'     => array( 'أعداد المجلة في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
+		'view_on'      => array( 'إظهار عدد المشاهدات والاستماع في البطاقات والصفحات', 1, 0, 1, 'المشاهدات' ), // inc/front/views.php
+		'view_min'     => array( 'لا يظهر العدد حتى يبلغ', 50, 1, 100000, 'المشاهدات' ),
 		'ask_daily'    => array( 'أقصى عدد استشارات للزائر في اليوم', 5, 1, 50, 'الاستشارات' ),
 		'bar_delay'    => array( 'ظهور شريط التثبيت بعد (ثوانٍ)', 3, 1, 60, 'شريط التثبيت' ),
 		'bar_rest'     => array( 'اختفاء الشريط بعد إغلاقه (ساعات)', 15, 1, 720, 'شريط التثبيت' ),

@@ -70,11 +70,14 @@ add_action(
 			) . ';',
 			'before'
 		);
+		// The items' view counts: before every script that prints cards (inc/front/views.php).
+		wp_enqueue_script( 'tawhed-views', $site . '/views.js', array( 'tawhed-sheikhs' ), $v, true );
+		wp_add_inline_script( 'tawhed-views', 'window.TAWHED_VIEWS=' . wp_json_encode( tawhed_views_config(), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . ';', 'before' );
 		wp_enqueue_script( 'tawhed-combo', TAWHED_URI . '/assets/js/combo.js', array(), $v, true );
 		// The sheikhs of a section in a row of cards (every section page).
 		wp_enqueue_script( 'tawhed-people', $site . '/people.js', array( 'tawhed-sheikhs' ), $v, true );
 		// One way of filtering in every section: heading, «مسح التصفية», order, «عرض المزيد».
-		wp_enqueue_script( 'tawhed-filters', $site . '/filters.js', array( 'tawhed-combo' ), $v, true );
+		wp_enqueue_script( 'tawhed-filters', $site . '/filters.js', array( 'tawhed-combo', 'tawhed-views' ), $v, true );
 		// Suggestions on an item's page: same sheikh, same topic, general (every item page).
 		wp_enqueue_script( 'tawhed-suggest', $site . '/suggest.js', array( 'tawhed-sheikhs' ), $v, true );
 		wp_enqueue_script( 'tawhed-share', $site . '/share.js', array( 'tawhed-links' ), $v, true );

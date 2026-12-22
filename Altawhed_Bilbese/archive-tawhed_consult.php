@@ -91,7 +91,7 @@ const fmtDate = d => { const [y, m, day] = d.split('-').map(Number); return day 
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 let cat = window.TAWHED_CAT || 'all', who = 'all', q = '', sort = 'new';
 const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الاستشارات' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_consult || 20);
-F.sort($('fSort'), v => { sort = v; pg.reset(); render(); });
+F.sort($('fSort'), v => { sort = v; pg.reset(); render(); }, { views: 'consult' });
 $('more').addEventListener('click', () => { pg.more(); render(); });
 const saved = () => JSON.parse(localStorage.getItem('tawhed-saved') || '[]');
 // Text as text: entities read once, then escaped (no «&amp;» shown, no markup let through).
@@ -121,7 +121,7 @@ const PR = TawhedPeople.mount($('people'), { people: whos.map(w => ({ name: w, c
 function render() {
   const list = QA.filter(x => (cat === 'all' || x.cat === cat) && (who === 'all' || x.who === who) && (!q || x.t.includes(q) || x.q.includes(q)))
     .sort((a, b) => sort === 'az' ? 0 : sort === 'old' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
-  if (sort === 'az') list.splice(0, list.length, ...F.order(list, 'az', x => x.t));
+  if (sort === 'az' || sort === 'views') list.splice(0, list.length, ...F.order(list, sort, x => x.t));
   $('h1').textContent = cat === 'all' ? 'استشارات' : 'استشارات ' + cat;
   $('crumb').textContent = cat === 'all' ? 'استشارات' : cat;
   const n = arCount(list.length, ['استشارة واحدة', 'استشارتان', 'استشارات', 'استشارة']);
@@ -137,6 +137,7 @@ function render() {
         ${x.rec ? `<span class="rec"><i class="ti ${x.rec === 'video' ? 'ti-video' : 'ti-headphones'}"></i>${x.rec === 'video' ? 'مرئية' : 'صوتية'}</span>` : ''}
         ${x.who ? `<span class="who"><span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span></span>` : ''}
         <span><i class="ti ti-calendar" style="vertical-align:-2px"></i> ${fmtDate(x.date)}</span>
+        ${TawhedVw(x)}
         <span class="acts">
           <button class="${sv.includes(x.p) ? 'on' : ''}" data-save="${x.p}" aria-label="حفظ في المفضلة"><i class="ti ti-bookmark"></i></button>
           <button data-share data-share-title="${ex(x.t)}" data-share-url="${new URL(x.page || 'consultation.html', location.href).href}" aria-label="مشاركة"><i class="ti ti-share"></i></button>

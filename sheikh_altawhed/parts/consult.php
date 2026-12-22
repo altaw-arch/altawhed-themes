@@ -69,6 +69,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
               <span><?php echo $tawhed_article ? 'الكاتب:' : 'أجاب عنها:'; ?> <span class="mini-av" data-sheikh="<?php echo esc_attr( $tawhed_full ); ?>"></span><a href="<?php echo esc_url( tawhed_url( 'about' ) ); ?>" data-sheikh-name="<?php echo esc_attr( $tawhed_full ); ?>"><?php echo tawhed_sheikh_display_html( $tawhed_full ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a></span>
               <?php endif; ?>
               <span><i class="ti ti-calendar"></i><?php echo esc_html( get_the_date( "j/\u{200F}n/\u{200F}Y", $tawhed_id ) ); ?></span>
+              <?php echo tawhed_views_tag( $tawhed_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?>
             </div>
           </div>
 

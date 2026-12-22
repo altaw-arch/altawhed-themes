@@ -1,0 +1,111 @@
+/* The items' view counts (inc/front/views.php; owner, 22 Dec 2026).
+
+   TawhedVw(item, kind, { long, cls }) → the tag a card prints: empty and hidden until its number comes, and it stays
+   hidden while the number is under the least one («أرقام العرض»). kind: v (watched, opened) · p (played) · r (read).
+   TawhedViews.hit(id) → counts a visit to an item (once a session; the server allows one per 12 hours).
+   TawhedViews.load(section) → Promise; then TawhedViews.of(item) gives any item's count, for «الأكثر مشاهدة».
+
+   Every tag that appears on the page, now or later, is found by itself; the numbers of all of them are asked for in one
+   request, and kept for ten minutes, so going from page to page asks only for what is new. */
+window.TawhedViews = (() => {
+  const C = window.TAWHED_VIEWS || {}, on = !!C.url, KEEP = 'tawhed-views', AGE = 600000;
+  const get = k => { try { return sessionStorage.getItem(k); } catch (_) { return null; } };
+  const put = (k, v) => { try { sessionStorage.setItem(k, v); } catch (_) {} };
+  let had = { at: 0, n: {} };
+  try { const k = JSON.parse(get(KEEP) || 'null'); if (k && k.n && Date.now() - k.at < AGE) had = k; } catch (_) {}
+  if (!had.at) had.at = Date.now();
+  const n = had.n, asked = new Set();
+
+  // An item's posts: a lesson has its audio and its video (p: [..]); others one (p, or the number in «v12», «a12», «r12»).
+  function ids(x) {
+    if (!x) return [];
+    const l = Array.isArray(x.p) ? x.p : x.p ? [x.p] : /^[var]\d+$/.test(x.id || '') ? [x.id.slice(1)] : [];
+    return l.map(Number).filter(i => i > 0);
+  }
+  const sum = l => l.reduce((s, i) => s + (n[i] || 0), 0);
+  const num = v => String(v).replace(/\B(?=(\d{3})+$)/g, ',');
+  const WORD = { v: ['مشاهدة واحدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة'], p: ['استماع واحد', 'استماعان', 'مرات استماع', 'استماعًا'], r: ['قراءة واحدة', 'قراءتان', 'قراءات', 'قراءة'] };
+  const ICON = { v: 'ti-eye', p: 'ti-headphones', r: 'ti-book-2' };
+  const words = (v, k) => { const w = WORD[k] || WORD.v; return v === 1 ? w[0] : v === 2 ? w[1] : num(v) + ' ' + (v % 100 >= 3 && v % 100 <= 10 ? w[2] : w[3]); };
+
+  function tag(x, kind = 'v', o = {}) {
+    const l = on ? ids(x) : [];
+    return l.length ? `<span class="vw${o.cls ? ' ' + o.cls : ''}" data-vw="${l.join(',')}" data-k="${kind}"${o.long ? ' data-long' : ''} hidden></span>` : '';
+  }
+  function paint(el) {
+    const v = sum(el.dataset.vw.split(',')), k = el.dataset.k, t = words(v, k);
+    el.dataset.ok = '1';
+    if (v < Math.max(1, C.min || 1)) { el.hidden = true; return; }
+    el.innerHTML = `<i class="ti ${ICON[k] || ICON.v}" aria-hidden="true"></i><span>${'long' in el.dataset ? t : num(v)}</span>`;
+    el.title = t;
+    if (!('long' in el.dataset)) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', t); }
+    el.hidden = false;
+  }
+
+  let timer = 0, fails = 0;
+  const later = () => { if (!timer) timer = setTimeout(scan, 150); };
+  function scan() {
+    timer = 0;
+    document.querySelectorAll('.vw[data-hit]').forEach(el => { const id = +el.dataset.hit; el.removeAttribute('data-hit'); hit(id); });
+    if (!on) return;
+    const wait = [...document.querySelectorAll('.vw[data-vw]:not([data-ok])')], need = new Set();
+    wait.forEach(el => {
+      const miss = el.dataset.vw.split(',').filter(i => !(i in n));
+      if (!miss.length) paint(el); else miss.forEach(i => { if (!asked.has(i)) need.add(i); });
+    });
+    const list = [...need];
+    for (let k = 0; k < list.length; k += 100) ask(list.slice(k, k + 100));
+  }
+  function ask(part) {
+    part.forEach(i => asked.add(i));
+    fetch(C.url + (C.url.includes('?') ? '&' : '?') + 'ids=' + part.join(','))
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(got => { part.forEach(i => { n[i] = +got[i] || 0; }); keep(); later(); })
+      .catch(() => { if (++fails < 3) part.forEach(i => asked.delete(i)); }); // not shown; asked again with the next change
+  }
+  function keep() {
+    const k = Object.keys(n);
+    put(KEEP, JSON.stringify({ at: had.at, n: k.length > 3000 ? {} : n }));
+  }
+
+  function hit(id) {
+    if (!C.count || !id) return;
+    const mark = 'tawhed-cnt-view-' + id; // the same mark as install.js
+    if (get(mark)) return;
+    put(mark, '1');
+    fetch(C.count, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'view', id }), keepalive: true }).catch(() => {});
+  }
+
+  const loads = {};
+  function load(type) {
+    if (!on) return Promise.resolve();
+    return loads[type] = loads[type] || fetch(C.url + (C.url.includes('?') ? '&' : '?') + 'type=' + type)
+      .then(r => r.ok ? r.json() : Promise.reject())
+      .then(got => { Object.keys(got).forEach(i => { n[i] = Math.max(n[i] || 0, +got[i] || 0); }); })
+      .catch(() => { delete loads[type]; });
+  }
+
+  const css = document.createElement('style');
+  css.textContent = `.vw{display:inline-flex!important;align-items:center;gap:4px;white-space:nowrap;vertical-align:middle;font-variant-numeric:tabular-nums}.vw[hidden]{display:none!important}
+.vw i{font-size:1.2em}.when .vw,.desc .meta>.vw{margin-inline-start:10px;color:inherit}
+.desc .meta .vw,.desc .meta .vw span{background:none!important;border:0!important;padding:0!important;font-size:inherit;font-weight:inherit}
+/* On cards and rows the number stands in a capsule (owner, 22 Dec 2026), tinted with the site's main colour; on the item's own page it is plain text. */
+.vw:not([data-long]){padding:1px 9px!important;border-radius:20px;background:rgba(122,31,31,.07);background:color-mix(in srgb,var(--burgundy,#7A1F1F) 8%,transparent);color:var(--ink-2,#4B5563)!important;font-size:12px!important;font-weight:600;line-height:1.7}
+.vw:not([data-long]) i{color:var(--burgundy,#7A1F1F)!important;font-size:1.15em!important;margin:0!important}
+html[data-scheme="dark"] .vw:not([data-long]){background:rgba(255,255,255,.08);color:#D8CFC0!important}html[data-scheme="dark"] .vw:not([data-long]) i{color:#E9C96A!important}
+/* Covers: the number under the title, and the buttons of a row stay level with or without it. */
+.bc>.vw{margin:-4px 0 8px;align-self:flex-start}.bc>h3{margin-bottom:8px!important}.bc>.bc-acts{margin-top:auto!important}`;
+  document.head.appendChild(css);
+
+  // Pages change without a reload (nav.js): numbers older than ten minutes are asked for again.
+  addEventListener('tawhed:enter', () => {
+    if (Date.now() - had.at < AGE) return;
+    had.at = Date.now(); asked.clear(); fails = 0;
+    Object.keys(n).forEach(i => delete n[i]); Object.keys(loads).forEach(k => delete loads[k]);
+    later();
+  });
+  new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
+  later();
+  return { on, tag, hit, load, of: x => sum(ids(x)) };
+})();
+window.TawhedVw = window.TawhedViews.tag;

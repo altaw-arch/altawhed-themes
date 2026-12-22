@@ -155,7 +155,7 @@ function rowHTML(x, opts = {}) {
     ${opts.num ? `<span class="num">${x.n}</span>` : ''}
     <button class="pb" aria-label="تشغيل ${x.t}"><i class="ti ti-player-play"></i></button>
     <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
-      ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+      ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
       <a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>
@@ -209,7 +209,8 @@ function show(play) {
   $('mode').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.style.display = (b.dataset.m === 'watch' && !vid(l)) || (b.dataset.m === 'listen' && !l.mp3) ? 'none' : ''; });
   $('pos').textContent = 'الدرس ' + (i + 1) + ' من ' + L.length;
   $('title').textContent = l.t;
-  $('meta').innerHTML = `<span class="mini" data-sheikh="${escS(ser.sheikh)}"></span><span>${S.displayHTML(ser.sheikh)}</span><a class="ser" href="series.html?id=${escS(ser.id)}" title="سلسلة: ${escS(ser.title)}"><i class="ti ti-stack-2" aria-hidden="true"></i>${escS(ser.title)}</a>`;
+  $('meta').innerHTML = `<span class="mini" data-sheikh="${escS(ser.sheikh)}"></span><span>${S.displayHTML(ser.sheikh)}</span><a class="ser" href="series.html?id=${escS(ser.id)}" title="سلسلة: ${escS(ser.title)}"><i class="ti ti-stack-2" aria-hidden="true"></i>${escS(ser.title)}</a>${TawhedVw(l, mode === 'watch' ? 'v' : 'p', { long: true })}`;
+  if (mode === 'watch' && l.vp) TawhedViews.hit(l.vp); // a play is counted by the player (install.js)
   if (player) { player.destroy(); player = null; }
   if (mode === 'watch') {
     A.pause();
@@ -220,7 +221,7 @@ function show(play) {
     player.on('ended', () => { if ($('auto').checked && i < L.length - 1) { i++; show(true); } });
     if (play) player.once('ready', () => player.play());
   } else {
-    $('view').innerHTML = `<div class="listen" style="--img:${listenImage(l)}"><span class="ph" data-sheikh="${escS(ser.sheikh)}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML(ser.sheikh)}</span></div>
+    $('view').innerHTML = `<div class="listen"${listenImage(l) ? ` style="--img:${listenImage(l)}"` : ''}><span class="ph" data-sheikh="${escS(ser.sheikh)}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML(ser.sheikh)}</span></div>
       <button class="big" id="big" aria-label="تشغيل"><i class="ti ti-player-play"></i></button></div>`;
     $('big').onclick = () => { const st = A.state(); st.track && st.track.id === l.id ? A.toggle() : A.play(trackOf(l)); };
     if (play) A.play(trackOf(l));

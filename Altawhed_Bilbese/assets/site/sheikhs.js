@@ -218,7 +218,7 @@ window.TawhedPlain = (() => {
   const prev = (x, cls) => (x && x.preview ? '<span class="tw-prev' + cls + '"><i class="ti ti-loader-2" aria-hidden="true"></i>غير كاملة</span>' : '');
   window.TawhedNew = {
     is,
-    badge: (x, sec) => (is(x, sec) ? tag('') : '') + prev(x, ''), // inline, after a title
+    badge: (x, sec) => (is(x, sec) ? tag('') : '') + prev(x, ''), // in a card, after its title; ui.css puts «جديد» in the top left corner
     pic: (x, sec) => (is(x, sec) ? tag(' on-pic') : '') + prev(x, ' on-pic'), // in the corner of a picture or cover
     title: (x, sec, html) => (is(x, sec) || (x && x.preview) ? '<span class="tw-nl">' + html + (is(x, sec) ? tag('') : '') + prev(x, '') + '</span>' : html), // a one-line title and its badges
   };

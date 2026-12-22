@@ -245,7 +245,7 @@ function rowHTML(x, opts = {}) {
     ${opts.num ? `<span class="num">${x.n}</span>` : ''}
     <button class="pb" aria-label="تشغيل ${x.t}"><i class="ti ti-player-play"></i></button>
     <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
-      ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
+      ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
       <a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>
@@ -315,7 +315,7 @@ const HN = (k, d) => { const b = HOME.find(x => x.key === k); return b ? b.count
 const hide = id => { const sec = $(id).closest('.hb'); if (sec) sec.hidden = true; };
 const V = T.VIDEOS.slice(0, HN('videos', 4));
 V.length ? $('hVideos').innerHTML = V.map(v => `<a class="vc" href="index.html#${v.id}"><div class="th" style="background-image:url(${v.img || (v.yt ? 'https://i.ytimg.com/vi/' + v.yt + '/hqdefault.jpg' : '')})">${TawhedNew.pic(v, 'video')}${v.dur && window.TawhedDur ? `<span class="vdur">${TawhedDur(v.dur)}</span>` : ''}<span class="play"><span><i class="ti ti-player-play"></i></span></span></div>
-  <div class="row"><span class="av" data-sheikh="${String(v.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><div style="min-width:0"><h3>${v.title}</h3><div class="who">${S.displayHTML(v.sheikh)}</div>${v.date ? `<div class="when">${v.date}</div>` : ''}</div></div></a>`).join('') : hide('hVideos');
+  <div class="row"><span class="av" data-sheikh="${String(v.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><div style="min-width:0"><h3>${v.title}</h3><div class="who">${S.displayHTML(v.sheikh)}</div>${v.date ? `<div class="when">${v.date}${TawhedVw(v)}</div>` : ''}</div></div></a>`).join('') : hide('hVideos');
 
 // Narrow screens: the arrow on the outer (left) edge moves to the next video; it hides at the end.
 
@@ -324,16 +324,16 @@ $('hAudio').innerHTML = latestAudio.map(x => rowHTML(x)).join('');
 wireRows($('hAudio'), () => latestAudio);
 
 const Q = T.QA.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, HN('consult', 5));
-$('hQa').innerHTML = Q.map(x => `<a class="hq" href="${x.page || 'consultation.html'}">${TawhedNew.title(x, 'qa', `<b>${x.t}</b>`)}<span class="m">${x.cat ? `<span class="c">${x.cat}</span>` : ''}${x.who ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span></span></a>`).join('');
+$('hQa').innerHTML = Q.map(x => `<a class="hq" href="${x.page || 'consultation.html'}">${TawhedNew.title(x, 'qa', `<b>${x.t}</b>`)}<span class="m">${x.cat ? `<span class="c">${x.cat}</span>` : ''}${x.who ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
 
 // Articles: a list, like the consultations (title, category, writer with photo, date).
 const ARTS = ((T.ARTICLES) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, HN('articles', 5));
-$('hArts').innerHTML = ARTS.map(x => `<a class="hq" href="${x.page || 'articles.html'}">${TawhedNew.title(x, 'article', `<b>${x.title}</b>`)}<span class="m">${(x.cats || [])[0] ? `<span class="c">${x.cats[0]}</span>` : ''}${x.who ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span></span></a>`).join('');
+$('hArts').innerHTML = ARTS.map(x => `<a class="hq" href="${x.page || 'articles.html'}">${TawhedNew.title(x, 'article', `<b>${x.title}</b>`)}<span class="m">${(x.cats || [])[0] ? `<span class="c">${x.cats[0]}</span>` : ''}${x.who ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
 
 D.SERIES.length ? $('hSeries').innerHTML = D.SERIES.slice(0, HN('series', 8)).map(s => seriesCard(s, true)).join('') : hide('hSeries');
 
 const COLORS = ['#7A1F1F', '#1F6B45', '#5A2020', '#6B4E16', '#3B0F0F', '#174F34'];
-$('hBooks').innerHTML = T.BOOKS.slice(0, HN('books', 6)).map((b, k) => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,' + COLORS[k % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3>${b.title}</h3>
+$('hBooks').innerHTML = T.BOOKS.slice(0, HN('books', 6)).map((b, k) => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,' + COLORS[k % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3>${b.title}</h3>${TawhedVw(b, 'r')}
   <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${b.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 
 // Narrow screens: the arrow on the outer edge moves to the next item; at the end it turns round and goes back to the start.
@@ -363,7 +363,7 @@ edgeArrow('hBooks', 'bNext', '.bc', '.cover');
 
 // The magazine: the newest issues, as covers (like the books).
 const MAGS = ((T.MAGAZINE) || []).slice(0, HN('magazine', 6));
-$('hMag').innerHTML = MAGS.map((m, k) => `<div class="bc"><a href="${m.page || 'book.html'}"><div class="cover${m.img ? ' img' : ''}" style="${m.img ? 'background-image:url(' + m.img + ')' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[(k + 2) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(m, 'mag')}${m.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${m.title}</div>`}</div></a><h3>${m.title}</h3>
+$('hMag').innerHTML = MAGS.map((m, k) => `<div class="bc"><a href="${m.page || 'book.html'}"><div class="cover${m.img ? ' img' : ''}" style="${m.img ? 'background-image:url(' + m.img + ')' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[(k + 2) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(m, 'mag')}${m.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${m.title}</div>`}</div></a><h3>${m.title}</h3>${TawhedVw(m, 'r')}
   <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${m.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${m.pdf ? `<a class="ic" href="${window.TawhedDL ? TawhedDL(m.pdf) : m.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 edgeArrow('hMag', 'mNext', '.bc', '.cover');
 edgeArrow('hSeries', 'sNext', '.sercard', '.top');

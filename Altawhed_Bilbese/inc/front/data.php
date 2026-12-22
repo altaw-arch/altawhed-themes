@@ -393,13 +393,15 @@ function tawhed_front_build() {
 				$kind = $meta( $p->ID, 'tawhed_media_kind' );
 				if ( 'youtube' === $kind ) {
 					$l['yt'] = $l['yt'] ?: tawhed_safe_yt( $meta( $p->ID, 'tawhed_youtube_id' ) );
+					$l['vp'] = $l['vp'] ?? $p->ID;
 				} else {
 					$l['mp3'] = $murl( $p->ID );
 				}
 				$l['t']   = tawhed_data_title( $p ); // the audio title wins when both exist
 				$l['url'] = get_permalink( $p );
 			} else {
-				$kind = $meta( $p->ID, 'tawhed_media_kind' );
+				$l['vp'] = $p->ID; // the post of its video: a watched lesson is counted there (views.js)
+				$kind    = $meta( $p->ID, 'tawhed_media_kind' );
 				if ( 'youtube' === $kind ) {
 					$l['yt'] = tawhed_safe_yt( $meta( $p->ID, 'tawhed_youtube_id' ) );
 				} else {

@@ -21,7 +21,7 @@ $tawhed_sks   = ( $tawhed_sks && ! is_wp_error( $tawhed_sks ) ) ? $tawhed_sks : 
 $tawhed_sk    = $tawhed_sks ? $tawhed_sks[0] : null;
 $tawhed_full  = $tawhed_sk ? tawhed_sheikh_fullname( $tawhed_sk ) : '';
 // The date goes on the author's line (no reading time: the owner's decision).
-$tawhed_date  = '<span class="art-date"><i class="ti ti-calendar"></i>' . esc_html( get_the_date( "j/\u{200F}n/\u{200F}Y", $tawhed_id ) ) . '</span>';
+$tawhed_date  = '<span class="art-date"><i class="ti ti-calendar"></i>' . esc_html( get_the_date( "j/\u{200F}n/\u{200F}Y", $tawhed_id ) ) . '</span>' . tawhed_views_tag( $tawhed_id, 'art-date' );
 $tawhed_att   = array_values( array_filter( (array) ( get_post_meta( $tawhed_id, 'tawhed_attachments', true ) ?: array() ), fn( $a ) => ! empty( $a['url'] ) ) );
 // How many articles the writer has (for his box).
 $tawhed_count = $tawhed_sk ? (int) ( new WP_Query(

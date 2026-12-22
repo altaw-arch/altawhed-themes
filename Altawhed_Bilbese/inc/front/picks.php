@@ -2,7 +2,7 @@
 /**
  * Suggested videos and audio for the floating window (assets/site/install.js; owner's request, 9 Dec 2026), and the
  * counts that make «الأكثر رواجًا» possible:
- * - POST tawhed/v1/count-media { kind: view, id } (a video page opened) or { kind: play, src } (an audio file started in
+ * - POST tawhed/v1/count-media { kind: view, id } (a video's, an article's or a consultation's page opened, a lesson watched) or { kind: play, src } (an audio file started in
  *   the site's player; found by its address). One count per visitor, item and kind every 12 hours, as for books
  *   (inc/front/counts.php): the address is kept only as a hash, for 12 hours. Stored in _tawhed_views / _tawhed_plays
  *   (with «_», so counting never rebuilds the site's data file).
@@ -32,13 +32,17 @@ add_action(
 					$id   = 0;
 					if ( 'view' === $kind ) {
 						$id = (int) $req['id'];
-						$ok = 'tawhed_video' === get_post_type( $id );
+						$ok = in_array( get_post_type( $id ), array( 'tawhed_video', 'tawhed_audio', 'tawhed_article', 'tawhed_consult', 'tawhed_msh' ), true ); // tawhed_audio: a lesson watched
 					} else {
 						// The file's address as the player plays it: the item whose media address it is.
 						$src = esc_url_raw( (string) $req['src'] );
 						if ( '' !== $src ) {
 							global $wpdb;
-							$id = (int) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'tawhed_media_url' AND meta_value = %s LIMIT 1", $src ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+							// The player's address has its Arabic letters and spaces encoded (tawhed_safe_url); the saved one may have
+							// them as they were written, so plays of files with Arabic names were never counted (22 Dec 2026).
+							$raw = rawurldecode( $src );
+							$as  = array_values( array_unique( array( $src, $raw, str_replace( ' ', '%20', $raw ) ) ) );
+							$id  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'tawhed_media_url' AND meta_value IN (" . implode( ',', array_fill( 0, count( $as ), '%s' ) ) . ') LIMIT 1', $as ) ); // phpcs:ignore WordPress.DB
 						}
 						$ok = $id && in_array( get_post_type( $id ), array( 'tawhed_audio', 'tawhed_recitation' ), true );
 					}
