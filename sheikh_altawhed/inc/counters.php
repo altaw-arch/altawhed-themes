@@ -69,7 +69,12 @@ ns.forEach(function(el,i){var t=Math.max(0,Math.min(1,(now-t0-i*130)/1500));put(
 function arm(){zero();if(io)io.disconnect();io=new IntersectionObserver(function(es){if(es.some(function(e){return e.isIntersecting;})){io.disconnect();play();}},{threshold:.4});io.observe(box);}
 /* Watched only once the page's lists are filled: before that the footer stands high, in view, and it would count too early. */
 zero();document.addEventListener('DOMContentLoaded',arm);addEventListener('tawhed:enter',arm);})();
-/* The floating strips («اخترنا لك», install) and, on narrow screens, the floating search step aside while the counters are in view at the end of a long page. */
-(function(){var box=document.getElementById('fcnt'),d=document.documentElement;if(box&&'IntersectionObserver' in window)new IntersectionObserver(function(es){d.classList.toggle('fcnt-in',es[0].isIntersecting&&d.scrollHeight>innerHeight+200);},{threshold:.3}).observe(box);})();</script>
+/* The floating strips («اخترنا لك», install) never cover the counters: at the end of a long page they step aside (so does
+   the floating search on narrow screens); on a short page, where the counters are always in view, they stand above them. */
+(function(){var box=document.getElementById('fcnt'),d=document.documentElement;if(!box||!('IntersectionObserver' in window))return;
+var on=false;function set(){var long=d.scrollHeight>innerHeight+200;d.classList.toggle('fcnt-in',on&&long);d.classList.toggle('fcnt-low',on&&!long);
+if(on&&!long)d.style.setProperty('--fcnt-up',Math.round(d.scrollHeight-scrollY-box.getBoundingClientRect().top-(parseFloat(getComputedStyle(d).getPropertyValue('--player-h'))||0)+10)+'px');}
+new IntersectionObserver(function(es){on=es[es.length-1].isIntersecting;set();},{threshold:.3}).observe(box);
+addEventListener('resize',set);addEventListener('tawhed:enter',set);})();</script>
 	<?php
 }
