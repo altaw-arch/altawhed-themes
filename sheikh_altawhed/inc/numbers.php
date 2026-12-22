@@ -9,7 +9,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-/** key => [label, default, min, max, group]. */
+/** key => [label, default, min, max, group]; from 0 to 1 is a yes/no box. */
 function tawhed_number_fields() {
 	return array(
 		'new_days'     => array( 'مدة شارة «جديد» بالأيام', 7, 1, 60, 'جديد' ),
@@ -21,6 +21,8 @@ function tawhed_number_fields() {
 		'ask_daily'    => array( 'أقصى عدد استشارات للزائر في اليوم', 5, 1, 50, 'الاستشارات' ),
 		'bar_delay'    => array( 'ظهور شريط التثبيت بعد (ثوانٍ)', 3, 1, 60, 'شريط التثبيت' ),
 		'bar_rest'     => array( 'اختفاء الشريط بعد إغلاقه (ساعات)', 15, 1, 720, 'شريط التثبيت' ),
+		'foot_on'      => array( 'إظهار عدد مواد كل قسم فوق الفوتر', 1, 0, 1, 'عدادات الفوتر' ), // inc/counters.php
+		'foot_min'     => array( 'لا يظهر عدّاد القسم حتى تبلغ مواده', 5, 1, 1000, 'عدادات الفوتر' ),
 	);
 }
 

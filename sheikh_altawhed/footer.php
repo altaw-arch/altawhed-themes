@@ -12,6 +12,7 @@ defined( 'ABSPATH' ) || exit;
 $tawhed_site_css = esc_url( TAWHED_URI . '/assets/site' );
 ?>
 <link rel="stylesheet" href="<?php echo $tawhed_site_css; ?>/ui.css?ver=<?php echo rawurlencode( tawhed_asset_ver( 'assets/site/ui.css' ) ); ?>"><?php // phpcs:ignore ?>
+<?php tawhed_foot_counters_html(); // the sections' counters, on the footer's edge (inc/counters.php) ?>
 <div class="ft">
   <?php foreach ( tawhed_social_links() as $tawhed_i => list( $icon, $label, $url ) ) : // centred in the footer (owner's request) ?>
   <a<?php echo 0 === $tawhed_i ? ' class="ft-s1"' : ''; ?> href="<?php echo esc_url( $url ); ?>" aria-label="<?php echo esc_attr( $label ); ?>" target="_blank" rel="noopener"><i class="fa-brands <?php echo esc_attr( $icon ); ?>"></i></a>

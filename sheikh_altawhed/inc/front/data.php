@@ -871,7 +871,10 @@ function tawhed_front_parts( $data ) {
 
 /** Builds and writes the data files for content revision $rev. */
 function tawhed_front_write( $build, $rev ) {
-	$parts = tawhed_front_parts( tawhed_front_build() );
+	$data   = tawhed_front_build();
+	$totals = tawhed_front_totals( $data ); // the footer's counters (inc/counters.php)
+	$parts  = tawhed_front_parts( $data );
+	unset( $data );
 	$up    = wp_upload_dir();
 	$dir   = trailingslashit( $up['basedir'] ) . 'tawhed-cache';
 	$url   = trailingslashit( $up['baseurl'] ) . 'tawhed-cache';
@@ -896,7 +899,7 @@ function tawhed_front_write( $build, $rev ) {
 	if ( ! $ok ) {
 		// The uploads folder cannot be written: all the data goes in the page itself, kept a day so it is not rebuilt on each visit.
 		$js     = implode( '', $parts );
-		$inline = array( 'inline' => $js, 'hash' => substr( md5( $js ), 0, 10 ), 'build' => $build, 'rev' => $rev, 'at' => time(), 'parts' => array() );
+		$inline = array( 'inline' => $js, 'hash' => substr( md5( $js ), 0, 10 ), 'build' => $build, 'rev' => $rev, 'at' => time(), 'parts' => array(), 'totals' => $totals );
 		set_transient( 'tawhed_front_data_inline', $inline, DAY_IN_SECONDS );
 		delete_option( TAWHED_DATA_OPTION );
 		return $inline;
@@ -928,6 +931,7 @@ function tawhed_front_write( $build, $rev ) {
 		'build' => $build,
 		'rev'   => $rev,
 		'at'    => time(),
+		'totals' => $totals,
 	);
 	update_option( TAWHED_DATA_OPTION, $cached, true );
 	delete_transient( 'tawhed_front_data_inline' );
