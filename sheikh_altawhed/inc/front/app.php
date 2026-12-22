@@ -60,11 +60,22 @@ add_action(
 	0
 );
 
+/** The note's and the bar's colours: the site's own palette (inc/palette.php). */
+function tawhed_app_note_colors() {
+	$v = tawhed_palette_vars();
+	return array(
+		'__BG__'   => $v['deep'],
+		'__TX__'   => $v['gold-p'],
+		'__SUB__'  => $v['gold-t'],
+		'__GOLD__' => $v['gold'],
+	);
+}
+
 /** The service worker: passes every request through; a page that fails is tried again, then its last kept copy, then a short note. */
 function tawhed_app_sw() {
 	$offline = '<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>' . esc_html( get_bloginfo( 'name' ) ) . '</title>'
-		. '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:#2A0808;color:#F3E6C4;font-family:Cairo,Tahoma,sans-serif;text-align:center}'
-		. 'div{padding:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 18px;color:#E9DFC4}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 22px;background:#C9A24A;color:#1C1C1C;cursor:pointer}</style></head>'
+		. '<style>body{margin:0;min-height:100vh;display:grid;place-items:center;background:__BG__;color:__TX__;font-family:Cairo,Tahoma,sans-serif;text-align:center}'
+		. 'div{padding:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 18px;color:__SUB__}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 22px;background:__GOLD__;color:#1C1C1C;cursor:pointer}</style></head>'
 		. '<body><div><h1 id="h">تعذّر الوصول إلى الموقع الآن</h1><p id="p">قد يكون الموقع مشغولًا لحظات، وسنعيد المحاولة وحدنا.</p><button onclick="location.reload()">إعادة المحاولة</button><p id="n" style="font-size:13px;margin:14px 0 0;opacity:.8"></p></div>'
 		// The note says what is true (no internet, or the site not answering) and tries again by itself, slower each time;
 		// the page opens of itself when the site answers or the connection comes back.
@@ -86,7 +97,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
 })()));
 const pause = ms => new Promise(r => setTimeout(r, ms));
 const html = (body, status) => new Response(body, { status: status || 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
-const BAR = '<div style="position:fixed;z-index:2147483647;left:0;right:0;bottom:0;background:#2A0808;color:#F3E6C4;font:600 13px Cairo,Tahoma,sans-serif;text-align:center;padding:9px 12px;direction:rtl">نسخة محفوظة من هذه الصفحة، فالموقع لا يستجيب الآن · جارٍ إعادة الاتصال…</div>'
+const BAR = '<div style="position:fixed;z-index:2147483647;left:0;right:0;bottom:0;background:__BG__;color:__TX__;font:600 13px Cairo,Tahoma,sans-serif;text-align:center;padding:9px 12px;direction:rtl">نسخة محفوظة من هذه الصفحة، فالموقع لا يستجيب الآن · جارٍ إعادة الاتصال…</div>'
   + '<script>(function(){var w=5000;function go(){fetch(location.href,{cache:"no-store",credentials:"same-origin"}).then(function(r){if(r.ok)location.reload();else setTimeout(go,w=Math.min(w*2,60000));}).catch(function(){setTimeout(go,w=Math.min(w*2,60000));});}setTimeout(go,w);addEventListener("online",go);})();</script>';
 async function keep(req, res) {
   try {
@@ -121,9 +132,12 @@ self.addEventListener('fetch', e => {
   })());
 });
 JS;
-	return '/* ' . str_replace( array( '*/', '/*' ), '', wp_strip_all_tags( get_bloginfo( 'name' ) ) ) . ' ' . TAWHED_VERSION . " */\n"
+	return strtr(
+		'/* ' . str_replace( array( '*/', '/*' ), '', wp_strip_all_tags( get_bloginfo( 'name' ) ) ) . ' ' . TAWHED_VERSION . " */\n"
 		. "const OFFLINE = " . wp_json_encode( $offline, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . ";\n"
-		. $js . "\n";
+		. $js . "\n",
+		tawhed_app_note_colors()
+	);
 }
 
 // The manifest, the app's colour and the phone's home-screen title, on every public page.
