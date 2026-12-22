@@ -1,7 +1,7 @@
 /* The items' view counts (inc/front/views.php; owner, 22 Dec 2026).
 
    TawhedVw(item, kind, { long, cls }) → the tag a card prints: empty and hidden until its number comes, and it stays
-   hidden while the number is under the least one («أرقام العرض»). kind: v (watched, opened) · p (played) · r (read).
+   hidden while the number is under the least one («أرقام العرض»; when that is 1, an item without any says «لا مشاهدات»). kind: v (watched, opened) · p (played) · r (read).
    TawhedViews.hit(id) → counts a visit to an item (once a session; the server allows one per 12 hours).
    TawhedViews.load(section) → Promise; then TawhedViews.of(item) gives any item's count, for «الأكثر مشاهدة».
 
@@ -22,21 +22,24 @@ window.TawhedViews = (() => {
     const l = Array.isArray(x.p) ? x.p : x.p ? [x.p] : /^[var]\d+$/.test(x.id || '') ? [x.id.slice(1)] : [];
     return l.map(Number).filter(i => i > 0);
   }
-  const sum = l => l.reduce((s, i) => s + (n[i] || 0), 0);
+  // An item this visitor opened has been opened once at least, though its number was asked for before the visit was counted.
+  const sum = l => l.reduce((s, i) => s + (n[i] || (C.count && get('tawhed-cnt-view-' + i) ? 1 : 0)), 0);
   const num = v => String(v).replace(/\B(?=(\d{3})+$)/g, ',');
   const WORD = { v: ['مشاهدة واحدة', 'مشاهدتان', 'مشاهدات', 'مشاهدة'], p: ['استماع واحد', 'استماعان', 'مرات استماع', 'استماعًا'], r: ['قراءة واحدة', 'قراءتان', 'قراءات', 'قراءة'] };
+  const NONE = { v: 'لا مشاهدات', p: 'لا استماعات', r: 'لا قراءات' };
   const ICON = { v: 'ti-eye', p: 'ti-headphones', r: 'ti-book-2' };
-  const words = (v, k) => { const w = WORD[k] || WORD.v; return v === 1 ? w[0] : v === 2 ? w[1] : num(v) + ' ' + (v % 100 >= 3 && v % 100 <= 10 ? w[2] : w[3]); };
+  const words = (v, k) => { const w = WORD[k] || WORD.v; return !v ? NONE[k] || NONE.v : v === 1 ? w[0] : v === 2 ? w[1] : num(v) + ' ' + (v % 100 >= 3 && v % 100 <= 10 ? w[2] : w[3]); };
 
   function tag(x, kind = 'v', o = {}) {
     const l = on ? ids(x) : [];
     return l.length ? `<span class="vw${o.cls ? ' ' + o.cls : ''}" data-vw="${l.join(',')}" data-k="${kind}"${o.long ? ' data-long' : ''} hidden></span>` : '';
   }
   function paint(el) {
-    const v = sum(el.dataset.vw.split(',')), k = el.dataset.k, t = words(v, k);
+    const v = sum(el.dataset.vw.split(',')), k = el.dataset.k, t = words(v, k), min = Math.max(1, C.min || 1);
     el.dataset.ok = '1';
-    if (v < Math.max(1, C.min || 1)) { el.hidden = true; return; }
-    el.innerHTML = `<i class="ti ${ICON[k] || ICON.v}" aria-hidden="true"></i><span>${'long' in el.dataset ? t : num(v)}</span>`;
+    if (v < min && (v || min > 1)) { el.hidden = true; return; } // least number 1: «لا مشاهدات» for none (owner, 22 Dec 2026)
+    el.toggleAttribute('data-none', !v);
+    el.innerHTML = `<i class="ti ${ICON[k] || ICON.v}" aria-hidden="true"></i><span>${'long' in el.dataset || !v ? t : num(v)}</span>`;
     el.title = t;
     if (!('long' in el.dataset)) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', t); }
     el.hidden = false;

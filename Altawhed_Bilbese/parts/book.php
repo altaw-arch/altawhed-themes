@@ -61,7 +61,7 @@ $tawhed_rows = array_filter(
 		array( 'ti-file-type-pdf', 'الصيغة', $tawhed_pdf ? 'PDF' : '' ),
 		array( 'ti-weight', 'الحجم', $tawhed_pdf && $tawhed_sz ? esc_html( $tawhed_sz ) : '' ),
 		array( 'ti-calendar-plus', 'أُضيف للموقع', esc_html( get_the_date( "j/\u{200F}n/\u{200F}Y", $tawhed_id ) ) ),
-		array( 'ti-eye', 'مرات القراءة', tawhed_count_of( $tawhed_id, 'read' ) ? esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'read' ) ) ) : '' ),
+		array( 'ti-eye', 'مرات القراءة', tawhed_count_of( $tawhed_id, 'read' ) ? esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'read' ) ) ) : ( tawhed_num( 'view_on' ) && tawhed_num( 'view_min' ) <= 1 ? 'لا قراءات' : '' ) ), // as on the cards (views.js)
 		array( 'ti-download', 'مرات التحميل', tawhed_count_of( $tawhed_id, 'download' ) ? esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'download' ) ) ) : '' ),
 	),
 	fn( $r ) => '' !== $r[2]

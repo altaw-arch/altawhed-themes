@@ -341,5 +341,6 @@ html body .tr .who>.mini+span{flex:0 1 auto}
 .tr .who:has(>.mini)>.dur{order:1}.tr .who:has(>.mini)>.ser{order:2}.tr .who>.dur.vw,.tr .who:has(>.mini)>.dur.vw{order:3}.tr .who>.eq{display:none!important}
 html body .tr .who>.ser{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 html body .tr .who:has(>.mini):has(>.vw:not([hidden]))>.ser{max-width:calc(100% - 76px)}
+html body .tr .who:has(>.mini):has(>.vw[data-none])>.ser{max-width:calc(100% - 106px)}
 html body .tr .who>.ser>i.ti:first-child{margin-inline-end:5px!important}
 }
