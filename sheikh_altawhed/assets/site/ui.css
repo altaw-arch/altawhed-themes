@@ -339,4 +339,13 @@ html body .tr .who>.ser{display:block;max-width:100%;white-space:nowrap;overflow
 html body .tr .who:has(>.mini):has(>.vw:not([hidden]))>.ser{max-width:calc(100% - 76px)}
 html body .tr .who:has(>.mini):has(>.vw[data-none])>.ser{max-width:calc(100% - 106px)}
 html body .tr .who>.ser>i.ti:first-child{margin-inline-end:5px!important}
+/* «جديد» stands above the button, which needs no push down: the row is as low as one without it. */
+html body .tr:has(.tw-nl>.tw-new)>.acts{margin-top:0;min-width:0}
+/* The count never stands alone on a line (owner, 22 Dec 2026): the date or the length before it holds room for it (--vw,
+   set by views.js), so the two go to the next line together or not at all; left and right, as .dur is ltr. In a row with
+   a photo and a series the count follows the series' name instead. */
+:is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>span:has(+.vw:not([hidden])){margin-left:var(--vw,0px)}
+:is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>.vw:not([hidden]){margin-right:calc(-1*var(--vw,0px))}
+.hq .m{column-gap:7px!important}
+#hArts .hq .m>.mini{display:none}
 }

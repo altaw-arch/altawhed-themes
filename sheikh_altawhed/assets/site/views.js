@@ -39,6 +39,7 @@ window.TawhedViews = (() => {
     el.dataset.ok = '1';
     if (v < min && (v || min > 1)) { el.hidden = true; return; } // least number 1: «لا مشاهدات» for none (owner, 22 Dec 2026)
     el.toggleAttribute('data-none', !v);
+    el.parentElement?.style.setProperty('--vw', (v ? 45.2 + 6.7 * String(v).length + 2.9 * (num(v).length - String(v).length) : 107) + 'px'); // the room it needs beside the date: its width and the gap (ui.css, phones)
     el.innerHTML = `<i class="ti ${ICON[k] || ICON.v}" aria-hidden="true"></i><span>${'long' in el.dataset || !v ? t : num(v)}</span>`;
     el.title = t;
     if (!('long' in el.dataset)) { el.setAttribute('role', 'img'); el.setAttribute('aria-label', t); }
