@@ -210,7 +210,7 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
 </div>
 <?php endif; ?>
 <script>
-/* Reads and downloads are counted once a day per visitor (inc/front/counts.php); nothing else is sent. */
+/* Reads and downloads are counted once a day per device (inc/front/counts.php), known only by a random number (views.js). */
 (function () {
   window.TAWHED_COUNT_ID = <?php echo (int) $tawhed_id; ?>;
   if (window.TAWHED_COUNT_ON) return; window.TAWHED_COUNT_ON = true;
@@ -219,7 +219,7 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
     var id = window.TAWHED_COUNT_ID, k = 'tawhed-c-' + kind + '-' + id, day = new Date().toISOString().slice(0, 10);
     if (!id) return;
     try { if (localStorage.getItem(k) === day) return; localStorage.setItem(k, day); } catch (e) {}
-    var body = JSON.stringify({ id: id, kind: kind });
+    var body = JSON.stringify({ id: id, kind: kind, v: window.TawhedViews ? TawhedViews.dev() : '' });
     if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'application/json' })))) fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
   }
   document.addEventListener('click', function (e) {

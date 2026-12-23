@@ -58,13 +58,14 @@
   // The series page keeps «the next lesson» here when a lesson plays (taxonomy-tawhed_series.php).
   window.TawhedTaste = { cont: c => { const t = taste(); if (c) t.cont = Object.assign({ at: Date.now() }, c); else delete t.cont; keep(t); } };
 
-  // Counts (one per visit and item; the server allows one per 12 hours too).
+  // Counts (one per visit and item; the server allows one per device in 12 hours): sent by views.js.
   function count(kind, data) {
-    if (!window.TAWHED_COUNTM) return;
+    if (!window.TAWHED_COUNTM || !window.TawhedViews) return;
+    if (kind === 'view') { TawhedViews.hit(data.id); return; } // after a few seconds on the page
     const mark = 'tawhed-cnt-' + kind + '-' + (data.id || data.src);
     if (get(S, mark)) return;
     put(S, mark, '1');
-    fetch(window.TAWHED_COUNTM, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ kind }, data)), keepalive: true }).catch(() => {});
+    TawhedViews.send(Object.assign({ kind }, data));
   }
   // Audio: a track that starts playing counts as a play, and its sheikh as an interest.
   let lastTrack = '';

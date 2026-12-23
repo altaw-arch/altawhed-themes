@@ -1,8 +1,8 @@
 <?php
 /**
  * How many times a book or a magazine issue was read (its reader opened) and downloaded, counted from zero.
- * POST tawhed/v1/count { id, kind: read | download }. One count per visitor, item and kind every 12 hours
- * (the browser asks once a day; the server keeps a short-lived mark per address, stored as a hash, never the address).
+ * POST tawhed/v1/count { id, kind: read | download, v }. One count per device, item and kind every 12 hours, crawlers
+ * left out: tawhed_count_once(), which counts the views and plays too (inc/front/picks.php).
  * Kept in post meta _tawhed_reads / _tawhed_downloads (not «tawhed_…», so counting never rebuilds the site's data file).
  */
 
@@ -48,6 +48,46 @@ function tawhed_rate_ok( $what, $max, $site = 0, $period = HOUR_IN_SECONDS ) {
 	return true;
 }
 
+/** A crawler or a tool that says so (search engines, link previews, tests), or a visitor that says nothing at all: never counted. */
+function tawhed_is_bot() {
+	$ua = (string) ( $_SERVER['HTTP_USER_AGENT'] ?? '' ); // phpcs:ignore WordPress.Security.ValidatedSanitizedInput -- only matched
+	return '' === trim( $ua ) || (bool) preg_match( '~(?<!cu)bot(?:\b|[/;_-])|crawl|spider|slurp|facebookexternalhit|inspectiontool|google-|googleother|mediapartners|headless|lighthouse|phantom|monitor|uptime|curl/|wget|python|java/|okhttp|go-http|axios|scrapy~i', $ua );
+}
+
+/**
+ * Counts one view, play, read or download of an item. → true when it was counted.
+ *
+ * One per device, item and kind every 12 hours (owner, 23 Dec 2026: before, one per network, so a family or a mobile
+ * operator's customers behind one address were one visitor). The device is a random number its browser keeps (views.js),
+ * which says nothing about the visitor; since it can be made up, one network adds at most 15 to an item in 12 hours.
+ * Only short hashes are kept, in one row per network and item, for 12 hours. Nothing is ever refused to the visitor.
+ */
+function tawhed_count_once( $id, $kind, $device ) {
+	global $wpdb;
+	$keys = array( 'view' => '_tawhed_views', 'play' => '_tawhed_plays', 'read' => '_tawhed_reads', 'download' => '_tawhed_downloads' );
+	$id   = (int) $id;
+	if ( ! $id || ! isset( $keys[ $kind ] ) || tawhed_is_bot() ) {
+		return false;
+	}
+	$device = is_string( $device ) && preg_match( '/^[a-f0-9]{32}$/', $device ) ? $device : ''; // without one: the network is the visitor, as before
+	$me     = substr( md5( wp_hash( 'd' . $device ) ), 0, 12 );
+	$mark   = 'tawhed_cn_' . md5( tawhed_visitor_key() . '|' . $id . '|' . $kind );
+	$since  = time() - 12 * HOUR_IN_SECONDS;
+	$seen   = array_filter( (array) ( get_transient( $mark ) ?: array() ), fn( $t ) => (int) $t > $since );
+	// The rows are in the database: at most 6000 counts an hour for the whole site, 600 for a network.
+	if ( isset( $seen[ $me ] ) || count( $seen ) >= 15 || ! tawhed_rate_ok( 'cntn', 600, 6000 ) ) {
+		return false;
+	}
+	$seen[ $me ] = time();
+	set_transient( $mark, $seen, 12 * HOUR_IN_SECONDS );
+	// Added in the database itself: two visitors at the same moment are two.
+	$key = $keys[ $kind ];
+	add_post_meta( $id, $key, 0, true );
+	$wpdb->query( $wpdb->prepare( "UPDATE {$wpdb->postmeta} SET meta_value = CAST(meta_value AS UNSIGNED) + 1 WHERE post_id = %d AND meta_key = %s", $id, $key ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	wp_cache_delete( $id, 'post_meta' );
+	return true;
+}
+
 function tawhed_count_of( $post_id, $kind ) {
 	return (int) get_post_meta( $post_id, 'read' === $kind ? '_tawhed_reads' : '_tawhed_downloads', true );
 }
@@ -64,21 +104,14 @@ add_action(
 				'args'                => array(
 					'id'   => array( 'required' => true, 'type' => 'integer' ),
 					'kind' => array( 'required' => true, 'type' => 'string', 'enum' => array( 'read', 'download' ) ),
+					'v'    => array( 'type' => 'string', 'default' => '' ), // the device (views.js)
 				),
 				'callback'            => function ( WP_REST_Request $req ) {
 					$id = (int) $req['id'];
 					if ( ! in_array( get_post_type( $id ), array( 'tawhed_book', 'tawhed_magazine' ), true ) || 'publish' !== get_post_status( $id ) ) {
 						return new WP_Error( 'tawhed_count', 'مادة غير معروفة', array( 'status' => 404 ) );
 					}
-					// One count per address, item and kind every 12 hours. Nothing is ever refused to the visitor.
-					$mark = 'tawhed_cnt_' . md5( tawhed_visitor_key() . '|' . $id . '|' . $req['kind'] );
-					// The marks are rows in the database: at most 3000 new ones an hour for the whole site (a flood from changing
-					// addresses stops being counted; the visitor is never refused).
-					if ( ! get_transient( $mark ) && tawhed_rate_ok( 'cnt', 100, 3000 ) ) {
-						set_transient( $mark, 1, 12 * HOUR_IN_SECONDS );
-						$key = 'read' === $req['kind'] ? '_tawhed_reads' : '_tawhed_downloads';
-						update_post_meta( $id, $key, (int) get_post_meta( $id, $key, true ) + 1 );
-					}
+					tawhed_count_once( $id, $req['kind'], $req['v'] );
 					return rest_ensure_response( array( 'ok' => true ) );
 				},
 			)

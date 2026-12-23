@@ -3,8 +3,8 @@
  * Suggested videos and audio for the floating window (assets/site/install.js; owner's request, 9 Dec 2026), and the
  * counts that make «الأكثر رواجًا» possible:
  * - POST tawhed/v1/count-media { kind: view, id } (a video's, an article's or a consultation's page opened, a lesson watched) or { kind: play, src } (an audio file started in
- *   the site's player; found by its address). One count per visitor, item and kind every 12 hours, as for books
- *   (inc/front/counts.php): the address is kept only as a hash, for 12 hours. Stored in _tawhed_views / _tawhed_plays
+ *   the site's player; found by its address). One count per device, item and kind every 12 hours, as for books
+ *   (tawhed_count_once(), inc/front/counts.php). → { ok, id, n: the item's number now }. Stored in _tawhed_views / _tawhed_plays
  *   (with «_», so counting never rebuilds the site's data file).
  * - GET tawhed/v1/picks[?sk=<sheikh term id>] → { pick: [...], sk: [...] }: «اخترنا لك» = the most played / viewed, the
  *   newest and a few at random (mixed, about 60); sk = that sheikh's items (for «حسب اهتمامك»). Each item:
@@ -26,6 +26,7 @@ add_action(
 					'kind' => array( 'required' => true, 'type' => 'string', 'enum' => array( 'view', 'play' ) ),
 					'id'   => array( 'type' => 'integer', 'default' => 0 ),
 					'src'  => array( 'type' => 'string', 'default' => '' ),
+					'v'    => array( 'type' => 'string', 'default' => '' ), // the device (views.js)
 				),
 				'callback'            => function ( WP_REST_Request $req ) {
 					$kind = $req['kind'];
@@ -49,13 +50,10 @@ add_action(
 					if ( ! $ok || 'publish' !== get_post_status( $id ) ) {
 						return rest_ensure_response( array( 'ok' => false ) ); // nothing to count; never an error for the visitor
 					}
-					$mark = 'tawhed_cnt_' . md5( tawhed_visitor_key() . '|' . $id . '|' . $kind );
-					if ( ! get_transient( $mark ) && tawhed_rate_ok( 'cntm', 200, 6000 ) ) {
-						set_transient( $mark, 1, 12 * HOUR_IN_SECONDS );
-						$key = 'view' === $kind ? '_tawhed_views' : '_tawhed_plays';
-						update_post_meta( $id, $key, (int) get_post_meta( $id, $key, true ) + 1 );
-					}
-					return rest_ensure_response( array( 'ok' => true ) );
+					tawhed_count_once( $id, $kind, $req['v'] );
+					// The item's number now, for the page to show at once (views.js).
+					$n = tawhed_num( 'view_on' ) ? ( tawhed_views_query( 'm.post_id = %d', array( $id ), 1 )[ $id ] ?? 0 ) : 0;
+					return rest_ensure_response( array( 'ok' => true, 'id' => $id, 'n' => $n ) );
 				},
 			)
 		);

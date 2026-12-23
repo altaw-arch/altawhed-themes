@@ -2,7 +2,9 @@
 
    TawhedVw(item, kind, { long, cls }) → the tag a card prints: empty and hidden until its number comes, and it stays
    hidden while the number is under the least one («أرقام العرض»; when that is 1, an item without any says «لا مشاهدات»). kind: v (watched, opened) · p (played) · r (read).
-   TawhedViews.hit(id) → counts a visit to an item (once a session; the server allows one per 12 hours).
+   TawhedViews.hit(id) → counts a visit to an item once it has been in view for 5 seconds (once a session; the server
+     allows one per device in 12 hours). TawhedViews.send(data) → counts, and shows the number the server answers with.
+     TawhedViews.dev() → this device's random number.
    TawhedViews.load(section) → Promise; then TawhedViews.of(item) gives any item's count, for «الأكثر مشاهدة».
 
    Every tag that appears on the page, now or later, is found by itself; the numbers of all of them are asked for in one
@@ -74,10 +76,36 @@ window.TawhedViews = (() => {
 
   function hit(id) {
     if (!C.count || !id) return;
-    const mark = 'tawhed-cnt-view-' + id; // the same mark as install.js
-    if (get(mark)) return;
-    put(mark, '1');
-    fetch(C.count, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ kind: 'view', id }), keepalive: true }).catch(() => {});
+    const mark = 'tawhed-cnt-view-' + id;
+    if (get(mark) || (now && now.id === id)) return;
+    leave();
+    // Five seconds with the page in front of the visitor: opened and left at once, or in a tab behind, is not a view.
+    let s = 0;
+    now = { id, t: setInterval(() => { if (document.hidden || ++s < 5) return; leave(); put(mark, '1'); send({ kind: 'view', id }); }, 1000) };
+  }
+  let now = null;
+  const leave = () => { if (now) clearInterval(now.t); now = null; };
+  addEventListener('tawhed:leave', leave);
+
+  // A random number kept in this browser, so that two devices of one house are two visitors. It says nothing about them.
+  let own = '';
+  function dev() {
+    if (own) return own;
+    try { own = localStorage.getItem('tawhed-dev') || ''; } catch (_) {}
+    if (!/^[a-f0-9]{32}$/.test(own)) {
+      try { own = [...crypto.getRandomValues(new Uint8Array(16))].map(b => b.toString(16).padStart(2, '0')).join(''); localStorage.setItem('tawhed-dev', own); } catch (_) { own = ''; } // not kept: the network is the visitor
+    }
+    return own;
+  }
+  // A request that failed is sent again after 4 and 12 seconds; the server never counts it twice.
+  function send(data, tries = 0) {
+    if (!C.count) return;
+    fetch(C.count, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ v: dev() }, data)), keepalive: true })
+      .then(r => r.ok ? r.json() : r.status < 500 ? null : Promise.reject()).then(d => {
+        if (!on || !d || !d.id || !d.n) return;
+        n[d.id] = d.n; keep();
+        document.querySelectorAll('.vw[data-ok]').forEach(el => { if (el.dataset.vw.split(',').includes(String(d.id))) paint(el); });
+      }).catch(() => { if (tries < 2) setTimeout(() => send(data, tries + 1), tries ? 12000 : 4000); });
   }
 
   const loads = {};
@@ -110,6 +138,6 @@ html[data-scheme="dark"] .vw:not([data-long]){background:rgba(255,255,255,.08);c
   });
   new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
   later();
-  return { on, tag, hit, load, of: x => sum(ids(x)) };
+  return { on, tag, hit, send, dev, load, of: x => sum(ids(x)) };
 })();
 window.TawhedVw = window.TawhedViews.tag;
