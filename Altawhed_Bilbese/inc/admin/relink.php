@@ -87,9 +87,9 @@ function tawhed_relink_places( $old ) {
 	}
 	$any = fn( $col ) => '(' . implode( ' OR ', array_fill( 0, count( $likes ), $col . ' LIKE %s' ) ) . ')';
 	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
-	$meta = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_key FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%%' AND p.post_status <> 'auto-draft' AND m.meta_key IN ('tawhed_media_url','tawhed_attachments') AND " . $any( 'm.meta_value' ) . ' LIMIT ' . TAWHED_RELINK_MAX, $likes ) );
+	$meta = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_key FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%%' AND p.post_status <> 'auto-draft' AND m.meta_key IN ('tawhed_media_url','tawhed_alt_url','tawhed_attachments') AND " . $any( 'm.meta_value' ) . ' LIMIT ' . TAWHED_RELINK_MAX, $likes ) );
 	foreach ( (array) $meta as $r ) {
-		$found[] = array( 'post', (int) $r->post_id, 'tawhed_media_url' === $r->meta_key ? 'media' : 'attach', $r->meta_key );
+		$found[] = array( 'post', (int) $r->post_id, array( 'tawhed_media_url' => 'media', 'tawhed_alt_url' => 'alt' )[ $r->meta_key ] ?? 'attach', $r->meta_key );
 	}
 	$text = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type LIKE 'tawhed\\_%%' AND post_status <> 'auto-draft' AND " . $any( 'post_content' ) . ' LIMIT ' . TAWHED_RELINK_MAX, $likes ) );
 	foreach ( (array) $text as $id ) {
@@ -326,14 +326,14 @@ function tawhed_relink_account_of( $url ) {
 function tawhed_relink_items( $page, $per = 150 ) {
 	global $wpdb;
 	// phpcs:ignore WordPress.DB.DirectDatabaseQuery
-	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_key, m.meta_value, p.post_title FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%%' AND p.post_status IN ('publish','draft','pending','future','private') AND m.meta_key IN ('tawhed_media_url','tawhed_attachments') AND m.meta_value <> '' ORDER BY m.meta_id LIMIT %d OFFSET %d", $per, max( 0, (int) $page ) * $per ) );
+	$rows = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_key, m.meta_value, p.post_title FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%%' AND p.post_status IN ('publish','draft','pending','future','private') AND m.meta_key IN ('tawhed_media_url','tawhed_alt_url','tawhed_attachments') AND m.meta_value <> '' ORDER BY m.meta_id LIMIT %d OFFSET %d", $per, max( 0, (int) $page ) * $per ) );
 	$out  = array();
 	foreach ( (array) $rows as $r ) {
 		$urls = 'tawhed_attachments' === $r->meta_key ? wp_list_pluck( array_filter( (array) maybe_unserialize( $r->meta_value ), 'is_array' ), 'url' ) : array( $r->meta_value );
 		foreach ( $urls as $u ) {
 			$u = (string) $u;
 			if ( preg_match( '#^https?://#i', $u ) && ! preg_match( '#youtube\.com|youtu\.be|facebook\.com|t\.me/#i', $u ) ) {
-				$out[] = array( 'id' => (int) $r->post_id, 'title' => html_entity_decode( $r->post_title, ENT_QUOTES, 'UTF-8' ), 'where' => 'tawhed_attachments' === $r->meta_key ? 'attach' : 'media', 'url' => $u );
+				$out[] = array( 'id' => (int) $r->post_id, 'title' => html_entity_decode( $r->post_title, ENT_QUOTES, 'UTF-8' ), 'where' => array( 'tawhed_attachments' => 'attach', 'tawhed_alt_url' => 'alt' )[ $r->meta_key ] ?? 'media', 'url' => $u );
 			}
 		}
 	}

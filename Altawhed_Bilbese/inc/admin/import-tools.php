@@ -34,7 +34,12 @@ add_action(
 			return;
 		}
 		wp_enqueue_style( 'tawhed-importer', TAWHED_URI . '/assets/admin/importer.css', array( 'tawhed-admin' ), TAWHED_VERSION );
-		wp_enqueue_script( 'tawhed-import-tools', TAWHED_URI . '/assets/admin/import-tools.js', array( 'wp-api-fetch', 'tawhed-combo', 'tawhed-admin-common' ), TAWHED_VERSION, true );
+		$deps = array( 'wp-api-fetch', 'tawhed-combo', 'tawhed-admin-common' );
+		if ( 'tawhed-channels' === $slug ) { // «مقارنة القنوات» also moves the items' files to the storage
+			wp_enqueue_script( 'tawhed-files', TAWHED_URI . '/assets/admin/files.js', array( 'wp-api-fetch', 'tawhed-admin-common' ), TAWHED_VERSION, true );
+			$deps[] = 'tawhed-files';
+		}
+		wp_enqueue_script( 'tawhed-import-tools', TAWHED_URI . '/assets/admin/import-tools.js', $deps, TAWHED_VERSION, true );
 		$sections = array();
 		$cats     = array();
 		foreach ( tawhed_sections() as $key => $s ) {
@@ -54,6 +59,8 @@ add_action(
 					'seriesList' => tawhed_admin_series(),
 					'accountsUrl' => tawhed_manage_url( 'accounts' ), // «من مجلد»: where an account's address is set
 					'durations'  => admin_url( 'tools.php?page=tawhed-durations' ),
+					// The accounts a file can go to, and whether their files open on the web.
+					'accounts'   => 'tawhed-channels' === $slug ? array_map( fn( $a ) => array( 'id' => $a['id'], 'name' => $a['name'], 'web' => ! empty( $a['url'] ) ), tawhed_file_accounts() ) : array(),
 					// «مقارنة القنوات»: the channels named in the site's settings (its footer links) by default.
 					'channels'   => function_exists( 'tawhed_get_site_settings' ) ? array_intersect_key( (array) tawhed_get_site_settings()['social'], array_flip( array( 'youtube', 'telegram' ) ) ) : array(),
 				),
@@ -89,7 +96,7 @@ add_action(
 						}
 					}
 					$in    = implode( ',', array_fill( 0, count( $urls ), '%s' ) );
-					$found = $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'tawhed_media_url' AND meta_value IN ($in)", $urls ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders
+					$found = $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key IN ('tawhed_media_url','tawhed_alt_url') AND meta_value IN ($in)", $urls ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders
 					if ( $ids ) {
 						$in2 = implode( ',', array_fill( 0, count( $ids ), '%s' ) );
 						foreach ( $wpdb->get_col( $wpdb->prepare( "SELECT meta_value FROM {$wpdb->postmeta} WHERE meta_key = 'tawhed_youtube_id' AND meta_value IN ($in2)", array_keys( $ids ) ) ) as $y ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders
@@ -248,7 +255,7 @@ function tawhed_import_once( $post, $request ) {
 		: array();
 	$have = array_filter( $have, fn( $v ) => $v === $yt ); // a video id is case-sensitive
 	if ( ! $have && '' !== $url ) {
-		$have = $wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = 'tawhed_media_url' AND m.meta_value = %s AND p.post_status <> 'trash' LIMIT 1", $url ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$have = $wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key IN ('tawhed_media_url','tawhed_alt_url') AND m.meta_value = %s AND p.post_status <> 'trash' LIMIT 1", $url ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
 	}
 	return $have ? $dup : $post;
 }

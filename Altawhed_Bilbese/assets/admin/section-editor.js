@@ -16,7 +16,7 @@
 	const state = {
 		id: +D.postId || 0, status: 'draft', link: '', info: { kind: 'empty' }, title: '', content: '',
 		sheikhs: [], cats: [], series: 0, order: 1, isShort: false, image: 0, imageUrl: '', duration: 0,
-		autoThumb: '', autoBlob: null, suggested: null, dirty: false, linkUrl: '', fields: {}, attachments: [],
+		autoThumb: '', autoBlob: null, suggested: null, dirty: false, linkUrl: '', alt: '', altOn: false, fields: {}, attachments: [],
 	};
 	Object.keys(D.fields).forEach(k => { state.fields[k] = D.fields[k][1] === 'surahs' ? [] : D.fields[k][1] === 'riwaya' ? 0 : ''; });
 	const SURAHS_MULTI = !!(D.fields.tawhed_surah && D.fields.tawhed_surah[1] === 'surahs');
@@ -87,6 +87,11 @@
 				${MEDIA !== 'pdf' ? `<div class="tve-row tve-mid"><label class="f tve-dur">المدة<input type="text" id="tveDur" dir="ltr" placeholder="0:00"></label>
 					${MEDIA === 'video' ? '<label class="tve-toggle"><input type="checkbox" id="tveShort"> مقطع قصير</label>' : ''}</div>` : ''}
 				<p class="hint" id="tveMediaNote"></p>
+				${MEDIA === 'video' ? `<div id="tveAlt" style="display:none;border-top:1px solid #F1ECDF;padding-top:12px">
+					<label class="f">النسخة الاحتياطية على المساحة (اختياري)<input type="url" id="tveAltUrl" dir="ltr" placeholder="https://…/video.mp4"><span class="err" id="tveAltErr"></span></label>
+					<div class="tve-row"><button type="button" class="tve-btn" id="tveAltFiles"><i class="ti ti-folders"></i>اختيار ملف أو رفعه</button>
+						<label class="tve-toggle"><input type="checkbox" id="tveAltOn"> عرض النسخة الآن بدل يوتيوب</label></div>
+					<p class="hint">يُعرض الفيديو من يوتيوب، فإن حُذف منه أو مُنع عرضه شغّلت الصفحة هذه النسخة وحدها.</p></div>` : ''}
 			</div></section>` : ''}
 			<section class="tve-card"><h2><i class="ti ti-file-text"></i>البيانات</h2><div class="tve-body">
 				<label class="f">${isQuestion ? 'عنوان السؤال' : 'العنوان'} <b class="req">*</b><input type="text" id="tveTitle" class="big"><span class="err" id="tveTitleErr"></span></label>
@@ -284,6 +289,7 @@
 		if (MEDIA === 'none') return;
 		const d = detect(state.link), el = $('#tveDet'), prev = $('#tvePrev');
 		state.info = d;
+		if ($('#tveAlt')) $('#tveAlt').style.display = d.kind === 'youtube' ? '' : 'none';
 		const set = (cls, icon, text, badge) => { el.className = 'tve-det ' + cls; el.innerHTML = `<i class="ti ${icon}"></i><span>${text}</span>${badge ? `<span class="b">${badge}</span>` : ''}`; };
 		prev.style.display = 'none'; prev.innerHTML = '';
 		if (d.kind === 'empty') return set('', 'ti-link', 'ضع الرابط، ويتعرّف المحرر على نوعه ويجهّز المشغّل تلقائيًا.');
@@ -383,6 +389,17 @@
 			$('#tveLink').value = v.url; fillTitle(titleFromFile(v.name || v.url)); onLink(true);
 			mediaNote((v.uploaded ? 'رُفع الملف إلى ' : 'اختير من ') + (v.folder || 'المجلد الرئيسي') + '.');
 		});
+		if ($('#tveAlt')) {
+			const alt = () => { state.alt = $('#tveAltUrl').value.trim(); $('#tveAltErr').textContent = ''; $('#tveAltOn').disabled = !state.alt; if (!state.alt) { state.altOn = false; $('#tveAltOn').checked = false; } touch(); };
+			$('#tveAltUrl').addEventListener('input', alt);
+			$('#tveAltOn').addEventListener('change', e => { state.altOn = e.target.checked; touch(); });
+			$('#tveAltFiles').addEventListener('click', async () => {
+				const v = await TawhedFiles.dialog({ mode: 'file', accept: ['mp4', 'webm', 'mov'], title: 'النسخة الاحتياطية: اختر ملف الفيديو، أو ارفعه إلى المجلد المناسب' });
+				if (!v) return;
+				if (!v.url) { $('#tveAltErr').textContent = 'هذا الحساب بلا «رابط عام» في «إدارة FTP»، فلا يُشغَّل ملفه في الموقع.'; return; }
+				$('#tveAltUrl').value = v.url; alt();
+			});
+		}
 		$('#tveFromLib').addEventListener('click', () => pickMedia({ title: LINK_HELP[0], library: { type: MEDIA === 'pdf' ? 'application/pdf' : OPTIONAL ? ['audio', 'video'] : MEDIA } }, a => {
 			$('#tveLink').value = a.url; fillTitle(a.title); onLink(true);
 		}));
@@ -637,6 +654,7 @@
 			if (!accepted(d) && !(OPTIONAL && d.kind === 'empty')) { notice(d.kind === 'empty' ? 'ضع الرابط أولًا.' : 'الرابط لا يناسب هذا القسم.', 'bad'); ok = false; }
 		}
 		if (RICH && !recorded && !getBody().replace(/<[^>]+>/g, '').trim() && D.body[0] === 'الجواب') { notice('اكتب الجواب، أو ضع تسجيله.', 'bad'); ok = false; }
+		if ($('#tveAlt') && detect(state.link).kind === 'youtube' && state.alt && !/^https?:\/\/[^?#]+\.(mp4|webm|mov|m4v)([?#]|$)/i.test(state.alt)) { $('#tveAltErr').textContent = 'ضع رابط ملف فيديو مباشرًا (mp4 أو webm أو mov).'; ok = false; }
 		if (!ok) root.querySelector('.err:not(:empty)')?.scrollIntoView({ block: 'center', behavior: 'smooth' });
 		return ok;
 	}
@@ -664,7 +682,11 @@
 		else if (MEDIA !== 'none') {
 			Object.assign(meta, { tawhed_media_url: state.link, tawhed_media_kind: d.kind === 'youtube' ? 'youtube' : d.kind === 'pdf' ? 'pdf' : 'file', tawhed_youtube_id: d.youtube_id || '' });
 			if (MEDIA !== 'pdf') meta.tawhed_duration = state.duration || 0;
-			if (MEDIA === 'video') meta.tawhed_is_short = !!state.isShort;
+			if (MEDIA === 'video') {
+				meta.tawhed_is_short = !!state.isShort;
+				const alt = d.kind === 'youtube' ? state.alt : ''; // a copy belongs to a YouTube video only
+				meta.tawhed_alt_url = alt; meta.tawhed_alt_on = !!(alt && state.altOn);
+			}
 		}
 		if (D.series) meta.tawhed_series_order = state.series ? state.order : 0;
 		let riwayaTerms = null;
@@ -772,6 +794,7 @@
 				sheikhs: (p.tawhed_sheikh || []).slice(), cats: D.catTax ? (p[D.catTax] || []).slice() : [], series: (p.tawhed_series || [])[0] || 0,
 				order: +m.tawhed_series_order || 1, duration: +m.tawhed_duration || 0, image: p.featured_media || 0, linkUrl: p.link,
 				attachments: Array.isArray(m.tawhed_attachments) ? m.tawhed_attachments.slice() : [],
+				alt: m.tawhed_alt_url || '', altOn: !!m.tawhed_alt_on,
 			});
 			$('#tveTitle').value = state.title; setBody(p.content.raw); simLast = state.title; // opened as it is: no warning until the title changes
 			$('#tveWhen').value = state.when;
@@ -783,6 +806,7 @@
 			if (D.fields.tawhed_year && D.fields.tawhed_year[1] === 'hyear') setField('tawhed_year', hijriYear(m.tawhed_year));
 			if (OPTIONAL) foldMedia(!!state.link);
 			if (MEDIA !== 'none') { $('#tveLink').value = state.link; if ($('#tveShort')) $('#tveShort').checked = state.isShort; setDur(state.duration); }
+			if ($('#tveAlt')) { $('#tveAltUrl').value = state.alt; $('#tveAltOn').checked = state.altOn; $('#tveAltOn').disabled = !state.alt; }
 			if (D.series) { seriesCombo.set(String(state.series)); $('#tveOrder').value = state.order; }
 			if (state.image && p._imageUrl) state.imageUrl = p._imageUrl;
 			else if (state.image) {

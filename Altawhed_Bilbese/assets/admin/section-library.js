@@ -41,6 +41,7 @@
 				${D.people ? `<optgroup label="${esc((D.people || '').replace(/\s*\(.*\)$/, ''))}"><option value="sk-set">تغيير ${esc((D.people || '').replace(/\s*\(.*\)$/, ''))}</option></optgroup>` : ''}
 				${D.series ? '<optgroup label="السلسلة"><option value="ser-set">ضمّ إلى سلسلة</option><option value="ser-rm">إخراج من السلسلة</option></optgroup>' : ''}
 				${D.key === 'recitation' ? '<optgroup label="الختمة"><option value="kh-set">نقل إلى ختمة</option><option value="kh-rm">إخراج من الختمة (إلى التسجيلات العامة)</option></optgroup>' : ''}
+				${D.key === 'video' ? `<optgroup label="مصدر العرض"><option value="src-copy">العرض من نسخة المساحة</option><option value="src-yt">العرض من يوتيوب</option>${D.allSources ? '<option value="all-copy">كل فيديوهات الموقع: من نسخة المساحة</option><option value="all-yt">كل فيديوهات الموقع: من يوتيوب</option>' : ''}</optgroup>` : ''}
 				<optgroup label="الحالة"><option value="st-publish">نشر</option><option value="st-draft">تحويل إلى مسودة</option></optgroup>
 				<optgroup label="حذف"><option value="trash">نقل إلى المحذوفات</option></optgroup>
 			</select>
@@ -128,7 +129,7 @@
 		const ser = byId(D.seriesList, (v.tawhed_series || [])[0]);
 		const cats = (v[D.catTax] || []).map(id => byId(D.cats, id)).filter(Boolean);
 		const edit = D.editorUrl + '&post=' + v.id, b = badge(v);
-		const sub = [m.tawhed_surah ? 'سورة ' + SURAHS[m.tawhed_surah - 1] : '', m.tawhed_khatma ? 'ختمة: ' + m.tawhed_khatma : '', m.tawhed_author || '', A.issueName(m.tawhed_hmonth, m.tawhed_year) ? A.issueName(m.tawhed_hmonth, m.tawhed_year).replace(/^عدد /, '') : m.tawhed_issue ? 'العدد ' + m.tawhed_issue : ''].filter(Boolean);
+		const sub = [m.tawhed_surah ? 'سورة ' + SURAHS[m.tawhed_surah - 1] : '', m.tawhed_khatma ? 'ختمة: ' + m.tawhed_khatma : '', m.tawhed_author || '', A.issueName(m.tawhed_hmonth, m.tawhed_year) ? A.issueName(m.tawhed_hmonth, m.tawhed_year).replace(/^عدد /, '') : m.tawhed_issue ? 'العدد ' + m.tawhed_issue : '', m.tawhed_alt_url && m.tawhed_media_kind === 'youtube' ? (m.tawhed_alt_on ? 'يُعرض من المساحة' : 'له نسخة على المساحة') : ''].filter(Boolean);
 		return `<article class="tvl-card${picked.has(v.id) ? ' picked' : ''}">
 			<label class="tvl-pick" title="تحديد"><input type="checkbox" data-pick="${v.id}"${picked.has(v.id) ? ' checked' : ''} aria-label="تحديد"><span class="tvl-tick"><i class="ti ti-check"></i></span></label>
 			${D.image ? `<a class="tvl-th" href="${esc(edit)}" style="${pic(v) ? `background-image:url('${esc(pic(v))}')` : ''}">
@@ -266,6 +267,16 @@ body{padding-bottom:0}`;
 	$('#tvlApply').addEventListener('click', async () => {
 		const a = $('#tvlAct').value, ids = [...picked], opt = $('#tvlAct').selectedOptions[0];
 		const name = a === 'kh-set' ? val : valCombo && val ? ((/^cat/.test(a) ? D.cats : a === 'sk-set' ? D.sheikhs : D.seriesList).find(x => String(x.id) === String(val)) || {}).name || '' : '';
+		if (/^all-/.test(a)) {
+			if (!confirm(`«${opt.textContent}»؟\nيشمل كل فيديو من يوتيوب له نسخة على المساحة، لا المحدد وحده، ويمكن الرجوع عنه.`)) return;
+			$('#tvlApply').disabled = true;
+			try {
+				const r = await api({ path: '/tawhed/v1/video-source', method: 'POST', data: { copy: a === 'all-copy' } });
+				picked.clear(); pickMode = false; reload();
+				$('#tveNotice').innerHTML = `<div class="tve-notice good"><i class="ti ti-circle-check"></i> ${r.count ? `«${esc(opt.textContent)}»: ${many(r.count)}.` : 'لا فيديو له نسخة على المساحة بعد.'}</div>`;
+			} catch (e) { $('#tveNotice').innerHTML = `<div class="tve-notice bad">تعذّر: ${esc(e.message || '')}</div>`; $('#tvlApply').disabled = false; }
+			return;
+		}
 		if (!confirm(`«${opt.textContent}${name ? ': ' + name : ''}» على ${many(ids.length)}؟${a === 'trash' ? '\nتذهب إلى المحذوفات، ويمكن استرجاعها منها.' : ''}`)) return;
 		const btn = $('#tvlApply'), prog = $('#tvlProg'), fails = [];
 		btn.disabled = true;
@@ -279,6 +290,11 @@ body{padding-bottom:0}`;
 					items = items.filter(x => x.id !== id); total--; picked.delete(id);
 				} else {
 					const data = {}, cur = (k) => (v[k] || []).map(Number);
+					if (/^src-/.test(a)) {
+						const m = v.meta && !v.quick ? v.meta : (await api({ path: `/wp/v2/${D.type}/${id}?context=edit&_fields=meta` })).meta || {};
+						if (m.tawhed_media_kind !== 'youtube' || !m.tawhed_alt_url) throw new Error('ليست له نسخة على المساحة مع يوتيوب');
+						data.meta = { tawhed_alt_on: a === 'src-copy' };
+					}
 					if (a === 'cat-add') data[D.catTax] = [...new Set(cur(D.catTax).concat(+val))];
 					if (a === 'cat-set') data[D.catTax] = [+val];
 					if (a === 'cat-rm') data[D.catTax] = cur(D.catTax).filter(x => x !== +val);

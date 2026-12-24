@@ -92,6 +92,10 @@ a{color:inherit;text-decoration:none}
 .plyr__control--overlaid{background:var(--gold)!important;color:#1C1C1C!important;padding:22px!important}
 .plyr__control--overlaid svg{width:22px;height:22px}
 .resume{position:absolute;top:10px;left:10px;z-index:5;background:rgba(0,0,0,.75);color:#fff;font-size:12px;padding:5px 10px;border-radius:8px;display:none;gap:8px;align-items:center}
+.altbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 12px;margin-top:8px;font-size:13px;color:var(--ink-2)}
+.altbar[hidden]{display:none}
+.altbar button{font:600 13px Cairo,sans-serif;border:1px solid var(--gold);border-radius:8px;padding:5px 12px;cursor:pointer;background:transparent;color:inherit}
+.altbar button:hover,.altbar.call button{background:var(--gold);color:#1C1C1C}
 .resume button{font-family:Cairo;font-size:12px;border:0;border-radius:6px;padding:2px 8px;cursor:pointer;background:var(--gold)}
 
 h1{font-size:20px;font-weight:600;margin:14px 0 10px;line-height:1.5}
@@ -172,6 +176,7 @@ $tawhed_vdt  = date_i18n( "j/\u{200F}n/\u{200F}Y", strtotime( $tawhed_vp->post_d
       <div class="resume" id="resume"><span id="resumeText"></span><button id="resumeBtn">متابعة</button></div>
       <div id="playerHost"></div>
     </div>
+    <div class="altbar" id="altBar" hidden><span id="altText" role="status"></span><button type="button" id="altBtn"></button></div>
 
     <h1 id="title"><?php echo esc_html( $tawhed_vt ); ?></h1>
     <div class="channel">
@@ -205,13 +210,13 @@ add_action(
 		// so a video shared the moment it is published would otherwise open another video, or nothing on a site with no
 		// other video). The same fields as its entry in the data (inc/front/data.php), the few the player needs.
 		$tawhed_v   = get_queried_object();
-		$tawhed_yt  = tawhed_safe_yt( get_post_meta( $tawhed_v->ID, 'tawhed_youtube_id', true ) );
-		$tawhed_isy = 'youtube' === get_post_meta( $tawhed_v->ID, 'tawhed_media_kind', true );
+		$tawhed_src = tawhed_video_source( $tawhed_v->ID ); // YouTube or a file, and YouTube's copy on the storage
 		$tawhed_sk  = get_the_terms( $tawhed_v->ID, 'tawhed_sheikh' );
 		$tawhed_cur = array(
 			'id'     => 'v' . $tawhed_v->ID,
-			'yt'     => $tawhed_isy ? $tawhed_yt : null,
-			'file'   => $tawhed_isy ? null : tawhed_safe_url( get_post_meta( $tawhed_v->ID, 'tawhed_media_url', true ) ),
+			'yt'     => $tawhed_src['yt'],
+			'file'   => $tawhed_src['file'],
+			'alt'    => $tawhed_src['alt'],
 			'title'  => tawhed_data_title( $tawhed_v ), // as in the data (entities decoded): the page's script writes it again
 			'desc'   => tawhed_plain_text( $tawhed_v->post_content, $tawhed_v->post_title ),
 			'cats'   => ( $tawhed_vc = get_the_terms( $tawhed_v->ID, 'tawhed_video_cat' ) ) && ! is_wp_error( $tawhed_vc ) ? wp_list_pluck( $tawhed_vc, 'name' ) : array(),
@@ -249,7 +254,7 @@ function plainPlayer(item, host, autoplay) {
 const CUR = window.TAWHED_CURRENT_ITEM;
 const VSRC = (window.TawhedSiteData.VIDEOS || []).slice();
 if (CUR && !VSRC.some(v => v.id === CUR.id)) VSRC.unshift(CUR);
-const ITEMS = VSRC.map(v => ({ id: v.id, type: v.yt ? 'youtube' : 'file', src: v.yt || v.file, title: v.title, sheikh: v.sheikh, sheikhs: v.sheikhs || [], short: v.type === 'short', date: v.date, cat: (v.cats || [])[0] || '', img: v.img, url: v.url, desc: v.desc, attach: v.attach || [] }));
+const ITEMS = VSRC.map(v => ({ id: v.id, type: v.yt ? 'youtube' : 'file', src: v.yt || v.file, alt: v.yt && v.alt || '', title: v.title, sheikh: v.sheikh, sheikhs: v.sheikhs || [], short: v.type === 'short', date: v.date, cat: (v.cats || [])[0] || '', img: v.img, url: v.url, desc: v.desc, attach: v.attach || [] }));
 // Each video's own designed image on the site (its featured image).
 const VIMG = {};
 
@@ -348,16 +353,41 @@ function buildPlayer(item){
   player.on('ended', () => localStorage.removeItem(saveKey(item.id)));
 }
 
-function load(item, autoplay){
-  current = item;
+// A YouTube video with a copy on the site: the copy takes its place when YouTube says the video is deleted, private or not
+// allowed here; when YouTube does not answer at all (closed on the visitor's network) the button calls for it.
+let altTimer = 0;
+function altBar(item, onCopy, text, call) {
+  $('altBar').hidden = !item.alt;
+  $('altBar').classList.toggle('call', !!call);
+  $('altText').textContent = text || (onCopy ? 'تشاهد نسخة الموقع.' : '');
+  $('altBtn').textContent = onCopy ? 'العودة إلى يوتيوب' : 'لا يعمل؟ شاهد من الموقع';
+  $('altBtn').onclick = () => { const at = player && player.currentTime || 0; if (at > 5) localStorage.setItem(saveKey(item.id), at); mount(item, true, !onCopy); };
+}
+function mount(item, autoplay, onCopy, text) {
+  const v = onCopy ? Object.assign({}, item, { type: 'file', src: item.alt }) : item;
   const host = $('playerHost');
+  clearTimeout(altTimer);
+  altBar(item, onCopy, text);
   whenPlyr().then(() => {
     // Another video chosen meanwhile, or another page opened (nav.js) before the library came: nothing to put in.
     if (current !== item || !host || !document.contains(host)) return;
-    if (!window.Plyr) { plainPlayer(item, host, autoplay); return; }
-    buildPlayer(item);
+    if (!window.Plyr) { plainPlayer(v, host, autoplay); return; }
+    buildPlayer(v);
     if (autoplay) player.once('ready', () => player.play());
+    if (!item.alt || onCopy) return;
+    const mine = player;
+    // Asked on «ready» too: YouTube tells of it the moment it is ready, before the player library listens.
+    ['error', 'ready'].forEach(ev => player.on(ev, () => {
+      const e = mine.media && mine.media.error;
+      if (player === mine && current === item && e && [2, 5, 100, 101, 150, 153].includes(+e.code)) mount(item, autoplay, true, 'الفيديو غير متاح على يوتيوب، وهذه نسخة الموقع.');
+    }));
+    altTimer = setTimeout(() => { if (player === mine && current === item && !mine.ready) altBar(item, false, 'يوتيوب لا يستجيب.', true); }, 9000);
   });
+}
+
+function load(item, autoplay){
+  current = item;
+  mount(item, autoplay);
   $('title').textContent = item.title;
   $('shareBtn').dataset.shareTitle = item.title;
   // «تحميل»: an uploaded video only (YouTube does not allow downloads), through the site's download link.

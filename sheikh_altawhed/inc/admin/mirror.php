@@ -41,7 +41,7 @@ function tawhed_mirror_key( $url, $yt = '' ) {
 
 /** The fields an item carries from one site to the other. */
 function tawhed_mirror_keys() {
-	return array( 'tawhed_media_url', 'tawhed_media_kind', 'tawhed_youtube_id', 'tawhed_is_short', 'tawhed_series_order', 'tawhed_duration', 'tawhed_surah', 'tawhed_surahs', 'tawhed_rec_kind', 'tawhed_riwaya', 'tawhed_author', 'tawhed_publisher', 'tawhed_year', 'tawhed_pages', 'tawhed_file_size', 'tawhed_issue', 'tawhed_hmonth', 'tawhed_question', 'tawhed_attachments', 'tawhed_khatma', 'tawhed_preview', 'tawhed_preview_ro' ); // the last three: 12 Dec 2026 (a copied book kept its download button)
+	return array( 'tawhed_media_url', 'tawhed_media_kind', 'tawhed_youtube_id', 'tawhed_alt_url', 'tawhed_alt_on', 'tawhed_is_short', 'tawhed_series_order', 'tawhed_duration', 'tawhed_surah', 'tawhed_surahs', 'tawhed_rec_kind', 'tawhed_riwaya', 'tawhed_author', 'tawhed_publisher', 'tawhed_year', 'tawhed_pages', 'tawhed_file_size', 'tawhed_issue', 'tawhed_hmonth', 'tawhed_question', 'tawhed_attachments', 'tawhed_khatma', 'tawhed_preview', 'tawhed_preview_ro' ); // the last three: 12 Dec 2026 (a copied book kept its download button)
 }
 
 /** The names of an item's terms in a taxonomy ([] when none, or the taxonomy is not there). */

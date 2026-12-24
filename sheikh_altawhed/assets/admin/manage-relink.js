@@ -9,7 +9,7 @@
 	const { api, esc } = A;
 	const $ = s => root.querySelector(s);
 	const accName = id => (D.accounts.find(a => a.id === id) || {}).name || 'حساب';
-	const WHERE = { media: 'رابط المادة', attach: 'ملف مرفق', content: 'نص المادة', image: 'صورة' };
+	const WHERE = { media: 'رابط المادة', alt: 'النسخة الاحتياطية', attach: 'ملف مرفق', content: 'نص المادة', image: 'صورة' };
 	const base = n => decodeURIComponent(String(n).split(/[?#]/)[0].split('/').pop() || '').toLowerCase();
 	let log = D.log || [];
 

@@ -11,14 +11,7 @@
 	const mb = n => (n == null || n < 0) ? '—' : F.mb(n);
 	const ICON = n => /\.(mp3|m4a|aac|ogg|opus|wav)$/i.test(n) ? 'ti-music' : /\.(mp4|webm|mov)$/i.test(n) ? 'ti-movie' : /\.pdf$/i.test(n) ? 'ti-file-type-pdf' : /\.(jpe?g|png|gif|webp)$/i.test(n) ? 'ti-photo' : 'ti-file';
 	const LASTDEST = 'tawhed-xfer-dest';
-	// Names on the destination in Latin letters (owner's rule, 11 Dec 2026: the spaces refuse Arabic names), as
-	// «أسماء آمنة للملفات» makes them; the Arabic names are kept on the site (tawhed/v1/safe-names), so «من مجلد» still
-	// gives each item its Arabic title, series and sheikh.
-	const LAT = { 'ا': 'a', 'أ': 'a', 'إ': 'i', 'آ': 'a', 'ٱ': 'a', 'ب': 'b', 'ت': 't', 'ث': 'th', 'ج': 'j', 'ح': 'h', 'خ': 'kh', 'د': 'd', 'ذ': 'dh', 'ر': 'r', 'ز': 'z', 'س': 's', 'ش': 'sh', 'ص': 's', 'ض': 'd', 'ط': 't', 'ظ': 'z', 'ع': 'a', 'غ': 'gh', 'ف': 'f', 'ق': 'q', 'ك': 'k', 'ل': 'l', 'م': 'm', 'ن': 'n', 'ه': 'h', 'ة': 'a', 'و': 'w', 'ي': 'y', 'ى': 'a', 'ئ': 'e', 'ؤ': 'o', 'ء': '', 'پ': 'p', 'چ': 'ch', 'گ': 'g', 'ڤ': 'v', 'ـ': '' };
-	const safePart = s => String(s).normalize('NFC').replace(/[\u064B-\u0670\u065F]/g, '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d))
-		.replace(/./g, c => LAT[c] ?? c).toLowerCase().replace(/[^a-z0-9.]+/g, '-').replace(/-+/g, '-').replace(/^[-.]+|[-.]+$/g, '').slice(0, 80).replace(/-+$/, '');
-	const latinName = (n, k) => { const m = String(n).match(/^(.*?)(\.[A-Za-z0-9]{1,5})?$/); return (safePart(m[1]) || 'file-' + (k + 1)) + (m[2] || '').toLowerCase(); };
-	const isLatin = s => /^[A-Za-z0-9._-]+$/.test(s);
+	const { safePart, latinName, isLatin } = F; // names on the destination in Latin letters (files.js)
 
 	let src = null;            // { source, title, items, folders }
 	let trail = [];            // the folders opened, for «رجوع»: [ { url, title } ]
@@ -196,40 +189,11 @@
 		paintDest();
 	});
 
-	// One file, piece by piece. The server answers where the file stands; a lost answer or a resumed file is put right there.
-	async function moveOne(x, i, onBytes) {
-		let offset = 0, total = x.size > 0 ? x.size : -1, piece = 16, name = x.name, tries = 0;
-		for (;;) {
-			if (stop) throw Object.assign(new Error('أُوقف'), { stopped: true });
-			let r;
-			try {
-				r = await F.callAt(dest.root, { path: '/tawhed/v1/transfer/piece', method: 'POST', data: { url: x.url, root: dest.root, folder: target(), name, offset, total, piece: piece * 1048576 } }, accName(dest.root));
-				tries = 0;
-			} catch (e) {
-				const st = (e.data && e.data.status) || 0;
-				// The source's download address expired (OneDrive, MediaFire): the folder is read again, and the file goes on from where it stands.
-				if (e.code === 'tawhed_xfer_expired' && (x.renewed || 0) < 3 && trail.length) {
-					x.renewed = (x.renewed || 0) + 1;
-					status(i, 'تجديد رابط التنزيل…', '', total > 0 ? offset / total : 0);
-					try { const fresh = await api({ path: '/tawhed/v1/transfer/resolve', method: 'POST', data: { url: trail[trail.length - 1].url } }); const same = fresh.items.find(y => y.name === x.orig); if (same) { x.url = same.url; continue; } } catch (_) {}
-					throw new Error('انتهت صلاحية رابط التنزيل في المصدر، فأعد عرض الملفات وانقلها من جديد (يكمل الملف من حيث توقف)');
-				}
-				if ([400, 401, 403, 404, 507].includes(st) || e.message === 'لم تُكتب كلمة المرور' || ++tries > 5) throw e;
-				// A cut or a timeout: smaller pieces, a short wait, and again from where the destination stands.
-				if (piece > 4) piece = Math.max(4, piece / 2);
-				status(i, `انقطع، إعادة المحاولة (${tries} من 5)…`, '', total > 0 ? offset / total : 0);
-				await new Promise(res => setTimeout(res, 2000 * tries));
-				continue;
-			}
-			if (r.skipped) return { name: r.name, url: r.url, size: r.size, skipped: true };
-			if (r.done) { onBytes(r.size - offset); return { name: r.name, url: r.url, size: r.size }; }
-			if (r.name) name = r.name;
-			if (r.total > 0) total = r.total;
-			if (!r.resync) onBytes(r.offset - offset);
-			offset = r.offset;
-			status(i, `${mb(offset)} من ${mb(total)}${r.resync && offset ? ' (يكمل من حيث توقف)' : ''}`, '', total > 0 ? offset / total : 0);
-		}
-	}
+	// One file, piece by piece (files.js); a source link that expired is renewed by reading the opened folder again.
+	const moveOne = (x, i, onBytes) => F.move(x, { root: dest.root, folder: target(), account: accName(dest.root) }, {
+		stopped: () => stop, onBytes, onStatus: (t, p) => status(i, t, '', p),
+		renew: async () => { if (!trail.length) return ''; const fresh = await api({ path: '/tawhed/v1/transfer/resolve', method: 'POST', data: { url: trail[trail.length - 1].url } }); return (fresh.items.find(y => y.name === x.orig) || {}).url || ''; },
+	});
 
 	$('#xStart').addEventListener('click', async () => {
 		const list = chosen();

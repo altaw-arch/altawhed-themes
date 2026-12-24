@@ -199,8 +199,11 @@ $('crumb').textContent = ser.title;
 $('stitle').textContent = ser.title;
 $('scount').textContent = L.length ? arCount(L.length, ['درس واحد', 'درسان', 'دروس', 'درسًا']) + (ser.sheikh ? ' · ' + S.display(ser.sheikh) : '') : 'لا دروس بعد';
 
+// A video lesson with a copy on the site (l.alt): shown when YouTube does not play it, or when asked for.
+let onCopy = null;
 function show(play) {
   const l = L[i];
+  if (onCopy !== l) onCopy = null;
   if (!l) { $('view').innerHTML = '<div class="empty">لا دروس في هذه السلسلة بعد.</div>'; $('mode').style.display = 'none'; document.querySelector('.navb').style.display = 'none'; document.querySelector('.stage .info').style.display = 'none'; return; }
   if (mode === 'watch' && !vid(l)) mode = 'listen';
   // A lesson with a video only (no audio file) is watched: «استماع» had nothing to play, so the lesson seemed broken
@@ -214,12 +217,16 @@ function show(play) {
   if (player) { player.destroy(); player = null; }
   if (mode === 'watch') {
     A.pause();
-    $('view').innerHTML = l.yt
+    const yt = l.yt && onCopy !== l, copy = l.yt && l.alt;
+    $('view').innerHTML = (yt
       ? `<div class="player-wrap"><div id="yt" data-plyr-provider="youtube" data-plyr-embed-id="${l.yt}" dir="ltr"></div></div>`
-      : `<div class="player-wrap"><video id="yt" playsinline preload="metadata" src="${escS(fileUrl(l.file))}" dir="ltr"></video></div>`;
+      : `<div class="player-wrap"><video id="yt" playsinline preload="metadata" src="${escS(fileUrl(l.yt ? l.alt : l.file))}" dir="ltr"></video></div>`)
+      + (copy ? `<button type="button" id="altBtn" style="display:block;margin:8px 0 0;font:600 13px Cairo,sans-serif;border:1px solid var(--gold, #C9A24A);border-radius:8px;padding:5px 12px;cursor:pointer;background:transparent;color:inherit">${yt ? 'لا يعمل؟ شاهد من الموقع' : 'العودة إلى يوتيوب'}</button>` : '');
+    if (copy) $('altBtn').onclick = () => { onCopy = yt ? l : null; show(true); };
     player = new Plyr('#yt', { iconUrl: <?php echo wp_json_encode( TAWHED_URI . '/assets/vendor/plyr/plyr.svg', JSON_UNESCAPED_SLASHES ); ?>, youtube: { noCookie: false, rel: 0 }, controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], seekTime: 10 });
     player.on('ended', () => { if ($('auto').checked && i < L.length - 1) { i++; show(true); } });
     if (play) player.once('ready', () => player.play());
+    if (copy && yt) { const mine = player; ['error', 'ready'].forEach(ev => player.on(ev, () => { const e = mine.media && mine.media.error; if (player === mine && L[i] === l && e && [2, 5, 100, 101, 150, 153].includes(+e.code)) { onCopy = l; show(play); } })); } // on «ready» too: YouTube may tell of it before the player listens
   } else {
     $('view').innerHTML = `<div class="listen"${listenImage(l) ? ` style="--img:${listenImage(l)}"` : ''}><span class="ph" data-sheikh="${escS(ser.sheikh)}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML(ser.sheikh)}</span></div>
       <button class="big" id="big" aria-label="تشغيل"><i class="ti ti-player-play"></i></button></div>`;

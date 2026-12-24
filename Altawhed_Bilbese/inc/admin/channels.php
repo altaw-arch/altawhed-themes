@@ -115,6 +115,18 @@ function tawhed_channels_youtube( WP_REST_Request $req ) {
 	return rest_ensure_response( array( 'channel' => $channel, 'items' => $items, 'token' => $items ? $next : '' ) );
 }
 
+/**
+ * The day of a moment as the channels write it («2026-11-30T17:00:00-08:00»), by the site's own clock: YouTube writes it by
+ * California's, so a video published at night here had the day before (owner, 24 Dec 2026). A bare day stays as it is.
+ */
+function tawhed_channels_day( $s ) {
+	if ( ! preg_match( '/^\d{4}-\d\d-\d\d/', (string) $s ) ) {
+		return '';
+	}
+	$at = strlen( $s ) > 10 ? date_create_immutable( $s ) : false;
+	return $at ? $at->setTimezone( wp_timezone() )->format( 'Y-m-d' ) : substr( $s, 0, 10 );
+}
+
 function tawhed_channels_youtube_dates( WP_REST_Request $req ) {
 	$dates = array();
 	foreach ( array_slice( (array) $req['ids'], 0, 10 ) as $id ) {
@@ -124,7 +136,7 @@ function tawhed_channels_youtube_dates( WP_REST_Request $req ) {
 		}
 		$data = tawhed_channels_yt( 'player', array( 'videoId' => $id ) );
 		$day  = is_wp_error( $data ) ? '' : (string) ( $data['microformat']['playerMicroformatRenderer']['publishDate'] ?? $data['microformat']['playerMicroformatRenderer']['uploadDate'] ?? '' );
-		$dates[ $id ] = preg_match( '/^\d{4}-\d\d-\d\d/', $day ) ? substr( $day, 0, 10 ) : '';
+		$dates[ $id ] = tawhed_channels_day( $day );
 	}
 	return rest_ensure_response( array( 'dates' => $dates ) );
 }
@@ -163,7 +175,7 @@ function tawhed_channels_telegram( WP_REST_Request $req ) {
 		$items[] = array(
 			'id'    => $id,
 			'link'  => 'https://t.me/' . $channel . '/' . $id,
-			'date'  => isset( $d[1] ) ? substr( $d[1], 0, 10 ) : '',
+			'date'  => isset( $d[1] ) ? tawhed_channels_day( $d[1] ) : '',
 			'text'  => mb_substr( $text, 0, 600 ),
 			'files' => array_map( fn( $x ) => html_entity_decode( trim( $x ), ENT_QUOTES, 'UTF-8' ), $f[1] ),
 			'yt'    => array_values( array_unique( $y[1] ) ),
@@ -173,7 +185,7 @@ function tawhed_channels_telegram( WP_REST_Request $req ) {
 	return rest_ensure_response( array( 'items' => $items, 'before' => $min > 1 ? $min : 0, 'closed' => false ) );
 }
 
-/** What the site has, in a few fields per item, for matching: [type, title, youtube id, file name, address]. */
+/** What the site has, in a few fields per item, for matching: [type, title, youtube id, file name, address, id, has a copy]. */
 function tawhed_channels_site_index() {
 	$types = array_values( wp_list_pluck( tawhed_sections(), 'type' ) );
 	$ids   = get_posts( array( 'post_type' => $types, 'post_status' => array( 'publish', 'draft', 'pending', 'future' ), 'posts_per_page' => -1, 'fields' => 'ids', 'no_found_rows' => true ) );
@@ -187,6 +199,8 @@ function tawhed_channels_site_index() {
 			(string) get_post_meta( $id, 'tawhed_youtube_id', true ),
 			$url && ! preg_match( '~youtu~i', $url ) ? rawurldecode( basename( (string) wp_parse_url( $url, PHP_URL_PATH ) ) ) : '',
 			get_permalink( $id ),
+			(int) $id,
+			(bool) get_post_meta( $id, 'tawhed_alt_url', true ),
 		);
 	}
 	return rest_ensure_response( array( 'items' => $out ) );

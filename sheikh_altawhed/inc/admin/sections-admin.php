@@ -162,6 +162,7 @@ function tawhed_screen_data( $key ) {
 		// «حذف» in the editor (owner, 13 Dec 2026): only for whoever may delete this item (an item made in this editor: whoever
 		// may delete their own).
 		'canDelete'    => ! empty( $_GET['post'] ) && current_user_can( 'delete_post', (int) $_GET['post'] ), // phpcs:ignore WordPress.Security.NonceVerification -- only reads
+		'allSources' => current_user_can( 'manage_options' ), // the videos' list: all of them from their copies, or from YouTube
 		'canDeleteNew' => ( $tvo = get_post_type_object( $s['type'] ) ) ? current_user_can( $tvo->cap->delete_posts ) : false,
 		'asker'      => 'consult' === $key && ! empty( $_GET['post'] ) && 'tawhed_consult' === get_post_type( (int) $_GET['post'] ) && current_user_can( 'edit_post', (int) $_GET['post'] ) ? array_filter( array( 'name' => (string) get_post_meta( (int) $_GET['post'], '_tawhed_asker', true ), 'contact' => (string) get_post_meta( (int) $_GET['post'], '_tawhed_contact', true ) ) ) : array(), // phpcs:ignore WordPress.Security.NonceVerification
 	);

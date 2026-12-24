@@ -237,7 +237,7 @@
 	// The review list (owner, 13 Dec 2026: «التصميم بدائي», and no way to add a sheikh, series or category not in the lists):
 	// one tidy row per item, searchable lists for the section, sheikh, series and category, each with «إضافة «…»» that
 	// makes the new one at once (it then shows in every row), a small play button, and only that row redrawn on a change.
-	function reviewGrid(rows, title) {
+	function reviewGrid(rows, title, files) {
 		const host = $('#itReview');
 		if (!document.getElementById('tvrStyle')) document.head.insertAdjacentHTML('beforeend', `<style id="tvrStyle">
 			.tvr-bulk{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr)) auto;gap:8px;align-items:center;padding:12px;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:12px;margin-bottom:10px}
@@ -320,8 +320,14 @@
 		};
 		const issues = r => {
 			const out = [];
-			if (!r.url) out.push(['bad', 'بلا رابط']);
-			else if (!/^https?:\/\//i.test(r.url)) out.push(['bad', 'رابط غير صالح']);
+			if (r.attachTo) { // on the site already: only its copy is added
+				if (r.existing) out.push(['done', 'أُضيفت نسختها']);
+				else out.push(r.file ? (canBackup(r) ? ['ok', 'موجودة في الموقع: تُضاف لها النسخة فقط'] : ['bad', 'النسخة ملف فيديو: mp4 أو webm أو mov']) : ['bad', 'اختر ملفها']);
+				if (r.error) out.push(['bad', r.error]);
+				return out.map(([k, t]) => `<span class="tvi-iss ${k}">${esc(t)}</span>`).join('');
+			}
+			if (!r.url && !r.file) out.push(['bad', files ? 'اختر ملفها' : 'بلا رابط']);
+			else if (r.url && !/^https?:\/\//i.test(r.url)) out.push(['bad', 'رابط غير صالح']);
 			if (!r.section) out.push(['bad', 'اختر القسم']);
 			if (r.existing) out.push(['done', 'موجودة في الموقع']);
 			if (r.error) out.push(['bad', r.error]);
@@ -347,10 +353,17 @@
 				<div class="tvr-sub">${/^https?:\/\//i.test(r.url || '') ? `<a href="${esc(r.url)}" target="_blank" rel="noopener" title="${esc(r.url)}"><i class="ti ti-external-link"></i> ${esc(urlTail(r.url))}</a>` : ''}</div>
 				${r.rawTitle ? `<div class="tvr-raw" title="العنوان كما جاء"><span>الأصل: ${esc(r.rawTitle)}</span><button type="button" data-raw>استعادة الأصل</button></div>` : ''}</div>
 			<div class="tvr-f"><div data-c="sec"></div><div data-c="sheikh"></div><div class="tvr-ser"><div data-c="series"></div><input data-k="order" value="${esc(r.order)}" inputmode="numeric" placeholder="رقم" title="رقم الدرس في السلسلة"></div><div data-c="cat"></div></div>
+			${files && !r.existing ? fileHTML(r) : ''}
 			<div class="tvr-iss">${issues(r)}</div></div>`;
+		// The row's own file, and for a YouTube video what is shown.
+		const fileHTML = r => files.list.length || r.stored ? `<div class="tvr-file"><i class="ti ti-file-upload"></i>${r.stored ? `<span>على المساحة:</span><small>${esc(r.stored.name)}</small>` : `<select data-file aria-label="ملف المادة"><option value="">— بلا ملف —</option>${files.list.map((f, k) => `<option value="${k}"${r.file === f ? ' selected' : ''}>${esc(f.name)}</option>`).join('')}</select>`}${canBackup(r) ? `<select data-showas aria-label="مصدر العرض"><option value="backup">من يوتيوب، والملف نسخة احتياطية</option><option value="file"${r.show === 'file' ? ' selected' : ''}>العرض من المساحة</option></select>` : r.file && !r.attachTo ? '<span class="hint" style="margin:0">تُشغَّل المادة من هذا الملف</span>' : ''}</div>` : '';
 		function mountRow(el, i) {
+			const fs = el.querySelector('[data-file]'), sa = el.querySelector('[data-showas]');
+			if (fs) fs.onchange = () => { const f = files.list[+fs.value], x = fs.value === '' ? null : f; if (x) rows.forEach(o => { if (o.file === x && !o.stored) o.file = null; }); files.give(rows[i], x); paintRows(); };
+			if (sa) sa.onchange = () => { rows[i].show = sa.value; };
+			if (rows[i].attachTo) { el.querySelector('.tvr-f').innerHTML = ''; el.querySelector('.tvr-main input').readOnly = true; return; }
 			const r = rows[i], on = (k, cb) => v => { r[k] = v; cb && cb(); el.querySelector('.tvr-iss').innerHTML = issues(r); };
-			combo(el.querySelector('[data-c="sec"]'), 'sec', secItems, r.section, on('section', () => mountCat()));
+			combo(el.querySelector('[data-c="sec"]'), 'sec', secItems, r.section, on('section', () => { mountCat(); if (r.file) setTimeout(paintRows); }));
 			let serC = null;
 			// Another sheikh: his series only; a series of the former one is let go.
 			combo(el.querySelector('[data-c="sheikh"]'), 'sheikh', () => sheikhItems(r.sheikh), r.sheikh || '', on('sheikh', () => { if (misfit(r)) { r.series = ''; } if (serC) { serC.setItems(seriesItems(r.series, r.sheikh)); serC.set(String(r.series || '')); } }), addSheikh);
@@ -385,7 +398,7 @@
 			// The bulk lists: the same lists as the rows, with «إضافة».
 			const bulk = { section: '', sheikh: '', series: '', cat: '' }, keep = { value: '', label: '— كما هو —' };
 			// Applied at once (owner, 13 Dec 2026: a series chosen here, with no «تطبيق» pressed, reached no item).
-			const applyBulk = k => { if (!bulk[k]) return; let n = 0; rows.forEach(r => { if (r.checked && !r.existing) { r[k] = bulk[k]; if (k === 'sheikh' && misfit(r)) r.series = ''; n++; } }); if (k === 'sheikh') refresh('series'); paintRows(); host.querySelector('#bkMsg').textContent = n ? 'طُبّق على ' + (n === 1 ? 'مادة واحدة' : n === 2 ? 'مادتين' : n <= 10 ? n + ' مواد' : n + ' مادة') + '.' : 'لا مواد محددة.'; };
+			const applyBulk = k => { if (!bulk[k]) return; let n = 0; rows.forEach(r => { if (r.checked && !r.existing && !r.attachTo) { r[k] = bulk[k]; if (k === 'sheikh' && misfit(r)) r.series = ''; n++; } }); if (k === 'sheikh') refresh('series'); paintRows(); host.querySelector('#bkMsg').textContent = n ? 'طُبّق على ' + (n === 1 ? 'مادة واحدة' : n === 2 ? 'مادتين' : n <= 10 ? n + ' مواد' : n + ' مادة') + '.' : 'لا مواد محددة.'; };
 			const bulkSec = () => bulk.section || (s => s.size === 1 ? [...s][0] : '')(new Set(rows.filter(r => r.checked).map(r => r.section)));
 			TawhedCombo.create(host.querySelector('#bkSec'), { search: false, items: [keep].concat(secItems().slice(1)), value: '', onChange: v => { bulk.section = v; applyBulk('section'); mountBulkCat(); } });
 			combo(host.querySelector('#bkSh'), 'sheikh', () => [Object.assign({}, keep, { label: '— الشيخ: كما هو —' })].concat(sheikhItems('').slice(1)), '', v => { bulk.sheikh = v; applyBulk('sheikh'); }, addSheikh);
@@ -445,14 +458,16 @@
 					} catch (e) { box.querySelector('[data-err]').textContent = e.message || 'تعذّر الحفظ'; box.querySelector('[data-save]').disabled = false; }
 				};
 			};
-			host.querySelector('#rGo').onclick = () => create(rows, $('#rMode').value).then(paint);
+			host.querySelector('#rGo').onclick = () => create(rows, $('#rMode').value, files).then(paint);
 		}
+		if (files) { files.rows = rows; files.repaint = () => { if (host.querySelector('.tvr-list')) paintRows(); }; }
 		paint();
+		if (files) files.match();
 		// Titles as they came (YouTube, Telegram, file names), cleaned by the site (owner, 14 Dec 2026): signs, hashtags,
 		// tags and the sheikh's name go, the number stays; the original is shown under it, to bring back. A numbered
 		// title also gives its السلسلة and its place in it, for the suggestion above the list.
 		const cleanAll = async () => {
-			const todo = rows.filter(r => !r.existing && !r._clean && r.title);
+			const todo = rows.filter(r => !r.existing && !r.attachTo && !r._clean && r.title);
 			if (!todo.length) return;
 			try {
 				for (let i = 0; i < todo.length; i += 200) {
@@ -502,6 +517,128 @@
 		}
 		cleanAll();
 	}
+	/* ---------- The items' own files (owner, 24 Dec 2026) ----------
+	   In «مقارنة القنوات»: files from a shared folder (Drive, Dropbox…) or from this device, each given to its item by its
+	   title, then moved to the account and folder chosen when the item is made: a Latin name there, made from the item's
+	   Arabic title, and the Arabic title on the site. A YouTube item keeps YouTube and takes the file as its copy
+	   (inc/video-backup.php), or shows the file; an item with no YouTube video plays the file. */
+	const plain = s => norm(s).replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu, ' ').replace(/(^| )0+(?=\d)/g, '$1').trim();
+	const noExt = s => String(s || '').replace(/\.[a-z0-9]{2,5}$/i, '');
+	/** How near a file's name is to a title: 1 the same, 0 not at all. Two different numbers are two different lessons. */
+	function nameScore(file, title) {
+		const a = plain(noExt(file)), b = plain(title);
+		if (!a || !b) return 0;
+		if (a === b) return 1;
+		const na = a.match(/\d+/g) || [], nb = b.match(/\d+/g) || [];
+		const [few, more] = na.length < nb.length ? [na, nb] : [nb, na];
+		if (!few.every(n => more.includes(n))) return 0; // «رمضان 1446 (5)» is not «رمضان 1446 (6)»
+		const [s, l] = a.length < b.length ? [a, b] : [b, a];
+		if (s.length >= 10 && l.startsWith(s)) return 0.95; // a long title cut in the file's name
+		const A1 = new Set(a.split(' ')), B1 = new Set(b.split(' ')), both = [...A1].filter(w => B1.has(w)).length;
+		return both / (A1.size + B1.size - both);
+	}
+	function filesCard(host) {
+		const F = window.TawhedFiles, MEDIA_FILE = /\.(mp4|webm|mov|mp3|m4a|aac|ogg|opus|wav|pdf)$/i, LASTDEST = 'tawhed-xfer-dest';
+		const ctx = { list: [], dest: null, show: 'backup', busy: false, stop: false, repaint: null, rows: [] };
+		try { ctx.dest = JSON.parse(localStorage.getItem(LASTDEST) || 'null'); } catch (_) {}
+		const acc = id => (D.accounts || []).find(a => a.id === id);
+		if (ctx.dest && ctx.dest.root && !acc(ctx.dest.root)) ctx.dest = null; // an account removed since
+		const accName = id => id ? (acc(id) || {}).name || 'حساب' : 'ملفات الموقع';
+		host.innerHTML = `<style>
+			.tvb-src{display:flex;gap:8px;flex-wrap:wrap}.tvb-src input[type=url]{flex:1;min-width:min(260px,100%);height:40px;padding:0 12px;border:1px solid #E7E0D0;border-radius:10px;font:inherit;direction:ltr;text-align:left}
+			.tvb-line{display:flex;align-items:center;gap:8px 12px;flex-wrap:wrap;margin-top:12px;padding-top:12px;border-top:1px solid #EFE9DC}
+			.tvb-line select,.tvr-file select{height:36px;max-width:100%;border:1px solid #E7E0D0;border-radius:9px;padding:0 10px;font:600 13px Cairo,sans-serif;background-color:#fff}
+			.tvr-file{grid-column:1/-1;display:flex;align-items:center;gap:8px 10px;flex-wrap:wrap;padding:8px 10px;border-radius:10px;background:#F6F3EA;font-size:13px}
+			.tvr-file select[data-file]{flex:1 1 220px;min-width:0}.tvr-file small{color:#6B7280;direction:ltr;overflow-wrap:anywhere}</style>
+			<div class="tve-card"><h2><i class="ti ti-cloud-upload"></i>ملفات هذه المواد على المساحة (اختياري)</h2><div class="tve-body">
+				<p class="hint">ضع رابط مجلد مشترك (Google Drive أو Dropbox أو غيرهما) أو اختر الملفات من جهازك، فيُطابَق كل ملف مع مادته بالعنوان. تُنقل الملفات عند «إنشاء المواد المحددة»: باسم لاتيني على المساحة، وبالعنوان العربي في الموقع.</p>
+				<form class="tvb-src"><input type="url" placeholder="https://drive.google.com/drive/folders/…" aria-label="رابط المجلد" autocomplete="off"><button class="tve-btn"><i class="ti ti-folder-search"></i>قراءة المجلد</button>
+					<label class="tve-btn"><i class="ti ti-file-upload"></i>ملفات من الجهاز<input type="file" data-dev multiple hidden accept="video/*,audio/*,.pdf"></label>
+					<label class="tve-btn"><i class="ti ti-folder-up"></i>مجلد من الجهاز<input type="file" data-dev webkitdirectory multiple hidden></label></form>
+				<p class="hint" data-msg aria-live="polite"></p>
+				<div class="tvb-line"><span data-dest></span><span class="tvf-space" data-space hidden></span><button type="button" class="tve-btn" data-pick><i class="ti ti-folder-open"></i>اختيار المساحة والمجلد</button></div>
+				<div class="tvb-line"><label>فيديو يوتيوب الذي له ملف: <select data-show><option value="backup">يُعرض من يوتيوب، والملف نسخة احتياطية</option><option value="file">يُعرض من المساحة</option></select></label>
+					<button type="button" class="tve-btn" data-stop hidden><i class="ti ti-player-stop"></i>إيقاف النقل</button></div>
+			</div></div>`;
+		const $f = s => host.querySelector(s), msg = t => { $f('[data-msg]').textContent = t; };
+		const paintDest = async () => {
+			const d = ctx.dest, sp = $f('[data-space]'); sp.hidden = true;
+			$f('[data-dest]').innerHTML = !d ? '<span class="hint" style="margin:0">لم تُختر المساحة بعد.</span>'
+				: `<i class="ti ti-folder"></i> <b>${esc(accName(d.root))}</b>${d.folder ? ` <bdi>/ ${esc(d.folder)}</bdi>` : ' (المجلد الرئيسي)'}${ctx.noWeb() ? ' <span style="color:#B3261E">هذا الحساب بلا «رابط عام» في «إدارة FTP»، فلا تُشغَّل ملفاته في الموقع. أضفه أو اختر حسابًا آخر.</span>' : ''}`;
+			if (d) try { const s = await F.spaceOf(d.root, accName(d.root)); if (ctx.dest === d) { sp.innerHTML = F.spaceText(s); sp.hidden = false; } } catch (_) {}
+		};
+		ctx.noWeb = () => !!(ctx.dest && ctx.dest.root && !(acc(ctx.dest.root) || {}).web);
+		$f('[data-pick]').onclick = async () => {
+			if (ctx.busy) return;
+			const to = await F.dialog({ mode: 'folder', chooseLabel: 'الحفظ في هذا المجلد', title: 'اختر المساحة والمجلد' });
+			if (!to) return;
+			ctx.dest = { root: to.root || '', folder: to.folder || '' };
+			try { localStorage.setItem(LASTDEST, JSON.stringify(ctx.dest)); } catch (_) {}
+			paintDest();
+		};
+		$f('[data-show]').onchange = e => { ctx.show = e.target.value; ctx.rows.forEach(r => { if (!r.stored) r.show = ctx.show; }); ctx.repaint && ctx.repaint(); };
+		$f('[data-stop]').onclick = () => { ctx.stop = true; };
+		// Each file to the nearest item, the surest pairs first; an item with a file already keeps it.
+		ctx.match = () => {
+			const pairs = [], taken = new Set(ctx.rows.map(r => r.file).filter(Boolean));
+			ctx.rows.forEach(r => { if (r.file || r.existing) return; ctx.list.forEach(f => {
+				if (taken.has(f) || (ytId(r.url) && !/\.(mp4|webm|mov)$/i.test(f.name))) return; // a sound file is given to a video by hand only
+				const id = r.url && ytId(r.url), names = [r.title, r.rawTitle, r.srcTitle].concat(r.names || []).filter(Boolean);
+				const s = (id && f.name.includes(id)) || (r.names || []).includes(f.name) ? 2 : Math.max(0, ...names.map(n => nameScore(f.name, n)));
+				if (s >= 0.6) pairs.push([s, r, f]);
+			}); });
+			pairs.sort((a, b) => b[0] - a[0]).forEach(([, r, f]) => { if (!r.file && !taken.has(f)) { ctx.give(r, f); taken.add(f); } });
+			const n = ctx.rows.filter(r => r.file).length;
+			msg(ctx.list.length ? `الملفات: ${ctx.list.length}. طُوبق منها ${n} مع موادها${n < ctx.rows.length ? '، والباقي تختار ملفه من الجدول أو تتركه' : ''}.` : '');
+			ctx.repaint && ctx.repaint();
+		};
+		ctx.give = (r, f) => { r.file = f || null; delete r.error; if (r.attachTo) return; const of = f && secFromLink('https://x/' + encodeURIComponent(f.name)); if (f && (!r.section || (of !== 'video' && r.section === 'video')) && SEC[of]) r.section = of; else if (!f && ytId(r.url) && SEC.video) r.section = 'video'; }; // a sound file never makes a video
+		const add = files => {
+			const have = new Set(ctx.list.map(f => f.name + '|' + f.size));
+			const fresh = files.filter(f => MEDIA_FILE.test(f.name) && !have.has(f.name + '|' + f.size));
+			ctx.list = ctx.list.concat(fresh);
+			ctx.match();
+			if (!fresh.length) msg(files.length ? 'لا جديد: هذه الملفات مضافة من قبل، أو ليست صوتًا ولا فيديو ولا PDF.' : 'لا ملفات في هذا المجلد.');
+		};
+		host.querySelectorAll('[data-dev]').forEach(inp => { inp.onchange = () => { add([...inp.files].filter(f => f.size > 0 && f.name[0] !== '.').map(f => ({ name: f.name, size: f.size, dev: f }))); inp.value = ''; }; });
+		$f('form').onsubmit = async e => {
+			e.preventDefault();
+			const url = $f('input[type=url]').value.trim(), btn = $f('form button'); if (!url || ctx.busy) return;
+			btn.disabled = true;
+			const got = [];
+			let opened = 0;
+			const read = async (u, depth) => { // the folder and those inside it (a Takeout folder has its videos three deep)
+				msg(`جارٍ قراءة المجلد… ${got.length ? got.length + ' ملف' : ''}`);
+				const r = await api({ path: '/tawhed/v1/transfer/resolve', method: 'POST', data: { url: u } }); opened++;
+				r.items.forEach(x => { if (x.ok) got.push({ name: x.name, size: x.size > 0 ? x.size : -1, url: x.url, from: u }); });
+				if (depth < 4) for (const f of r.folders || []) { if (opened >= 60) break; await read(f.url, depth + 1); }
+			};
+			try { await read(url, 0); add(got); } catch (err) { if (got.length) add(got); msg((got.length ? `قُرئ ${got.length} ملفًا ثم تعذّر الباقي: ` : '') + (err.message || 'تعذّر قراءة الرابط')); }
+			btn.disabled = false;
+		};
+		/** An item's file, moved to the storage under a Latin name made from its title. → { url, name } */
+		ctx.put = async (r, say) => {
+			const f = r.file, ext = f.name.split('.').pop().toLowerCase(), name = F.latinName((r.title || noExt(f.name)).replace(/\./g, ' ') + '.' + ext, 0), d = ctx.dest;
+			const stopped = () => ctx.stop;
+			let out;
+			if (f.dev) out = await F.upload(f.dev, d.folder, { root: d.root, name, stopped, onProgress: (n, all) => say(`${F.mb(n)} من ${F.mb(all)}`) });
+			else out = await F.move({ url: f.url, name, size: f.size }, { root: d.root, folder: d.folder, account: accName(d.root) }, { stopped, onStatus: say,
+				renew: async () => ((await api({ path: '/tawhed/v1/transfer/resolve', method: 'POST', data: { url: f.from } })).items.find(x => x.name === f.name) || {}).url || '' });
+			if (!out.url) throw new Error('حُفظ الملف، لكن هذا الحساب بلا «رابط عام» في «إدارة FTP»');
+			const saved = decodeURIComponent(out.url.split(/[?#]/)[0].split('/').pop());
+			ctx.names[saved] = (r.title || noExt(f.name)).replace(/[\\/]/g, ' ') + '.' + ext;
+			return { url: out.url, name: saved };
+		};
+		ctx.names = {};
+		// The Arabic names, kept on the site as «نقل الملفات» keeps them («من مجلد» reads them back).
+		ctx.keepNames = async () => { if (Object.keys(ctx.names).length) try { await api({ path: '/tawhed/v1/safe-names', method: 'POST', data: { root: (ctx.dest.folder || 'transfer').replace(/\//g, '__'), names: ctx.names, merge: true } }); ctx.names = {}; } catch (_) {} };
+		ctx.setBusy = on => { ctx.busy = on; ctx.stop = false; $f('[data-stop]').hidden = !on; };
+		paintDest();
+		return ctx;
+	}
+	// The copy of a YouTube video is a video file, in «المرئيات»; elsewhere the file is what the item plays.
+	const canBackup = r => !!(r.attachTo || (ytId(r.url) && r.section === 'video')) && !!r.file && /\.(mp4|webm|mov)$/i.test(r.file.name);
+
 	const made = {};
 	let lastMsg = ''; // the result of the last «إنشاء», shown again after the table is redrawn
 	async function term(tax, name, extra) {
@@ -518,34 +655,58 @@
 	// One run at a time (owner, 14 Dec 2026: a second press during a slow run made every item twice); the server refuses
 	// a video or file it has already, too (?tawhed_once=1).
 	let creating = false;
-	async function create(rows, mode) {
+	async function create(rows, mode, files) {
 		if (creating) return;
 		creating = true;
 		if ($('#rGo')) $('#rGo').disabled = true;
-		try { await createAll(rows, mode); } finally { creating = false; }
+		try { await createAll(rows, mode, files); } finally { creating = false; }
 	}
-	async function createAll(rows, mode) {
-		const list = rows.filter(r => r.checked && !r.existing && r.url && r.section);
-		let i = 0, ok = 0, skipped = 0;
+	async function createAll(rows, mode, files) {
+		const list = rows.filter(r => r.checked && !r.existing && (r.attachTo ? canBackup(r) : (r.url || r.file) && r.section));
+		const moving = list.some(r => r.file && !r.stored);
+		if (moving && (!files.dest || files.noWeb())) { lastMsg = files.dest ? 'الحساب المختار بلا «رابط عام» في «إدارة FTP»: أضفه، أو اختر حسابًا آخر للملفات.' : 'اختر المساحة والمجلد اللذين تُحفظ فيهما الملفات، ثم أعد «إنشاء المواد المحددة».'; return; }
+		const guard = e => { e.preventDefault(); e.returnValue = ''; };
+		if (moving) { files.setBusy(true); window.addEventListener('beforeunload', guard); }
+		try { await createList(list, mode, files); }
+		finally { if (moving) { files.setBusy(false); window.removeEventListener('beforeunload', guard); await files.keepNames(); } }
+	}
+	async function createList(list, mode, files) {
+		let i = 0, ok = 0, skipped = 0, copies = 0;
 		for (const r of list) {
 			i++; $('#rBar').style.width = Math.round(i / list.length * 100) + '%'; $('#rMsg').textContent = `${i} من ${list.length}: ${r.title}`;
-			const S = SEC[r.section], k = kindOf(r.url), yt = ytId(r.url);
+			delete r.error;
+			if (files && files.stop) break;
+			// Its file first: an item is never made with a file that did not arrive.
+			if (r.file && !r.stored) {
+				const say = t => { $('#rMsg').textContent = `${i} من ${list.length}: ${r.title} — ${t}`; };
+				try { say('نقل الملف…'); r.stored = await files.put(r, say); }
+				catch (e) { if (files.stop) break; r.error = 'الملف: ' + (e.message || 'تعذّر نقله'); continue; }
+			}
+			const alt = r.stored && canBackup(r) ? { tawhed_alt_url: r.stored.url, tawhed_alt_on: r.show === 'file' } : null;
+			if (r.attachTo) {
+				try { await api({ path: `/wp/v2/${r.attachTo.type}/${r.attachTo.id}?_fields=id`, method: 'POST', data: { meta: alt } }); r.existing = true; r.checked = false; copies++; }
+				catch (e) { r.error = e.message || 'تعذّر الحفظ'; }
+				continue;
+			}
+			const link = r.stored && !alt ? r.stored.url : r.url, thumbOf = ytId(r.url);
+			const S = SEC[r.section], k = kindOf(link), yt = ytId(link);
 			const gap = (S.people && !r.sheikh && !['book', 'article'].includes(r.section));
-			const body = { title: r.title || r.url, status: mode === 'draft' || gap ? 'draft' : 'publish', content: r.desc || '', meta: { tawhed_media_url: yt ? 'https://www.youtube.com/watch?v=' + yt : r.url, tawhed_media_kind: yt ? 'youtube' : k === 'pdf' ? 'pdf' : 'file', tawhed_youtube_id: yt } };
+			const body = { title: r.title || link, status: mode === 'draft' || gap ? 'draft' : 'publish', content: r.desc || '', meta: { tawhed_media_url: yt ? 'https://www.youtube.com/watch?v=' + yt : link, tawhed_media_kind: yt ? 'youtube' : k === 'pdf' ? 'pdf' : 'file', tawhed_youtube_id: yt } };
+			if (alt) Object.assign(body.meta, alt);
 			if (r.date && /^\d{4}-\d\d-\d\d/.test(r.date)) body.date = r.date.slice(0, 10) + 'T12:00:00';
 			try {
 				if (S.people && r.sheikh) body.tawhed_sheikh = [await term('tawhed_sheikh', r.sheikh.replace(/^(الشيخ|الدكتور|د\/|د\.)\s*/, ''), { meta: { tawhed_title: /^(الدكتور|د\/|د\.)/.test(r.sheikh) ? 'dr' : 'sheikh' } })];
 				if (S.series && r.series) { body.tawhed_series = [await seriesId(r)]; if (+r.order) body.meta.tawhed_series_order = +r.order; }
 				if (S.catTax && r.cat) body[S.catTax] = [await term(S.catTax, r.cat)];
-				if (yt) { try { body.featured_media = (await api({ path: '/tawhed/v1/image', method: 'POST', data: { url: r.thumb || `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, title: r.title, key: 'yt:' + yt } })).id; } catch (_) {} }
-				if (yt && r.dur && A.parseDur) { const s = A.parseDur(r.dur); if (s) body.meta.tawhed_duration = s; }
+				if (thumbOf) { try { body.featured_media = (await api({ path: '/tawhed/v1/image', method: 'POST', data: { url: r.thumb || `https://i.ytimg.com/vi/${thumbOf}/hqdefault.jpg`, title: r.title, key: 'yt:' + thumbOf } })).id; } catch (_) {} }
+				if (thumbOf && r.dur && A.parseDur) { const s = A.parseDur(r.dur); if (s) body.meta.tawhed_duration = s; }
 				await api({ path: `/wp/v2/${S.type}?_fields=id&tawhed_once=1`, method: 'POST', data: body });
 				r.existing = true; r.checked = false; ok++;
 			} catch (e) { if (e.code === 'tawhed_duplicate') { r.existing = true; r.checked = false; skipped++; } else r.error = e.message || 'تعذّر الإنشاء'; }
 			await sleep(250);
 		}
 		const failed = list.filter(r => r.error);
-		lastMsg = `أُنشئت ${ok} مادة من ${list.length}.` + (skipped ? ` وتُركت ${skipped} لأنها موجودة في الموقع.` : '') + (failed.length ? ` تعذّر ${failed.length}: ${failed.map(r => esc(r.title) + ' (' + esc(r.error) + ')').join('، ')}.` : '') + ` <a href="${esc(D.durations)}">إكمال مددها</a>`;
+		lastMsg = (files && files.stop ? 'أُوقف النقل. ' : '') + `أُنشئت ${ok} مادة من ${list.filter(r => !r.attachTo).length}.` + (copies ? ` وأُضيفت نسخة على المساحة لـ ${copies} من المواد الموجودة.` : '') + (skipped ? ` وتُركت ${skipped} لأنها موجودة في الموقع.` : '') + (failed.length ? ` تعذّر ${failed.length}: ${failed.map(r => esc(r.title) + ' (' + esc(r.error) + ')').join('، ')}.` : '') + ` <a href="${esc(D.durations)}">إكمال مددها</a>`;
 		$('#rMsg').innerHTML = lastMsg;
 	}
 
@@ -1232,7 +1393,7 @@
 				<div class="tve-row"><button class="tve-btn pri" id="cGo"><i class="ti ti-arrows-diff"></i>قارن</button><button class="tve-btn" id="cStop" hidden><i class="ti ti-player-stop"></i>إيقاف</button></div>
 				<div class="tvi-prog"><div class="bar"><span id="cBar"></span></div><p class="hint" id="cMsg"></p></div>
 			</div></div>
-			<div id="cOut"></div><div id="itReview"></div>`;
+			<div id="cOut"></div><div id="itFiles"></div><div id="itReview"></div>`;
 		let tgJson = null, stop = false, rows = [], show = { miss: true, maybe: true, have: false, text: false };
 		$('#cTgFile').onchange = async e => {
 			const f = e.target.files[0]; if (!f) return;
@@ -1246,8 +1407,8 @@
 		async function siteIndex() {
 			const r = await api({ path: '/tawhed/v1/channels/site-index' });
 			const yt = new Map(), files = new Map(), titles = [];
-			for (const [type, title, id, file, link] of r.items) {
-				const it = { type, title, link };
+			for (const [type, title, id, file, link, pid, copy] of r.items) {
+				const it = { type, title, link, id: pid, yt: id, copy };
 				if (id) yt.set(id, it);
 				if (file) files.set(baseName(file), it);
 				if (title) titles.push([norm(title), it]);
@@ -1257,8 +1418,9 @@
 		// A title that may be on the site: the same, or one inside the other (long enough not to match by chance).
 		function titleMatch(text, idx) {
 			const n = norm(String(text || '').split('\n').find(l => l.trim()) || '').slice(0, 160);
-			if (n.length < 8) return null;
-			const hit = idx.titles.find(([t]) => t === n) || idx.titles.find(([t]) => t.length >= 12 && (n.includes(t) || t.includes(n)));
+			// A short title («عقد الشيطان»), written on the channel with the sheikh after it: one part of the line is the whole title.
+			const parts = String(text || '').split('\n').filter(l => l.trim()).slice(0, 1).flatMap(l => l.split(/\s[-–—|:]+\s|[|(){}\[\]]/)).map(plain).filter(p => p.length >= 5 && p.includes(' '));
+			const hit = (n.length >= 5 && idx.titles.find(([t]) => t === n)) || (n.length >= 8 && idx.titles.find(([t]) => t.length >= 12 && (n.includes(t) || t.includes(n)))) || idx.titles.find(([t]) => t.length < 12 && parts.includes(plain(t)));
 			return hit ? hit[1] : null;
 		}
 
@@ -1322,6 +1484,9 @@
 
 		// The YouTube videos that can be added, among those the filters show.
 		const pickable = () => rows.filter(r => r.src === 'yt' && r.status !== 'have' && show[r.status]);
+		// What can be ticked: a YouTube video not on the site, a Telegram file not on the site, and a YouTube video on the site that has no copy yet.
+		const canCopy = r => r.src === 'yt' && r.status === 'have' && r.site && r.site.type === 'tawhed_video' && r.site.yt === r.id && !r.site.copy;
+		const canAdd = r => r.status === 'have' ? canCopy(r) : r.src === 'yt' || (['audio', 'video', 'file'].includes(r.kind) && !r.textOnly);
 		function paint(notes) {
 			const vis = rows.filter(r => show[r.status] && (show.text || !r.textOnly));
 			const count = (src, st) => rows.filter(r => r.src === src && (!st || r.status === st) && !r.textOnly).length;
@@ -1331,9 +1496,9 @@
 				${notes.map(n => `<div class="tve-notice ${n[0]}"><i class="ti ti-${n[0] === 'bad' ? 'alert-circle' : 'info-circle'}"></i>${n[1]}</div>`).join('')}
 				<div class="tvc-sum">${['yt', 'tg'].filter(s => rows.some(r => r.src === s)).map(s => `<div><b><i class="ti ti-brand-${s === 'yt' ? 'youtube' : 'telegram'}"></i>${s === 'yt' ? 'يوتيوب' : 'تليجرام'}</b><span>${count(s)} في المدة</span><span class="bad">${count(s, 'miss')} ليس في الموقع</span><span class="warn">${count(s, 'maybe')} ربما</span><span class="done">${count(s, 'have')} في الموقع</span></div>`).join('')}</div>
 				<div class="tve-row tvc-filters">${[['miss', 'ليس في الموقع'], ['maybe', 'ربما في الموقع'], ['have', 'في الموقع'], ['text', 'المنشورات النصية']].map(([k, l]) => `<label class="tve-toggle"><input type="checkbox" data-show="${k}"${show[k] ? ' checked' : ''}> ${l}</label>`).join('')}
-					${rows.some(r => r.src === 'yt' && r.status !== 'have') ? `<button class="tve-btn pri" id="cAdd"><i class="ti ti-playlist-add"></i>إضافة فيديوهات يوتيوب المحددة (<span id="cAddN">${rows.filter(r => r.add).length}</span>)</button><button class="tve-btn" id="cAddAll"><i class="ti ti-${pickable().every(r => r.add) ? 'square-off' : 'checks'}"></i>${pickable().every(r => r.add) ? 'إلغاء تحديد الكل' : 'تحديد الكل'}</button>` : ''}<button class="tve-btn" id="cCopy"><i class="ti ti-copy"></i>نسخ روابط ما ليس في الموقع</button><button class="tve-btn" id="cCsv"><i class="ti ti-download"></i>تنزيل الجدول (CSV)</button></div>
+					${rows.some(canAdd) ? `<button class="tve-btn pri" id="cAdd"><i class="ti ti-playlist-add"></i>إضافة المحدد (<span id="cAddN">${rows.filter(r => r.add).length}</span>)</button><button class="tve-btn" id="cAddAll"><i class="ti ti-${pickable().every(r => r.add) ? 'square-off' : 'checks'}"></i>${pickable().every(r => r.add) ? 'إلغاء تحديد الكل' : 'تحديد الكل'}</button>` : ''}<button class="tve-btn" id="cCopy"><i class="ti ti-copy"></i>نسخ روابط ما ليس في الموقع</button><button class="tve-btn" id="cCsv"><i class="ti ti-download"></i>تنزيل الجدول (CSV)</button></div>
 				<div class="tvi-tablewrap"><table class="tvi-table tvc-table"><thead><tr><th></th><th>المصدر</th><th>التاريخ</th><th>العنوان</th><th>النوع</th><th>الحالة</th></tr></thead><tbody>
-				${vis.length ? vis.map(r => `<tr><td>${r.src === 'yt' && r.status !== 'have' ? `<input type="checkbox" data-add="${rows.indexOf(r)}"${r.add ? ' checked' : ''} aria-label="إضافته إلى الموقع">` : ''}</td><td><i class="ti ti-brand-${r.src === 'yt' ? 'youtube' : 'telegram'}"></i></td><td class="d">${showDate(r.date)}</td>
+				${vis.length ? vis.map(r => `<tr><td>${canAdd(r) ? `<input type="checkbox" data-add="${rows.indexOf(r)}"${r.add ? ' checked' : ''} aria-label="${r.status === 'have' ? 'إضافة نسخة على المساحة' : 'إضافته إلى الموقع'}"${r.status === 'have' ? ' title="موجود في الموقع: تُضاف له نسخة على المساحة"' : ''}>` : ''}</td><td><i class="ti ti-brand-${r.src === 'yt' ? 'youtube' : 'telegram'}"></i></td><td class="d">${showDate(r.date)}</td>
 					<td class="t"><a href="${esc(r.link)}" target="_blank" rel="noopener">${esc(r.title.slice(0, 140))}</a>${r.files && r.files[0] && r.files[0] !== r.title ? `<small dir="auto">${esc(r.files[0])}</small>` : ''}</td>
 					<td>${r.src === 'yt' ? 'فيديو' + (r.dur ? ` <small dir="ltr">${esc(r.dur)}</small>` : '') : KIND[r.kind] || ''}</td>
 					<td><span class="tvi-iss ${ST[r.status][0]}">${ST[r.status][1]}</span>${r.site ? `<a class="tvc-site" href="${esc(r.site.link)}" target="_blank" rel="noopener">${esc(r.site.title.slice(0, 60))}</a>` : ''}</td></tr>`).join('') : '<tr><td colspan="6" class="tvi-empty">لا شيء بهذه الاختيارات.</td></tr>'}
@@ -1359,11 +1524,14 @@
 		// before «إنشاء المواد المحددة» (owner's request, 11 Dec 2026).
 		const bestThumb = id => new Promise(res => { const i = new Image(); i.onload = () => res(i.naturalWidth > 120 ? i.src : `https://i.ytimg.com/vi/${id}/hqdefault.jpg`); i.onerror = () => res(`https://i.ytimg.com/vi/${id}/hqdefault.jpg`); i.src = `https://i.ytimg.com/vi/${id}/maxresdefault.jpg`; });
 		async function addVideos(list) {
-			if (!list.length) return;
+			if (!list.length || creating) return; // files being moved now: that run ends first
 			const sec = SEC.video ? 'video' : '';
 			$('#cAdd').disabled = true;
 			const out = [];
-			for (const [k, v] of list.entries()) {
+			for (let [k, v] of list.entries()) {
+				if (v.status === 'have') { out.push({ title: v.site.title, srcTitle: v.title, url: v.link, section: 'video', order: '', attachTo: { id: v.site.id, type: v.site.type }, show: 'backup', checked: true }); continue; }
+				if (v.src === 'tg' && !(v.yt || []).length) { out.push({ title: noExt(v.title), srcTitle: v.title, names: v.files, url: '', section: { audio: 'audio', video: 'video' }[v.kind] && SEC[v.kind] ? v.kind : '', sheikh: '', series: '', order: '', cat: '', date: v.date || '', desc: '', show: 'backup', checked: true }); continue; }
+				if (v.src === 'tg') v = Object.assign({}, v, { id: v.yt[0], link: 'https://www.youtube.com/watch?v=' + v.yt[0] }); // a post with a YouTube link: that video
 				msg(`تجهيز ${k + 1} من ${list.length}: ${v.title}`); bar((k + 1) / list.length);
 				let title = v.title, sheikh = '';
 				try {
@@ -1372,13 +1540,13 @@
 					const s = r.sheikh_id && D.sheikhs.find(x => x.id === +r.sheikh_id);
 					if (s) sheikh = (s.dr ? 'د/ ' : '') + s.name;
 				} catch (_) {}
-				out.push({ title, url: v.link, section: sec, sheikh, series: '', order: '', cat: '', date: v.date || '', desc: '', dur: v.dur || '', thumb: await bestThumb(v.id), checked: true });
+				out.push({ title, srcTitle: v.title, names: v.files || [], show: 'backup', url: v.link, section: sec, sheikh, series: '', order: '', cat: '', date: v.date || '', desc: '', dur: v.dur || '', thumb: await bestThumb(v.id), checked: true });
 			}
-			try { const ex = new Set((await api({ path: '/tawhed/v1/import/existing', method: 'POST', data: { urls: out.map(r => r.url) } })).existing); out.forEach(r => { if (ex.has(r.url)) { r.existing = true; r.checked = false; } }); } catch (_) {}
-			msg(`جُهّز ${out.length} فيديو: راجعها في الجدول تحت، ثم «إنشاء المواد المحددة».`);
+			try { const ex = new Set((await api({ path: '/tawhed/v1/import/existing', method: 'POST', data: { urls: out.filter(r => r.url).map(r => r.url) } })).existing); out.forEach(r => { if (!r.attachTo && r.url && ex.has(r.url)) { r.existing = true; r.checked = false; } }); } catch (_) {}
+			msg(`جُهّز ${out.length}: راجعها في الجدول تحت، ثم «إنشاء المواد المحددة».`);
 			$('#cAdd').disabled = false;
-			reviewGrid(out, 'فيديوهات من يوتيوب');
-			$('#itReview').scrollIntoView({ behavior: 'smooth', block: 'start' });
+			reviewGrid(out, 'المواد المختارة', filesCard($('#itFiles')));
+			$('#itFiles').scrollIntoView({ behavior: 'smooth', block: 'start' });
 		}
 
 		$('#cStop').onclick = () => { stop = true; msg('جارٍ الإيقاف…'); };

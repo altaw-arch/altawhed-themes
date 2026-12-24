@@ -5,12 +5,13 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAWHED_VERSION', '0.2.90' ); // raise with every release so browsers fetch the new files
+define( 'TAWHED_VERSION', '0.2.91' ); // raise with every release so browsers fetch the new files
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
 require TAWHED_DIR . '/inc/msh.php';
 require TAWHED_DIR . '/inc/content-model.php';
+require TAWHED_DIR . '/inc/video-backup.php'; // a YouTube video's copy on the storage
 require TAWHED_DIR . '/inc/numbers.php'; // «أرقام العرض»
 require TAWHED_DIR . '/inc/seasons.php'; // «ملفات المواسم»
 require TAWHED_DIR . '/inc/counters.php'; // the footer's counters

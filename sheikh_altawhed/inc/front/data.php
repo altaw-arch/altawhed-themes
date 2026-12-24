@@ -258,11 +258,11 @@ function tawhed_front_build() {
 	$videos      = array();
 	$video_posts = tawhed_front_query( 'tawhed_video' );
 	foreach ( $video_posts as $p ) {
-		$kind     = $meta( $p->ID, 'tawhed_media_kind' );
+		$src      = tawhed_video_source( $p->ID );
 		$videos[] = array(
 			'id'      => 'v' . $p->ID,
-			'yt'      => 'youtube' === $kind ? tawhed_safe_yt( $meta( $p->ID, 'tawhed_youtube_id' ) ) : null,
-			'file'    => 'youtube' === $kind ? null : $murl( $p->ID ),
+			'yt'      => $src['yt'],
+			'file'    => $src['file'],
 			'title'   => tawhed_data_title( $p ),
 			'sheikh'  => $who( $p->ID ),
 			'sheikhs' => $who_all( $p->ID ),
@@ -277,6 +277,9 @@ function tawhed_front_build() {
 			'desc'    => tawhed_plain_text( $p->post_content, $p->post_title ),
 			'attach'  => $attach( $p->ID ),
 		);
+		if ( $src['alt'] ) {
+			$videos[ count( $videos ) - 1 ]['alt'] = $src['alt']; // its copy on the storage, should YouTube not play it
+		}
 	}
 
 	// Books.
@@ -400,11 +403,14 @@ function tawhed_front_build() {
 				$l['url'] = get_permalink( $p );
 			} else {
 				$l['vp'] = $p->ID; // the post of its video: a watched lesson is counted there (views.js)
-				$kind    = $meta( $p->ID, 'tawhed_media_kind' );
-				if ( 'youtube' === $kind ) {
-					$l['yt'] = tawhed_safe_yt( $meta( $p->ID, 'tawhed_youtube_id' ) );
+				$src     = tawhed_video_source( $p->ID );
+				if ( null !== $src['yt'] ) {
+					$l['yt'] = $src['yt'];
 				} else {
-					$l['file'] = $murl( $p->ID );
+					$l['file'] = $src['file'];
+				}
+				if ( $src['alt'] ) {
+					$l['alt'] = $src['alt']; // its copy on the storage, should YouTube not play it
 				}
 			}
 			$l['img']        = $l['img'] ?: ( $img( $p->ID ) ?: null );

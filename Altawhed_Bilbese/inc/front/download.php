@@ -85,7 +85,7 @@ add_action(
 			$in    = implode( ',', array_fill( 0, count( $types ), '%s' ) );
 			foreach ( $forms as $f ) {
 				// phpcs:ignore WordPress.DB.DirectDatabaseQuery, WordPress.DB.PreparedSQLPlaceholders
-				if ( $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_status = 'publish' AND p.post_password = '' AND p.post_type IN ($in) AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} r WHERE r.post_id = p.ID AND r.meta_key = 'tawhed_preview_ro' AND r.meta_value = '1' AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} v WHERE v.post_id = p.ID AND v.meta_key = 'tawhed_preview' AND v.meta_value = '1' ) ) AND ( ( m.meta_key = 'tawhed_media_url' AND m.meta_value = %s ) OR ( m.meta_key = 'tawhed_attachments' AND m.meta_value LIKE %s ) ) LIMIT 1", array_merge( $types, array( $f, '%' . $wpdb->esc_like( '"' . $f . '"' ) . '%' ) ) ) ) ) {
+				if ( $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_status = 'publish' AND p.post_password = '' AND p.post_type IN ($in) AND NOT EXISTS ( SELECT 1 FROM {$wpdb->postmeta} r WHERE r.post_id = p.ID AND r.meta_key = 'tawhed_preview_ro' AND r.meta_value = '1' AND EXISTS ( SELECT 1 FROM {$wpdb->postmeta} v WHERE v.post_id = p.ID AND v.meta_key = 'tawhed_preview' AND v.meta_value = '1' ) ) AND ( ( m.meta_key IN ('tawhed_media_url','tawhed_alt_url') AND m.meta_value = %s ) OR ( m.meta_key = 'tawhed_attachments' AND m.meta_value LIKE %s ) ) LIMIT 1", array_merge( $types, array( $f, '%' . $wpdb->esc_like( '"' . $f . '"' ) . '%' ) ) ) ) ) {
 					$url = $f;
 					break;
 				}

@@ -331,6 +331,8 @@ function tawhed_register_content_model() {
 		'tawhed_media_url'    => array( 'string', 'esc_url_raw' ),
 		'tawhed_media_kind'   => array( 'string', 'sanitize_key' ),        // youtube | file | pdf
 		'tawhed_youtube_id'   => array( 'string', 'tawhed_safe_yt' ),
+		'tawhed_alt_url'      => array( 'string', 'tawhed_alt_url' ),      // a YouTube video's copy on the storage (inc/video-backup.php)
+		'tawhed_alt_on'       => array( 'boolean', 'rest_sanitize_boolean' ), // and the copy is what is shown
 		'tawhed_is_short'     => array( 'boolean', 'rest_sanitize_boolean' ),
 		'tawhed_series_order' => array( 'integer', 'absint' ),             // position inside its series
 		'tawhed_duration'     => array( 'integer', 'absint' ),             // seconds
