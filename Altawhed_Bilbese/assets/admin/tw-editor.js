@@ -244,7 +244,7 @@ window.TawhedEditor = (function () {
 			if (c === 'full') { box.classList.toggle('full'); b.classList.toggle('on'); b.querySelector('i').className = 'ti ' + (box.classList.contains('full') ? 'ti-minimize' : 'ti-maximize'); return; }
 			exec(c);
 		});
-		linkBox.querySelector('button').addEventListener('click', () => { const u = linkIn.value.trim(); linkBox.classList.remove('open'); if (!u) { exec('unlink'); return; } if (okUrl(u) || /^www\./i.test(u)) exec('createLink', /^www\./i.test(u) ? 'https://' + u : u); });
+		linkBox.querySelector('button').addEventListener('click', () => { const u = linkIn.value.trim(); linkBox.classList.remove('open'); if (!u) { exec('unlink'); return; } const bare = !okUrl(u) && /^[a-z0-9-]+(\.[a-z0-9-]+)+([\/?#]|$)/i.test(u); if (okUrl(u) || bare) exec('createLink', bare ? 'https://' + u : u); });
 		linkIn.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); linkBox.querySelector('button').click(); } if (e.key === 'Escape') linkBox.classList.remove('open'); });
 		document.addEventListener('mousedown', e => { if (!box.contains(e.target)) { linkBox.classList.remove('open'); box.querySelectorAll('.twe-pop.open').forEach(p => p.classList.remove('open')); } });
 		addEventListener('keydown', e => { if (e.key === 'Escape' && box.classList.contains('full')) bar.querySelector('[data-c="full"]').click(); });

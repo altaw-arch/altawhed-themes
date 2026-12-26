@@ -212,8 +212,8 @@ function show(play) {
   $('mode').querySelectorAll('button').forEach(b => { b.classList.toggle('on', b.dataset.m === mode); b.style.display = (b.dataset.m === 'watch' && !vid(l)) || (b.dataset.m === 'listen' && !l.mp3) ? 'none' : ''; });
   $('pos').textContent = 'الدرس ' + (i + 1) + ' من ' + L.length;
   $('title').textContent = l.t;
-  $('meta').innerHTML = `<span class="mini" data-sheikh="${escS(ser.sheikh)}"></span><span>${S.displayHTML(ser.sheikh)}</span><a class="ser" href="series.html?id=${escS(ser.id)}" title="سلسلة: ${escS(ser.title)}"><i class="ti ti-stack-2" aria-hidden="true"></i>${escS(ser.title)}</a>${TawhedVw(l, mode === 'watch' ? 'v' : 'p', { long: true })}`;
-  if (mode === 'watch' && l.vp) TawhedViews.hit(l.vp); // a play is counted by the player (install.js)
+  $('meta').innerHTML = `<span class="mini" data-sheikh="${escS((l.sheikh || ser.sheikh))}"></span><span>${S.displayHTML((l.sheikh || ser.sheikh))}</span><a class="ser" href="series.html?id=${escS(ser.id)}" title="سلسلة: ${escS(ser.title)}"><i class="ti ti-stack-2" aria-hidden="true"></i>${escS(ser.title)}</a>${TawhedVw(l, mode === 'watch' ? 'v' : 'p', { long: true })}`;
+  if (mode === 'watch' && l.vp) TawhedViews.hit(l.vp); else TawhedViews.leave(); // a play is counted by the player (install.js)
   if (player) { player.destroy(); player = null; }
   if (mode === 'watch') {
     A.pause();
@@ -228,7 +228,7 @@ function show(play) {
     if (play) player.once('ready', () => player.play());
     if (copy && yt) { const mine = player; ['error', 'ready'].forEach(ev => player.on(ev, () => { const e = mine.media && mine.media.error; if (player === mine && L[i] === l && e && [2, 5, 100, 101, 150, 153].includes(+e.code)) { onCopy = l; show(play); } })); } // on «ready» too: YouTube may tell of it before the player listens
   } else {
-    $('view').innerHTML = `<div class="listen"${listenImage(l) ? ` style="--img:${listenImage(l)}"` : ''}><span class="ph" data-sheikh="${escS(ser.sheikh)}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML(ser.sheikh)}</span></div>
+    $('view').innerHTML = `<div class="listen"${listenImage(l) ? ` style="--img:${listenImage(l)}"` : ''}><span class="ph" data-sheikh="${escS((l.sheikh || ser.sheikh))}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML((l.sheikh || ser.sheikh))}</span></div>
       <button class="big" id="big" aria-label="تشغيل"><i class="ti ti-player-play"></i></button></div>`;
     $('big').onclick = () => { const st = A.state(); st.track && st.track.id === l.id ? A.toggle() : A.play(trackOf(l)); };
     if (play) A.play(trackOf(l));
@@ -243,7 +243,7 @@ function listenImage(l) {
   if (l.img || ser.img) return `url('${l.img || ser.img}')`;
   const id = l.yt || (L.find(x => x.yt) || {}).yt;
   if (id) return `url(https://i.ytimg.com/vi/${id}/hqdefault.jpg)`;
-  const p = S.find(ser.sheikh); return p && p.img ? `url('${encodeURI(p.img).replace(/'/g, '%27')}')` : '';
+  const p = S.find((l.sheikh || ser.sheikh)); return p && p.img ? `url('${encodeURI(p.img).replace(/'/g, '%27')}')` : '';
 }
 function paintBig(st) { const b = $('big'), l = L[i]; if (!b || !l) return; b.innerHTML = st.track && st.track.id === l.id && st.playing ? '<i class="ti ti-player-pause"></i>' : '<i class="ti ti-player-play"></i>'; }
 // Audio: move to the next lesson when one ends.

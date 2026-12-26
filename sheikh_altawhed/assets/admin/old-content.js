@@ -57,14 +57,15 @@
 	// One action, repeated until the server says nothing is left.
 	async function run(act, label) {
 		busy = true; paint(); notice('');
-		let n = 0;
+		let n = 0, left = 0;
 		try {
 			for (;;) {
 				const r = await api({ path: '/tawhed/v1/old-content/' + act, method: 'POST' });
-				c = r.counts; n += r.done; paint();
+				c = r.counts; n += r.done; left = r.left; paint();
 				$('#ocProg').textContent = `${label}: ${n}` + (r.left ? ` · بقي ${r.left}` : '');
 				if (!r.left || !r.done) break;
 			}
+			if (left) { notice(`توقف وبقي ${left} لم يتغير. أعد المحاولة.`, 'bad'); busy = false; paint(); return; }
 			$('#ocProg').textContent = act === 'restore' ? `انتهى: الظاهر في الموقع الآن ${c.visible} منشورًا.` : `${label}: ${n} — انتهى.`;
 			M.toast('تم');
 		} catch (e) {

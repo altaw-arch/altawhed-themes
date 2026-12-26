@@ -49,6 +49,7 @@
 		if (D.series) fields.push('baraem_series');
 		const q = new URLSearchParams({ context: 'edit', per_page: 24, page, orderby: 'date', order: 'desc',
 			status: f.status === 'all' ? Object.keys(STATUS).join(',') : f.status, _fields: fields.join(',') });
+		if (page > 1) { q.delete('page'); q.set('offset', items.length); } // after those on screen: an item deleted from them made «المزيد» skip one
 		if (f.search) q.set('search', f.search);
 		if (f.sheikh !== '0') q.set('baraem_sheikh', f.sheikh);
 		if (f.cat !== '0') q.set(D.catTax, f.cat);
@@ -62,12 +63,12 @@
 	async function loadHits(my) {
 		if (page === 1) { hits = A.findTitles(idx.items, f.search, keep).map(it => it[0]); }
 		total = hits.length;
-		const ids = hits.slice((page - 1) * 24, page * 24);
-		const before = page === 1 ? [] : items.slice(0, (page - 1) * 24), by = new Map(idx.items.map(it => [it[0], it]));
+		const from = page === 1 ? 0 : items.length, ids = hits.slice(from, from + 24);
+		const before = items.slice(0, from), by = new Map(idx.items.map(it => [it[0], it]));
 		items = before.concat(ids.map(id => quick(by.get(id)))); paint(); // at once, from the titles; the full cards follow
 		if (!ids.length) return;
 		const q = new URL('http://x' + query()).searchParams;
-		['search', 'page', 'orderby', 'order', 'baraem_sheikh', 'baraem_series', D.catTax].forEach(k => k && q.delete(k));
+		['search', 'page', 'offset', 'orderby', 'order', 'baraem_sheikh', 'baraem_series', D.catTax].forEach(k => k && q.delete(k));
 		q.set('include', ids.join(',')); q.set('orderby', 'include'); q.set('per_page', ids.length);
 		const list = await api({ path: `/wp/v2/${D.type}?` + q });
 		if (my !== seq) return;
@@ -88,7 +89,8 @@
 			items = page === 1 ? list : items.concat(list);
 			paint();
 		} catch (e) {
-			if (my === seq) $('#tvlGrid').innerHTML = `<div class="tvl-empty">تعذّر التحميل: ${esc(e.message || '')}</div>`;
+			if (my === seq && page > 1) { page--; $('#tveNotice').innerHTML = `<div class="tve-notice bad">تعذّر تحميل المزيد: ${esc(e.message || '')}</div>`; }
+			else if (my === seq) $('#tvlGrid').innerHTML = `<div class="tvl-empty">تعذّر التحميل: ${esc(e.message || '')}</div>`;
 		}
 		$('#tvlMore').disabled = false;
 	}
@@ -133,15 +135,17 @@
 			: `<div class="tvl-empty">${filtered ? 'لا نتائج لهذا البحث.' : `لا مواد بعد. <a href="${esc(D.editorUrl)}">${esc(D.add)}</a>.`}</div>`;
 		$('#tvlMore').style.display = items.length < total ? '' : 'none';
 	}
+	$('#tvlGrid').innerHTML = '<div class="tvl-empty">جارٍ التحميل…</div>';
 	$('#tvlMore').addEventListener('click', () => { page++; load(); });
 	$('#tvlGrid').addEventListener('click', async e => {
 		const b = e.target.closest('[data-del]'); if (!b) return;
 		const v = items.find(x => x.id === +b.dataset.del);
-		if (!confirm(`نقل «${(v && (v.title.raw || v.title.rendered)) || ''}» إلى المحذوفات؟ يمكن استرجاعه منها لاحقًا.`)) return;
+		if (!await A.ask({ title: `حذف «${(v && (v.title.raw || v.title.rendered)) || ''}»؟`, text: 'تنتقل إلى المحذوفات، ويمكن استرجاعها منها لاحقًا.', ok: 'حذف', danger: true })) return;
 		b.disabled = true;
 		try {
 			await api({ path: `/wp/v2/${D.type}/${b.dataset.del}`, method: 'DELETE' });
-			items = items.filter(x => x.id !== +b.dataset.del); total--; paint();
+			const id = +b.dataset.del;
+			items = items.filter(x => x.id !== id); hits = hits.filter(x => x !== id); total--; paint(); if (idx) freshIndex();
 		} catch (err) { b.disabled = false; $('#tveNotice').innerHTML = `<div class="tve-notice bad">تعذّر الحذف: ${esc(err.message || '')}</div>`; }
 	});
 	load();

@@ -164,6 +164,10 @@ add_filter(
 			return $reply;
 		}
 		$rel = tawhed_update_latest();
+		if ( $rel && $package !== $rel['package'] && tawhed_update_package_ok( $rel['package'], $rel['version'] ) ) { // a newer one came out since WordPress looked
+			delete_site_transient( 'update_themes' );
+			return new WP_Error( 'tawhed_update_newer', 'صدر إصدار أحدث من القالب؛ أعد فتح صفحة التحديثات ثم حدّث.' );
+		}
 		if ( ! $rel || $package !== $rel['package'] || ! tawhed_update_package_ok( $package, $rel['version'] ) || ! tawhed_update_package_ok( $rel['sig'] ?? '', $rel['version'], '.sig' ) ) {
 			return new WP_Error( 'tawhed_update_source', 'رُفض التحديث: الملف ليس من مستودع تحديثات القالب.' );
 		}
@@ -289,6 +293,12 @@ function tawhed_update_waiting() {
 	);
 }
 
+/** Before the update: asked in the dashboard's own window, or the browser's where its scripts are not loaded. */
+function tawhed_update_ask( $version ) {
+	$q = wp_json_encode( 'تحديث القالب إلى ' . $version . ' الآن؟', JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG );
+	return 'if(!window.TawhedAdmin||!TawhedAdmin.ask)return confirm(' . $q . ');var a=this;TawhedAdmin.ask({title:' . $q . ",icon:'ti-refresh',ok:'تحديث'}).then(function(y){if(y)location.href=a.href});return false";
+}
+
 /** The red button for a bar: '' when nothing waits. $class: the bar's own button class. */
 function tawhed_update_button( $class ) {
 	$w = tawhed_update_waiting();
@@ -307,5 +317,5 @@ function tawhed_update_note() {
 	$news = $w[2] ? ' <a href="' . esc_url( $w[2] ) . '" target="_blank" rel="noopener">ما الجديد</a> ·' : '';
 	return '<div class="tdb-note" style="border-color:#C62828;background:#fdecea;color:#7f1d1d"><i class="ti ti-refresh-alert"></i><span><b>إصدار جديد من القالب: ' . esc_html( $w[0] ) . '</b> (المثبّت ' . esc_html( TAWHED_VERSION ) . '). '
 		. ( $w[3] ? 'سيُثبَّت تلقائيًا خلال ساعات.' : 'التحديث التلقائي غير مفعّل.' ) . $news
-		. ' <a href="' . esc_url( $w[1] ) . '" onclick="return confirm(\'تحديث القالب إلى ' . esc_js( $w[0] ) . ' الآن؟\')"><b>حدّث الآن</b></a></span></div>';
+		. ' <a href="' . esc_url( $w[1] ) . '" onclick="' . esc_attr( tawhed_update_ask( $w[0] ) ) . '"><b>حدّث الآن</b></a></span></div>';
 }

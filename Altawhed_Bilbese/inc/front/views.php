@@ -90,10 +90,31 @@ add_action(
 	}
 );
 
+/**
+ * The same number for the dashboard's lists (owner, 26 Dec 2026), always there, whatever «أرقام العرض» shows on the site:
+ * the field tawhed_vw, given only with context=edit.
+ */
+add_action(
+	'rest_api_init',
+	function () {
+		foreach ( tawhed_sections() as $s ) {
+			register_rest_field(
+				$s['type'],
+				'tawhed_vw',
+				array(
+					'get_callback' => fn( $p ) => array_sum( array_map( fn( $k ) => (int) get_post_meta( $p['id'], $k, true ), array( '_tawhed_views', '_tawhed_plays', '_tawhed_reads' ) ) ),
+					'schema'       => array( 'type' => 'integer', 'context' => array( 'edit' ), 'readonly' => true ),
+				)
+			);
+		}
+	}
+);
+
 /** What assets/site/views.js needs; printed before it. Empty when the counts are not shown (they are still counted). */
 function tawhed_views_config() {
 	return array(
 		'count' => rest_url( 'tawhed/v1/count-media' ),
+		'book'  => rest_url( 'tawhed/v1/count' ), // reads and downloads of books and issues
 		'url'   => tawhed_num( 'view_on' ) ? rest_url( 'tawhed/v1/views' ) : '',
 		'min'   => tawhed_num( 'view_min' ),
 	);

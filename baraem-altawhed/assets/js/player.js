@@ -79,7 +79,7 @@
 		var last = 0;
 		player.on('timeupdate', function () {
 			var t = player.currentTime;
-			if (Math.abs(t - last) > 3) { last = t; store.set(key, t); }
+			if (Math.abs(t - last) > 3) { last = t; if (player.duration && t > player.duration - 15) { store.del(key); } else { store.set(key, t); } } // the closing song is not a place to go back to
 		});
 		player.on('ended', function () { store.del(key); });
 		// One player at a time.

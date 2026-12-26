@@ -644,6 +644,10 @@ function tawhed_xfer_piece( WP_REST_Request $req ) {
 		}
 	} elseif ( ! $fs->write_at( $tmp, $part, $offset ) ) {
 		$why = $fs->write_error;
+		// Not a refusal to add: a full disk here, or a connection cut in the middle. What is there stays, and it is tried again.
+		if ( $offset > 0 && ( ! $fs->is_remote() || $fs->size( $part ) !== $offset ) ) {
+			return $fail( 'تعذّرت الكتابة: ' . ( $why ?: 'سبب غير معروف' ), 500 );
+		}
 		if ( $offset > 0 ) {
 			// The server refuses adding to a file: from now on this account's files are gathered here first; this file
 			// starts again (its first piece, on the server, goes).

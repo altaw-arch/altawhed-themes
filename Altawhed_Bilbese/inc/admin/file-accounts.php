@@ -674,10 +674,53 @@ function tawhed_files_moved( $fs, $path, $to, WP_REST_Request $req, $fail ) {
 		$old  = tawhed_relink_account_url( $root, $path );
 		$new  = tawhed_relink_account_url( $root, $to );
 		if ( '' !== $old && '' !== $new ) {
-			list( $n ) = tawhed_relink_apply( $old, $new, $dir, 'نقل أو إعادة تسمية في «الملفات»' );
+			list( $n ) = tawhed_relink_all( $old, $new, $dir, 'نقل أو إعادة تسمية في «الملفات»' );
 		}
 	}
+	tawhed_files_library( (string) $req['root'], $path, $to, $dir );
 	return rest_ensure_response( array( 'path' => $to, 'relinked' => $n ) );
+}
+
+/**
+ * «الوسائط» follows what is done to a file or folder of the site's own in «الملفات»: its entries move with it ($to), or
+ * go with it ($to null). Before, the picker kept offering pictures that were not there any more.
+ */
+function tawhed_files_library( $root, $path, $to, $dir ) {
+	if ( '' !== $root ) {
+		return;
+	}
+	global $wpdb;
+	list( $base ) = tawhed_upload_base();
+	$base = wp_normalize_path( $base );
+	$url  = tawhed_relink_account_url( '', $path );
+	$ids  = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type = 'attachment' AND ( guid = %s OR guid LIKE %s )", $url, $wpdb->esc_like( $url . '/' ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	foreach ( (array) $ids as $id ) {
+		$id = (int) $id;
+		if ( null === $to ) {
+			wp_delete_attachment( $id, true );
+			continue;
+		}
+		$file = wp_normalize_path( (string) get_attached_file( $id, true ) );
+		$was  = $base . '/' . $path;
+		if ( $file !== $was && 0 !== strpos( $file, $was . '/' ) ) {
+			continue;
+		}
+		$now = $base . '/' . $to . substr( $file, strlen( $was ) );
+		update_attached_file( $id, $now );
+		$wpdb->update( $wpdb->posts, array( 'guid' => tawhed_relink_account_url( '', $to ) . substr( (string) get_post_field( 'guid', $id, 'raw' ), strlen( $url ) ) ), array( 'ID' => $id ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		clean_post_cache( $id );
+		$meta = wp_get_attachment_metadata( $id, true );
+		if ( ! $dir && wp_attachment_is_image( $id ) ) { // its small sizes stayed where it was: made again beside it
+			require_once ABSPATH . 'wp-admin/includes/image.php';
+			$meta = wp_generate_attachment_metadata( $id, $now );
+		} elseif ( is_array( $meta ) && ! empty( $meta['file'] ) ) {
+			$meta['file'] = _wp_relative_upload_path( $now );
+		}
+		if ( is_array( $meta ) ) {
+			wp_update_attachment_metadata( $id, $meta );
+		}
+	}
+	delete_transient( 'tawhed_media_usage' );
 }
 
 /** The password of a remote account, from the request (never stored). */
@@ -850,11 +893,14 @@ add_action(
 		);
 		$op(
 			'delete',
-			function ( $fs, $path ) {
+			function ( $fs, $path, $req ) {
 				// For good (no hidden trash: owner's request, 10 Dec 2026).
 				$r = $fs->remove( $path );
 				if ( 'code' === $r ) {
 					return new WP_Error( 'tawhed_files', 'هذا المجلد فيه ملفات برمجية، فلا يُحذف من هنا', array( 'status' => 403 ) );
+				}
+				if ( true === $r ) {
+					tawhed_files_library( (string) $req['root'], $path, null, false );
 				}
 				return true === $r ? rest_ensure_response( array( 'ok' => true ) ) : new WP_Error( 'tawhed_files', 'تعذّر الحذف', array( 'status' => 500 ) );
 			}

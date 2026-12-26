@@ -10,7 +10,7 @@
 	const $ = s => root.querySelector(s);
 	const accName = id => (D.accounts.find(a => a.id === id) || {}).name || 'حساب';
 	const WHERE = { media: 'رابط المادة', alt: 'النسخة الاحتياطية', attach: 'ملف مرفق', content: 'نص المادة', image: 'صورة' };
-	const base = n => decodeURIComponent(String(n).split(/[?#]/)[0].split('/').pop() || '').toLowerCase();
+	const base = n => { const s = String(n).split(/[?#]/)[0].split('/').pop() || ''; try { return decodeURIComponent(s).toLowerCase(); } catch (_) { return s.toLowerCase(); } }; // a bare «%» in a name
 	let log = D.log || [];
 
 	if (!document.getElementById('tvr-css')) {
@@ -41,8 +41,8 @@
 	<p class="hint">رابط كل ملف محفوظ في المواد التي تستعمله. النقل أو إعادة التسمية من شاشة «الملفات» يحدّث روابط المواد وحده. أما ما تنقله ببرنامج FTP (مثل FileZilla) فحدّث روابطه من هنا.</p>
 
 	<section class="tve-card"><h2><i class="ti ti-arrows-exchange"></i>نقلت ملفات أو غيّرت أسماءها ببرنامج FTP</h2><div class="tve-body">
-		<div class="tvr-row" style="margin-top:0"><label><input type="radio" name="rMode" value="path" checked> بالحساب والمسار</label><label><input type="radio" name="rMode" value="url"> برابطين</label>
-			<span style="margin-inline-start:16px"></span><label><input type="radio" name="rDir" value="1" checked> مجلد</label><label><input type="radio" name="rDir" value="0"> ملف واحد</label></div>
+		<div class="tvr-row" style="margin-top:0"><label><input type="radio" name="rMode" value="path" checked> بالحساب والمسار</label><label><input type="radio" name="rMode" value="url"> برابطين</label></div>
+		<div class="tvr-row"><label><input type="radio" name="rDir" value="1" checked> مجلد</label><label><input type="radio" name="rDir" value="0"> ملف واحد</label></div>
 		<div class="tvr-grid" id="rPath" style="margin-top:10px">
 			<label>الحساب<select id="rRoot">${D.accounts.map(a => `<option value="${esc(a.id)}"${a.url ? '' : ' disabled'}>${esc(a.name)}${a.url ? '' : ' (بلا رابط عام)'}</option>`).join('')}</select></label>
 			<label>المسار القديم<input id="rFrom" dir="ltr" placeholder="audio/old-folder"></label>
@@ -158,12 +158,12 @@
 		const prog = $('#cProg'), bar = prog.querySelector('span'), txt = prog.querySelector('small'); prog.hidden = false;
 		// The links, all pages; each link checked once.
 		const items = [];
-		for (let p = 0; !stop; p++) { txt.textContent = 'قراءة روابط المواد…'; let r; try { r = await api({ path: '/tawhed/v1/relink/items?page=' + p }); } catch (_) { break; } items.push(...r.items); if (!r.more) break; }
+		for (let p = 0; !stop; p++) { txt.textContent = 'قراءة روابط المواد…'; let r; try { r = await api({ path: '/tawhed/v1/relink/items?page=' + p }); } catch (e) { txt.textContent = 'تعذّرت قراءة روابط المواد، فلم يُفحص شيء: ' + (e.message || ''); $('#cGo').disabled = false; $('#cStop').hidden = true; return; } items.push(...r.items); if (!r.more) break; }
 		const urls = [...new Set(items.map(x => x.url))];
 		let done = 0, ok = 0, silent = 0;
 		for (let k = 0; k < urls.length && !stop; k += 5) {
 			const part = urls.slice(k, k + 5);
-			let r; try { r = await api({ path: '/tawhed/v1/relink/check', method: 'POST', data: { urls: part } }); } catch (_) { done += part.length; continue; }
+			let r; try { r = await api({ path: '/tawhed/v1/relink/check', method: 'POST', data: { urls: part } }); } catch (_) { done += part.length; silent += part.length; continue; }
 			for (const c of r.items) {
 				if (c.state === 'account') { // in one of the accounts: asked of the account itself (is the file there?)
 					try { const h = await F.callAt(c.root, { path: '/tawhed/v1/relink/exists', method: 'POST', data: { root: c.root, rels: [c.rel] } }, accName(c.root)); c.state = h.have[c.rel] ? 'ok' : 'missing'; }

@@ -465,7 +465,7 @@ function tawhed_front_build() {
 		}
 		$series[] = array(
 			'id'      => (string) $t->term_id,
-			'title'   => $t->name,
+			'title'   => str_replace( '&amp;', '&', $t->name ), // the pages escape it themselves
 			'sheikh'  => $sheikh,
 			'topic'   => (string) get_term_meta( $t->term_id, 'tawhed_topic', true ),
 			'desc'    => $t->description,

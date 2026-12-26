@@ -1,7 +1,7 @@
 <?php
 /**
- * How many times a book or a magazine issue was read (its reader opened) and downloaded, counted from zero.
- * POST tawhed/v1/count { id, kind: read | download, v }. One count per device, item and kind every 12 hours, crawlers
+ * How many times a book or a magazine issue was read (its page opened for 5 seconds, or its reader) and downloaded, counted
+ * from zero. POST tawhed/v1/count { id, kind: read | download, v } → { ok, id, n: its number now }. One count per device, item and kind every 12 hours, crawlers
  * left out: tawhed_count_once(), which counts the views and plays too (inc/front/picks.php).
  * Kept in post meta _tawhed_reads / _tawhed_downloads (not «tawhed_…», so counting never rebuilds the site's data file).
  */
@@ -112,7 +112,7 @@ add_action(
 						return new WP_Error( 'tawhed_count', 'مادة غير معروفة', array( 'status' => 404 ) );
 					}
 					tawhed_count_once( $id, $req['kind'], $req['v'] );
-					return rest_ensure_response( array( 'ok' => true ) );
+					return rest_ensure_response( array( 'ok' => true, 'id' => $id, 'n' => tawhed_count_of( $id, $req['kind'] ) ) ); // for the page to show at once (views.js)
 				},
 			)
 		);

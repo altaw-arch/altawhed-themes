@@ -19,10 +19,13 @@ window.TawhedViews = (() => {
   const n = had.n, asked = new Set();
 
   // An item's posts: a lesson has its audio and its video (p: [..]); others one (p, or the number in «v12», «a12», «r12»).
-  function ids(x) {
+  function ids(x, kind) {
     if (!x) return [];
     const l = Array.isArray(x.p) ? x.p : x.p ? [x.p] : /^[var]\d+$/.test(x.id || '') ? [x.id.slice(1)] : [];
-    return l.map(Number).filter(i => i > 0);
+    // Listens are its audio's and views its video's (owner, 26 Dec 2026): added together, a lesson watched once and
+    // played once said «استماعان».
+    const of = x.vp && l.length > 1 ? l.filter(i => (+i === +x.vp) === (kind === 'v')) : l;
+    return (of.length ? of : l).map(Number).filter(i => i > 0);
   }
   // An item this visitor opened has been opened once at least, though its number was asked for before the visit was counted.
   const sum = l => l.reduce((s, i) => s + (n[i] || (C.count && get('tawhed-cnt-view-' + i) ? 1 : 0)), 0);
@@ -33,7 +36,7 @@ window.TawhedViews = (() => {
   const words = (v, k) => { const w = WORD[k] || WORD.v; return !v ? NONE[k] || NONE.v : v === 1 ? w[0] : v === 2 ? w[1] : num(v) + ' ' + (v % 100 >= 3 && v % 100 <= 10 ? w[2] : w[3]); };
 
   function tag(x, kind = 'v', o = {}) {
-    const l = on ? ids(x) : [];
+    const l = on ? ids(x, kind) : [];
     return l.length ? `<span class="vw${o.cls ? ' ' + o.cls : ''}" data-vw="${l.join(',')}" data-k="${kind}"${o.long ? ' data-long' : ''} hidden></span>` : '';
   }
   function paint(el) {
@@ -52,7 +55,7 @@ window.TawhedViews = (() => {
   const later = () => { if (!timer) timer = setTimeout(scan, 150); };
   function scan() {
     timer = 0;
-    document.querySelectorAll('.vw[data-hit]').forEach(el => { const id = +el.dataset.hit; el.removeAttribute('data-hit'); hit(id); });
+    document.querySelectorAll('.vw[data-hit]').forEach(el => { const id = +el.dataset.hit; el.removeAttribute('data-hit'); hit(id, el.dataset.hitK); });
     if (!on) return;
     const wait = [...document.querySelectorAll('.vw[data-vw]:not([data-ok])')], need = new Set();
     wait.forEach(el => {
@@ -74,17 +77,30 @@ window.TawhedViews = (() => {
     put(KEEP, JSON.stringify({ at: had.at, n: k.length > 3000 ? {} : n }));
   }
 
-  function hit(id) {
+  // now: at once, not after the 5 seconds (a book's reader opened).
+  function hit(id, kind = 'view', at = false) {
     if (!C.count || !id) return;
     const mark = 'tawhed-cnt-view-' + id;
-    if (get(mark) || (now && now.id === id)) return;
-    leave();
+    if (now && now.id === id && !at) return;
+    leave(); // the item before is not in view any more, whether this one is counted or was
+    if (get(mark)) return;
+    const count = () => { leave(); put(mark, '1'); send({ kind, id }); };
+    if (at) { count(); return; }
     // Five seconds with the page in front of the visitor: opened and left at once, or in a tab behind, is not a view.
     let s = 0;
-    now = { id, t: setInterval(() => { if (document.hidden || ++s < 5) return; leave(); put(mark, '1'); send({ kind: 'view', id }); }, 1000) };
+    now = { id, t: setInterval(() => { if (document.hidden || ++s < 5) return; count(); }, 1000) };
   }
   let now = null;
   const leave = () => { if (now) clearInterval(now.t); now = null; };
+  // A book's page: its reader opened is a reading, its file downloaded a download (once a visit; the server: once in 12 hours).
+  document.addEventListener('click', e => {
+    const b = document.querySelector('[data-book]'), id = b ? +b.dataset.book : 0;
+    if (!id || !e.target.closest) return;
+    if (e.target.closest('[data-read]')) { hit(id, 'read', true); return; }
+    const mark = 'tawhed-cnt-download-' + id;
+    if (!e.target.closest('a[download]') || get(mark)) return;
+    put(mark, '1'); send({ kind: 'download', id });
+  });
   addEventListener('tawhed:leave', leave);
 
   // A random number kept in this browser, so that two devices of one house are two visitors. It says nothing about them.
@@ -100,9 +116,11 @@ window.TawhedViews = (() => {
   // A request that failed is sent again after 4 and 12 seconds; the server never counts it twice.
   function send(data, tries = 0) {
     if (!C.count) return;
-    fetch(C.count, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ v: dev() }, data)), keepalive: true })
+    fetch(data.kind === 'read' || data.kind === 'download' ? C.book : C.count, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ v: dev() }, data)), keepalive: true })
       .then(r => r.ok ? r.json() : r.status < 500 ? null : Promise.reject()).then(d => {
-        if (!on || !d || !d.id || !d.n) return;
+        if (!d || !d.id || !d.n) return;
+        document.querySelectorAll(`[data-n-${data.kind}="${+d.id}"]`).forEach(el => { el.textContent = num(+d.n); }); // the book's own figures
+        if (!on || data.kind === 'download') return;
         n[d.id] = d.n; keep();
         document.querySelectorAll('.vw[data-ok]').forEach(el => { if (el.dataset.vw.split(',').includes(String(d.id))) paint(el); });
       }).catch(() => { if (tries < 2) setTimeout(() => send(data, tries + 1), tries ? 12000 : 4000); });
@@ -138,6 +156,6 @@ html[data-scheme="dark"] .vw:not([data-long]){background:rgba(255,255,255,.08);c
   });
   new MutationObserver(later).observe(document.documentElement, { childList: true, subtree: true });
   later();
-  return { on, tag, hit, send, dev, load, of: x => sum(ids(x)) };
+  return { on, tag, hit, leave, send, dev, load, of: x => sum(ids(x, x && x.mp3 ? 'p' : 'v')) };
 })();
 window.TawhedVw = window.TawhedViews.tag;

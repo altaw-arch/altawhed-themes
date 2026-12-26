@@ -577,29 +577,37 @@
 	}
 
 	// ---------- Series: order, and a preview of the series playlist (audio and video together) ----------
-	let seriesItemsList = [];
+	let seriesItemsList = [], plSeq = 0;
 	async function loadPlaylist(setOrderToEnd) {
 		if (!D.series) return;
+		const my = ++plSeq; // another series chosen meanwhile: this answer is dropped
 		const wrap = $('#tveOrderWrap');
 		if (!state.series) { wrap.style.display = 'none'; return; }
 		wrap.style.display = 'grid';
 		$('#tvePl').innerHTML = '<li>جارٍ التحميل…</li>';
-		const q = `?tawhed_series=${state.series}&per_page=100&status=publish,draft,pending,future&context=edit&_fields=id,title,meta,type`;
+		const q = `?tawhed_series=${state.series}&per_page=100&status=publish,draft,pending,future,private&context=edit&_fields=id,title,meta,type`;
 		try {
-			const lists = await Promise.all(['tawhed_video', 'tawhed_audio'].map(t => api({ path: `/wp/v2/${t}${q}` }).catch(() => [])));
+			// Every page of it: a series of 130 gave its new lesson the number 101.
+			const all = async t => { const o = []; for (let n = 1; ; n++) { const r = await api({ path: `/wp/v2/${t}${q}&page=${n}`, parse: false }); o.push(...await r.json()); if (n >= (+r.headers.get('X-WP-TotalPages') || 1)) return o; } };
+			const lists = await Promise.all(['tawhed_video', 'tawhed_audio'].map(all));
+			if (my !== plSeq) return;
 			seriesItemsList = lists.flat().filter(x => !(x.id === state.id && x.type === D.type))
 				.map(x => ({ t: x.title.raw || x.title.rendered, n: +(x.meta && x.meta.tawhed_series_order) || 0, video: x.type === 'tawhed_video' }))
 				.sort((a, b) => (a.n || 1e9) - (b.n || 1e9));
-		} catch (e) { seriesItemsList = []; }
-		if (setOrderToEnd) { state.order = seriesItemsList.length + 1; $('#tveOrder').value = state.order; }
+		} catch (e) { // not known: no number is guessed
+			if (my !== plSeq) return;
+			seriesItemsList = []; if (setOrderToEnd) { state.order = 0; $('#tveOrder').value = ''; }
+			$('#tvePl').innerHTML = '<li>تعذّرت قراءة دروس السلسلة. اكتب رقم الدرس بنفسك.</li>'; return;
+		}
+		if (setOrderToEnd) { state.order = Math.max(seriesItemsList.length, ...seriesItemsList.map(x => x.n)) + 1; $('#tveOrder').value = state.order; }
 		paintPlaylist();
 	}
 	function paintPlaylist() {
-		const list = seriesItemsList.slice(), pos = Math.min(Math.max(1, state.order || 1), list.length + 1);
+		const list = seriesItemsList.slice(), pos = state.order ? Math.min(state.order, list.length + 1) : list.length + 1; // no number: at the end, as on the site
 		list.splice(pos - 1, 0, { me: true, t: state.title || 'هذه المادة', video: MEDIA === 'video' });
 		$('#tvePl').innerHTML = list.map((x, i) => `<li class="${x.me ? 'me' : ''}"><span class="n">${i + 1}</span><span class="t">${esc(x.t)}</span><i class="ti ${x.video ? 'ti-video' : 'ti-headphones'}"></i></li>`).join('');
 	}
-	$('#tveOrder') && $('#tveOrder').addEventListener('input', e => { state.order = Math.max(1, Math.round(+e.target.value || 1)); paintPlaylist(); touch(); });
+	$('#tveOrder') && $('#tveOrder').addEventListener('input', e => { state.order = Math.max(0, Math.round(+e.target.value || 0)); paintPlaylist(); touch(); });
 
 	// ---------- Image: the item's designed image; the automatic one (YouTube / frame / PDF cover) is only a fallback ----------
 	function paintImage() {
@@ -627,8 +635,8 @@
 	}
 	if (D.attach) {
 		$('#tveAttLib').addEventListener('click', () => pickMedia({ title: 'إرفاق ملف' }, a => { state.attachments.push({ title: a.title || a.filename, url: a.url }); paintAtt(); touch(); }));
-		$('#tveAttUrl').addEventListener('click', () => {
-			const url = (prompt('رابط المرفق:') || '').trim(); if (!/^https?:\/\//i.test(url)) return;
+		$('#tveAttUrl').addEventListener('click', async () => {
+			const url = await TawhedAdmin.ask({ title: 'مرفق برابط', icon: 'ti-link', ok: 'إضافة', input: { label: 'رابط الملف', dir: 'ltr', check: v => /^https?:\/\/\S+$/i.test(v) ? '' : 'اكتب رابطًا كاملًا يبدأ بـ https://' } }); if (!url) return;
 			state.attachments.push({ title: titleFromFile(url), url }); paintAtt(); touch();
 		});
 		$('#tveAtt').addEventListener('input', e => { const i = e.target.dataset.attTitle; if (i != null) { state.attachments[+i].title = e.target.value; touch(); } });
@@ -707,9 +715,10 @@
 		// «تاريخ النشر» (owner, 13 Dec 2026): a date chosen here wins; a coming one makes WordPress keep it «مجدول» until then.
 		if (state.when && state.when !== state.whenLoaded) body.date = state.when + ':00';
 		else if (!state.when && state.whenLoaded) body.date = nowSite() + ':00'; // emptied: now (a scheduled item is published now)
+		state.dirty = false; // what is written while it is being saved marks it again
 		try {
 			const r = await api({ path: `/wp/v2/${D.type}` + (state.id ? '/' + state.id : ''), method: 'POST', data: body });
-			state.id = r.id; state.status = r.status; state.dirty = false; state.linkUrl = r.link;
+			state.id = r.id; state.status = r.status; state.linkUrl = r.link;
 			// The saved date shows only for a published or scheduled item (a draft's is the moment it was saved, not a choice).
 			if (r.status === 'publish' || r.status === 'future') state.when = String(r.date || '').slice(0, 16);
 			state.whenLoaded = state.when; $('#tveWhen').value = state.when; paintPubWhen();
@@ -719,6 +728,7 @@
 			const filesNote = await saveFiles();
 			notice((r.status === 'publish' ? `نُشر${filesNote}. <a href="${esc(r.link)}" target="_blank">عرضه في الموقع</a> · <a href="${esc(D.editorUrl)}">${esc(D.add)}</a>` : `حُفظت المسودة${filesNote}.`) + imageWarning, imageWarning ? 'bad' : 'ok');
 		} catch (e) {
+			state.dirty = true;
 			notice('تعذّر الحفظ: ' + esc(e.message || ''), 'bad');
 		}
 		buttons.forEach(b => b.disabled = false);
@@ -792,7 +802,7 @@
 				status: p.status, title: p.title.raw, link: m.tawhed_media_url || '', isShort: !!m.tawhed_is_short,
 				when: p.date && (p.status !== 'draft' || p.date_gmt) ? String(p.date).slice(0, 16) : '', whenLoaded: p.date && (p.status !== 'draft' || p.date_gmt) ? String(p.date).slice(0, 16) : '',
 				sheikhs: (p.tawhed_sheikh || []).slice(), cats: D.catTax ? (p[D.catTax] || []).slice() : [], series: (p.tawhed_series || [])[0] || 0,
-				order: +m.tawhed_series_order || 1, duration: +m.tawhed_duration || 0, image: p.featured_media || 0, linkUrl: p.link,
+				order: +m.tawhed_series_order || 0, duration: +m.tawhed_duration || 0, image: p.featured_media || 0, linkUrl: p.link,
 				attachments: Array.isArray(m.tawhed_attachments) ? m.tawhed_attachments.slice() : [],
 				alt: m.tawhed_alt_url || '', altOn: !!m.tawhed_alt_on,
 			});
@@ -807,7 +817,7 @@
 			if (OPTIONAL) foldMedia(!!state.link);
 			if (MEDIA !== 'none') { $('#tveLink').value = state.link; if ($('#tveShort')) $('#tveShort').checked = state.isShort; setDur(state.duration); }
 			if ($('#tveAlt')) { $('#tveAltUrl').value = state.alt; $('#tveAltOn').checked = state.altOn; $('#tveAltOn').disabled = !state.alt; }
-			if (D.series) { seriesCombo.set(String(state.series)); $('#tveOrder').value = state.order; }
+			if (D.series) { seriesCombo.set(String(state.series)); $('#tveOrder').value = state.order || ''; }
 			if (state.image && p._imageUrl) state.imageUrl = p._imageUrl;
 			else if (state.image) {
 				try { const md = await api({ path: `/wp/v2/media/${state.image}?_fields=source_url,media_details` }); state.imageUrl = (md.media_details && md.media_details.sizes && (md.media_details.sizes.medium_large || md.media_details.sizes.large) || md).source_url; } catch (_) {}
@@ -817,7 +827,7 @@
 			if (D.image && !state.image && accepted(state.info)) gatherMedia(state.info);
 			paintImage(); paintStatus(); loadPlaylist(false);
 			state.dirty = false;
-		} catch (e) { paintStatus(); notice('تعذّر التحميل: ' + esc(e.message || ''), 'bad'); }
+		} catch (e) { paintStatus(); $('#tveDraft').disabled = $('#tvePublish').disabled = true; notice('تعذّر التحميل، فأُوقف الحفظ حتى لا تُمحى المادة. أعد فتح الصفحة. ' + esc(e.message || ''), 'bad'); }
 	}
 	// ---------- «ملفات المواسم» (inc/seasons.php) ----------
 	// The files the title and description match, ticked (one the item was taken out of before stays unticked). Once the

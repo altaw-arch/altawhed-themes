@@ -41,7 +41,7 @@ function tawhed_media_groups() {
 
 /** Post type => picture section. */
 function tawhed_media_type_groups() {
-	return array( 'tawhed_video' => 'vid', 'tawhed_audio' => 'aud', 'tawhed_recitation' => 'rec', 'tawhed_book' => 'book', 'tawhed_magazine' => 'mag', 'tawhed_article' => 'art', 'tawhed_consult' => 'ask', 'page' => 'site' );
+	return array( 'tawhed_video' => 'vid', 'tawhed_audio' => 'aud', 'tawhed_recitation' => 'rec', 'tawhed_book' => 'book', 'tawhed_magazine' => 'mag', 'tawhed_article' => 'art', 'tawhed_consult' => 'ask', 'page' => 'site', 'post' => 'site' );
 }
 
 /**
@@ -57,8 +57,9 @@ function tawhed_media_usage() {
 	$use   = array();
 	$add   = function ( $id, $g, $t, $e ) use ( &$use ) {
 		$id = (int) $id;
-		if ( $id > 0 ) {
-			$use[ $id ][] = array( $g, (string) $t, (string) $e );
+		$row = array( $g, (string) $t, (string) $e );
+		if ( $id > 0 && ! in_array( $row, $use[ $id ] ?? array(), true ) ) { // once, though in the text by number and by address
+			$use[ $id ][] = $row;
 		}
 	};
 	$types = tawhed_media_type_groups();
@@ -110,6 +111,25 @@ function tawhed_media_usage() {
 			}
 		}
 	}
+	// The site's icon, the seasons' covers, and the pictures inside the texts: without them a picture in use was offered as
+	// «غير مستعملة», and deleted for good (26 Dec 2026).
+	$add( get_option( 'site_icon' ), 'site', 'أيقونة الموقع', tawhed_manage_url( 'identity' ) );
+	$add( ( (array) get_option( 'tawhed_brand', array() ) )['icon_id'] ?? 0, 'site', 'أيقونة الموقع', tawhed_manage_url( 'identity' ) );
+	foreach ( (array) $wpdb->get_col( "SELECT meta_value FROM {$wpdb->termmeta} WHERE meta_key = 'tawhed_cover' AND meta_value <> ''" ) as $u ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$urls[] = array( $u, 'site', 'غلاف موسم', tawhed_manage_url( 'seasons' ) );
+	}
+	$rows = $wpdb->get_results( "SELECT ID, post_title, post_type, post_content FROM {$wpdb->posts} WHERE post_type IN ($in) AND post_status NOT IN ('trash','auto-draft','inherit') AND ( post_content LIKE '%<img%' OR post_content LIKE '%wp-image-%' )" ); // phpcs:ignore WordPress.DB
+	foreach ( (array) $rows as $r ) {
+		$edit = isset( $keyof[ $r->post_type ] ) && function_exists( 'tawhed_screen_url' ) ? tawhed_screen_url( $keyof[ $r->post_type ], 'editor', (int) $r->ID ) : get_edit_post_link( (int) $r->ID, 'raw' );
+		preg_match_all( '/wp-image-(\d+)/', $r->post_content, $m );
+		foreach ( array_unique( $m[1] ) as $a ) {
+			$add( $a, $types[ $r->post_type ], $r->post_title, $edit );
+		}
+		preg_match_all( '/<img[^>]+src=["\']([^"\']+)/i', $r->post_content, $m );
+		foreach ( array_unique( $m[1] ) as $u ) {
+			$urls[] = array( html_entity_decode( $u ), $types[ $r->post_type ], $r->post_title, $edit );
+		}
+	}
 	if ( $urls ) {
 		$base  = wp_get_upload_dir()['baseurl'];
 		$paths = array();
@@ -145,7 +165,7 @@ function tawhed_media_rel_path( $url, $base ) {
 	return preg_replace( '#-(\d+x\d+|\d+w|scaled)(\.[a-z0-9]+)$#i', '$2', $p );
 }
 
-foreach ( array( 'save_post', 'deleted_post', 'add_attachment', 'delete_attachment', 'edited_term', 'created_term', 'delete_term', 'update_option_tawhed_slides', 'update_option_tawhed_about' ) as $tawhed_h ) {
+foreach ( array( 'save_post', 'deleted_post', 'add_attachment', 'delete_attachment', 'edited_term', 'created_term', 'delete_term', 'update_option_tawhed_slides', 'update_option_tawhed_about', 'add_option_tawhed_slides', 'add_option_tawhed_about', 'add_option_tawhed_identity', 'update_option_tawhed_identity', 'add_option_tawhed_brand', 'update_option_tawhed_brand', 'add_option_site_icon', 'update_option_site_icon' ) as $tawhed_h ) {
 	add_action( $tawhed_h, fn() => delete_transient( 'tawhed_media_usage' ) );
 }
 

@@ -130,6 +130,7 @@
 			}
 			return inside ? 4 : ordered ? 2 : 3;
 		};
+		var lsFail = null; // the list did not come while a search waits for it
 		var lsLoad = function (cb) {
 			if (lsData) { cb(); return; }
 			lsReady.push(cb);
@@ -140,7 +141,7 @@
 				d.items.forEach(function (s) { s.p = lsPrep(s[1]); });
 				lsData = d;
 				var w = lsReady; lsReady = []; w.forEach(function (f) { f(); });
-			}).catch(function () { lsAsked = false; });
+			}).catch(function () { lsAsked = false; lsReady = []; if (lsFail) { lsFail(); } });
 		};
 		// Series a little before their episodes; equally near ones stay newest first.
 		var lsFind = function (raw) {
@@ -237,7 +238,7 @@
 			};
 			psInput.addEventListener('input', function () { clearTimeout(psTimer); psTimer = setTimeout(psShow, 120); });
 			psInput.addEventListener('focus', function () { lsLoad(function () {}); });
-			psForm.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(psTimer); psShow(); psInput.blur(); });
+			psForm.addEventListener('submit', function (e) { e.preventDefault(); clearTimeout(psTimer); if (!lsData) { lsFail = function () { psForm.submit(); }; } psShow(); psInput.blur(); }); // no list: WordPress's own search
 			psLive.addEventListener('click', function (e) { if (e.target.closest('.page-search-more button')) { psShown += PS_STEP; psShow(); } });
 		}
 	}

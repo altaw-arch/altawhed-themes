@@ -74,6 +74,7 @@ const arCount = (n, [one, two, few, many]) => n === 1 ? one : n === 2 ? two : (n
 // Real videos from the site's مقاطع section; titles and sheikhs as on the site's YouTube channel.
 const VIDEOS = window.TawhedSiteData.VIDEOS;
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
+const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); // «الايمان» finds «الإيمان»
 let who = 'all', type = window.TAWHED_CAT || 'all', q = '', sort = 'new';
 const F = TawhedFilters, head = F.head($('fHead'), { all: 'جديد المرئيات' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_video || 24);
 F.sort($('fSort'), v => { sort = v; pg.reset(); render(); }, { views: 'video' });
@@ -93,7 +94,7 @@ function clearAll() { q = ''; $('q').value = ''; who = 'all'; fSh.set('all'); PR
 const PR = TawhedPeople.mount($('people'), { people: sheikhs.map(s => ({ name: s, count: VIDEOS.filter(v => v.sheikh === s).length })),
   forms: ['مادة مرئية واحدة', 'مادتان مرئيتان', 'مواد مرئية', 'مادة مرئية'], total: VIDEOS.length, all: 'كل المشايخ', value: who, onPick: v => { who = v; fSh.set(v); pg.reset(); render(); } });
 function render() {
-  const list = F.order(VIDEOS.filter(v => (who === 'all' || v.sheikh === who) && (type === 'all' || (type.startsWith('ser:') ? (v.series || []).includes(type.slice(4)) : (v.cats || []).includes(type))) && (!q || v.title.includes(q))), sort);
+  const list = F.order(VIDEOS.filter(v => (who === 'all' || v.sheikh === who) && (type === 'all' || (type.startsWith('ser:') ? (v.series || []).includes(type.slice(4)) : (v.cats || []).includes(type))) && (!q || norm(v.title).includes(norm(q)))), sort);
   const n = arCount(list.length, ['مادة مرئية واحدة', 'مادتان مرئيتان', 'مواد مرئية', 'مادة مرئية']);
   $('count').textContent = n;
   head.show({ parts: [who !== 'all' ? 'مرئيات ' + S.display(who) : '', type === 'all' ? '' : type.startsWith('ser:') ? type.slice(4) : type, q ? 'بحث «' + q + '»' : ''], count: n }, clearAll);

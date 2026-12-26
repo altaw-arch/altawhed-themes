@@ -101,7 +101,7 @@
 				const t = await api({ path: '/wp/v2/baraem_series' + (isNew ? '' : '/' + s.id) + '?_fields=id,name,link,description', method: 'POST',
 					data: { name: st.name, description: st.description, meta: { baraem_cat: st.cat, baraem_color: st.color, baraem_order: st.order, baraem_image: st.image } } });
 				if (isNew) { s = { id: t.id, counts: {}, link: t.link }; list.push(s); }
-				Object.assign(s, { name: t.name || st.name, cat: st.cat, color: st.color, order: st.order, image: st.image, description: t.description ?? st.description });
+				Object.assign(s, { name: st.name, cat: st.cat, color: st.color, order: st.order, image: st.image, description: st.description });
 				list.sort((a, b) => a.name.localeCompare(b.name, 'ar'));
 				m.close(); paintGrid(); M.toast(isNew ? 'أُضيف المسلسل' : 'حُفظ المسلسل');
 			} catch (err) {

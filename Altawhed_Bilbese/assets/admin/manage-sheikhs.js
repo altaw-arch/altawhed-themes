@@ -37,7 +37,7 @@
 	function paint() {
 		const nq = M.norm(q);
 		const shown = list.filter(s => !nq || M.norm(s.name).includes(nq));
-		$('#skCount').textContent = list.length ? list.length + ' داعية' : '';
+		$('#skCount').textContent = list.length ? M.plural(list.length, 'داعية واحد', 'داعيتان', 'دعاة', 'داعية') : '';
 		$('#skHint').hidden = !!q;
 		root.classList.toggle('tvm-searching', !!q);
 		$('#skGrid').innerHTML = shown.length ? shown.map(s => {
@@ -80,7 +80,7 @@
 		const del = e.target.closest('[data-del]'); if (del) remove(list.find(s => s.id === +del.dataset.del), del);
 	});
 	async function saveOrder() {
-		const jobs = [];
+		const jobs = [], sent = list.map(s => s.id);
 		list.forEach((s, k) => {
 			if (s.order !== k + 1) jobs.push(() => api({ path: `/wp/v2/tawhed_sheikh/${s.id}?_fields=id`, method: 'POST', data: { meta: { tawhed_order: k + 1 } } }).then(() => { s.order = k + 1; }));
 		});
@@ -89,7 +89,7 @@
 		const r = await M.runLimited(jobs, 4, (n, t) => { btn.innerHTML = `<i class="ti ti-loader"></i>${n} / ${t}`; });
 		btn.disabled = false; btn.innerHTML = '<i class="ti ti-device-floppy"></i>حفظ الترتيب';
 		if (r.failed) { notice('bad', `تعذّر حفظ ترتيب ${r.failed} من الدعاة. أعد المحاولة.`); return false; }
-		saved = list.map(s => s.id); notice('', ''); paint(); M.toast('حُفظ ترتيب صفحة الدعاة');
+		saved = sent; notice('', ''); paint(); M.toast('حُفظ ترتيب صفحة الدعاة');
 		return true;
 	}
 	$('#skSaveOrder').addEventListener('click', saveOrder);

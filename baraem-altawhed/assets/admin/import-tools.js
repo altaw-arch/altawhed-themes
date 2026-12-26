@@ -107,6 +107,7 @@
 	// reciter (recitations only), series and section, each with «إضافة «…»» that makes the new one at once (it then shows in
 	// every row), a small play button, choices «للمحدد كله» applied at once, and only the changed row redrawn.
 	function reviewGrid(rows, title) {
+		unsaved = () => rows.some(r => r.checked && !r.existing);
 		const host = $('#itReview');
 		if (!document.getElementById('tvrStyle')) document.head.insertAdjacentHTML('beforeend', `<style id="tvrStyle">
 			#itReview{container-type:inline-size}
@@ -190,6 +191,7 @@
 			if (!r.section) out.push(['bad', 'اختر النوع']);
 			if (r.existing) out.push(['done', 'موجودة في الموقع']);
 			if (r.error) out.push(['bad', r.error]);
+			if (r.dateBad) out.push(['warn', `تاريخ غير مفهوم «${r.dateBad}»: تُنشر بتاريخ اليوم`]);
 			if (r.section && catTaxOf(r.section) && !r.cat) out.push(['warn', 'بلا قسم: تُحفظ مسودة']);
 			if (r.sheikh && SEC[r.section] && SEC[r.section].people && !findSheikh(r.sheikh)) out.push(['warn', 'قارئ جديد يُضاف: ' + r.sheikh]);
 			if (r.series && SEC[r.section] && SEC[r.section].series && !findSeries(r.series)) out.push(['warn', 'مسلسل جديد يُضاف: ' + r.series]);
@@ -380,6 +382,10 @@
 	}
 	// One run at a time (owner, 14 Dec 2026: a second press during a slow run made every item twice); the server refuses
 	// a video or file it has already, too (?baraem_once=1).
+	// Work not yet created is not lost without a word.
+	let unsaved = () => false;
+	addEventListener('beforeunload', e => { if (creating || unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+	const mayReplace = async () => !unsaved() || await BaraemAdmin.ask({ title: 'استبدال القائمة الحالية؟', text: 'فيها حلقات لم تُنشأ بعد، وما عدّلته فيها يُفقد.', ok: 'استبدال', danger: true });
 	let creating = false;
 	async function create(rows, mode) {
 		if (creating) return;
@@ -387,10 +393,21 @@
 		if ($('#rGo')) $('#rGo').disabled = true;
 		try { await createAll(rows, mode); } finally { creating = false; }
 	}
+	const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+	// A date as people write it in a sheet: 31/1/2024 (the day first), 2024/1/31, ٣١-١-٢٠٢٤, or a date cell. '' when it is none.
+	const isoDay = v => {
+		const out = (y, m, d) => { const t = new Date(Date.UTC(+y, m - 1, +d)); return +y >= 1900 && t.getUTCMonth() === m - 1 && t.getUTCDate() === +d ? t.toISOString().slice(0, 10) : ''; };
+		if (v instanceof Date) { const t = new Date(+v + 432e5); return isNaN(t) ? '' : out(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+		const s = latin(v).replace(/[\u200e\u200f]/g, '').trim();
+		let m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/.exec(s); if (m) return out(m[1], +m[2], m[3]);
+		m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?!\d)/.exec(s); if (!m) return '';
+		return +m[2] > 12 ? out(m[3], +m[1], m[2]) : out(m[3], +m[2], m[1]);
+	};
 	async function createAll(rows, mode) {
 		const list = rows.filter(r => r.checked && !r.existing && r.url && r.section);
 		let i = 0, ok = 0, skipped = 0;
 		for (const r of list) {
+			delete r.error;
 			i++; $('#rBar').style.width = Math.round(i / list.length * 100) + '%'; $('#rMsg').textContent = `${i} من ${list.length}: ${r.title}`;
 			const S = SEC[r.section], k = kindOf(r.url), yt = ytId(r.url), gd = driveId(r.url);
 			const gap = !!(S.catTax && !r.cat); // an episode without its section waits as a draft
@@ -398,7 +415,7 @@
 			if (r.date && /^\d{4}-\d\d-\d\d/.test(r.date)) body.date = r.date.slice(0, 10) + 'T12:00:00';
 			try {
 				if (S.people && r.sheikh) body.baraem_sheikh = [await term('baraem_sheikh', r.sheikh.replace(/^(الشيخ|الدكتور|د\/|د\.)\s*/, ''), { meta: { baraem_title: /^(الدكتور|د\/|د\.)/.test(r.sheikh) ? 'dr' : /^الشيخ/.test(r.sheikh) ? 'sheikh' : 'none' } })];
-				if (S.series && r.series) { body.baraem_series = [await term('baraem_series', r.series)]; if (+r.order) body.meta.baraem_series_order = +r.order; }
+				if (S.series && r.series) { body.baraem_series = [await term('baraem_series', r.series)]; const ord = +latin(r.order).replace(/\D/g, ''); if (ord) body.meta.baraem_series_order = ord; }
 				if (S.catTax && r.cat) body[S.catTax] = [await term(S.catTax, r.cat)];
 				if (yt) { try { body.featured_media = (await api({ path: '/baraem/v1/image', method: 'POST', data: { url: `https://i.ytimg.com/vi/${yt}/hqdefault.jpg`, title: r.title, key: 'yt:' + yt } })).id; } catch (_) {} }
 				else if (gd) { try { body.featured_media = (await api({ path: '/baraem/v1/image', method: 'POST', data: { url: `https://drive.google.com/thumbnail?id=${encodeURIComponent(gd)}&sz=w1280`, title: r.title, key: 'gd:' + gd } })).id; } catch (_) {} }
@@ -425,21 +442,29 @@
 		};
 		$('#xFile').onchange = async e => {
 			const f = e.target.files[0]; if (!f) return;
+			if (!await mayReplace()) { e.target.value = ''; return; }
 			$('#xMsg').textContent = 'جارٍ قراءة الملف…';
+			try {
 			if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = (window.BARAEM_LIBS || {}).xlsx; /* SheetJS 0.20.3 in the theme (0.18.5 had CVE-2023-30533, CVE-2024-22363) */ s.onload = res; s.onerror = () => rej(new Error('تعذّر تحميل قارئ Excel')); document.head.appendChild(s); });
-			const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-			const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' });
+			const buf = await f.arrayBuffer(), O = { cellDates: true, raw: true };
+			let csv = null; // a text file: UTF-8, or Windows Arabic as Excel saves it (its words came out as signs)
+			if (/\.(csv|txt)$/i.test(f.name)) { try { csv = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (_) { csv = new TextDecoder('windows-1256').decode(buf); } }
+			const wb = csv === null ? XLSX.read(buf, Object.assign({ type: 'array' }, O)) : XLSX.read(csv.replace(/^\ufeff/, ''), Object.assign({ type: 'string' }, O));
+			const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
 			const head = (data.shift() || []).map(String), col = {};
 			for (const [k, re] of Object.entries(HEAD)) { const i = head.findIndex(h => re.test(h)); if (i >= 0) col[k] = i; }
 			if (col.url === undefined) { const i = (data[0] || []).findIndex(v => /^https?:\/\//.test(String(v))); if (i >= 0) col.url = i; }
 			const get = (row, k) => col[k] === undefined ? '' : String(row[col[k]] || '').trim();
 			const rows = data.filter(r => r.some(v => String(v).trim())).map(r => {
-				const url = get(r, 'url');
-				return { title: get(r, 'title') || decodeURIComponent((url.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '')).replace(/[_-]+/g, ' '), url, section: secFromWord(get(r, 'section')) || secFromLink(url), sheikh: get(r, 'sheikh'), series: get(r, 'series'), order: get(r, 'order').replace(/[^\d]/g, ''), cat: get(r, 'cat'), date: get(r, 'date'), desc: get(r, 'desc'), checked: true };
+				const url = get(r, 'url'), rd = col.date === undefined ? '' : r[col.date], day = isoDay(rd);
+				let tail = (url.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, ''); try { tail = decodeURIComponent(tail); } catch (_) {}
+				return { title: get(r, 'title') || tail.replace(/[_-]+/g, ' '), url, section: secFromWord(get(r, 'section')) || secFromLink(url), sheikh: get(r, 'sheikh'), series: get(r, 'series'), order: latin(get(r, 'order')).replace(/\D/g, ''), cat: get(r, 'cat'), date: day, dateBad: rd && !day ? String(rd).slice(0, 40) : '', desc: get(r, 'desc'), checked: true };
 			});
 			try { const ex = new Set((await api({ path: '/baraem/v1/import/existing', method: 'POST', data: { urls: rows.map(r => r.url).filter(Boolean) } })).existing); rows.forEach(r => { if (ex.has(r.url)) { r.existing = true; r.checked = false; } }); } catch (_) {}
 			$('#xMsg').textContent = `قُرئ ${rows.length} صفًّا من «${f.name}».`;
 			reviewGrid(rows, 'حلقات الملف');
+			} catch (err) { $('#xMsg').textContent = 'تعذّرت قراءة الملف: ' + (err.message || ''); }
+			finally { e.target.value = ''; }
 		};
 	}
 
@@ -477,13 +502,13 @@
 				<div id="fList" class="tvfb-list"></div>
 				<div class="tvfb-use"><span class="what" id="fWhat"></span><button class="tve-btn pri" id="fUse"><i class="ti ti-check"></i>استعمال هذا المجلد</button><span class="hint" id="fMsg"></span></div>
 			</div></div><div id="itReview"></div>`;
-		const PASS = id => 'baraem-ftp-' + id;
-		const hdr = id => { let p = ''; try { p = id ? sessionStorage.getItem(PASS(id)) || '' : ''; } catch (_) {} return p ? { 'X-Baraem-Ftp-Pass': p } : {}; };
+		const PASS = {}; // in this page only: never kept by the browser
+		const hdr = id => (id && PASS[id] ? { 'X-Baraem-Ftp-Pass': PASS[id] } : {});
 		let acc = '', path = '';
 		const call = async req => {
 			try { return await api(Object.assign({}, req, { headers: hdr(acc) })); }
 			catch (e) {
-				if (e.code === 'baraem_ftp_pass' && acc) { const p = prompt('كلمة مرور الحساب (تبقى في هذا التبويب فقط):'); if (!p) throw new Error('لم تُكتب كلمة المرور'); try { sessionStorage.setItem(PASS(acc), p); } catch (_) {} return api(Object.assign({}, req, { headers: hdr(acc) })); }
+				if (e.code === 'baraem_ftp_pass' && acc) { const id = acc, p = await BaraemAdmin.ask({ title: 'كلمة مرور الحساب', icon: 'ti-lock', ok: 'فتح', input: { label: 'كلمة مرور حساب FTP', type: 'password', dir: 'ltr', hint: 'لا تُحفظ على الموقع ولا في المتصفح: تبقى في هذه الصفحة وحدها.' } }); if (!p) throw new Error('لم تُكتب كلمة المرور'); PASS[id] = p; return api(Object.assign({}, req, { headers: hdr(acc) })); }
 				throw e;
 			}
 		};
@@ -494,18 +519,20 @@
 		// Numbered folders («…_001» … «…_031») by their number, then the others by name.
 		const numOf = n => { const m = /[_\-\s](\d{1,4})$/.exec(n); return m ? +m[1] : null; };
 		const byFolder = (a, b) => { const x = numOf(a), y = numOf(b); return x !== null && y !== null ? x - y || COLL.compare(a, b) : x !== null ? -1 : y !== null ? 1 : COLL.compare(a, b); };
-		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
+		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? n + ' ' + few : n + ' ' + many;
 		const paintFolders = () => {
 			const q = norm($('#fFind').value);
 			const list = shownFolders.filter(n => !q || norm(n).includes(q) || norm(origOf[n] || '').includes(q));
 			$('#fList').innerHTML = list.length ? list.map(n => `<button type="button" data-dir="${esc(n)}" title="${esc(n)}"><i class="ti ti-folder"></i><bdi>${esc(origOf[n] || n)}${origOf[n] ? `<small dir="ltr">${esc(n)}</small>` : ''}</bdi><i class="ti ti-chevron-left"></i></button>`).join('')
 				: `<p class="tvfb-empty">${shownFolders.length ? 'لا مجلد بهذا الاسم.' : 'لا مجلدات داخل هذا المجلد.'}</p>`;
 		};
+		let showSeq = 0;
 		async function show(p) {
+			const my = ++showSeq;
 			$('#fMsg').textContent = '';
 			$('#fList').innerHTML = '<p class="tvfb-empty">جارٍ الفتح…</p>';
 			try {
-				const r = await list(p); path = r.path || p;
+				const r = await list(p); if (my !== showSeq) return; path = r.path || p;
 				const parts = path.split('/').filter(Boolean), accName = $('#fAcc').selectedOptions[0] ? $('#fAcc').selectedOptions[0].text : 'الجذر';
 				$('#fPath').innerHTML = [`<button type="button" data-go=""${parts.length ? '' : ' aria-current="page"'}><i class="ti ti-home"></i> ${esc(accName)}</button>`]
 					.concat(parts.map((x, k) => `<span class="sep">›</span><button type="button" data-go="${esc(parts.slice(0, k + 1).join('/'))}"${k === parts.length - 1 ? ' aria-current="page"' : ''}><bdi>${esc(x)}</bdi></button>`)).join('');
@@ -515,7 +542,7 @@
 				$('#fFind').value = ''; paintFolders();
 				$('#fUp').disabled = !parts.length;
 				$('#fWhat').innerHTML = `المجلد: <b>${esc(parts[parts.length - 1] || accName)}</b> · ${here.files ? count(here.files, 'ملف واحد', 'ملفان', 'ملفات', 'ملفًا') + ' فيه' : 'لا ملفات فيه مباشرة'}${shownFolders.length ? ' · ' + count(shownFolders.length, 'مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا') + ' داخله' : ''}`;
-			} catch (e) { $('#fList').innerHTML = ''; $('#fMsg').textContent = e.message || 'تعذّر فتح المجلد'; }
+			} catch (e) { if (my !== showSeq) return; $('#fList').innerHTML = ''; $('#fMsg').textContent = e.message || 'تعذّر فتح المجلد'; }
 		}
 		$('#fFind').addEventListener('input', paintFolders);
 		$('#fPath').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.hasAttribute('aria-current')) show(b.dataset.go); });
@@ -523,8 +550,9 @@
 		$('#fUp').onclick = () => show(path.split('/').slice(0, -1).join('/'));
 		$('#fList').onclick = e => { const b = e.target.closest('[data-dir]'); if (b) show([path, b.dataset.dir].filter(Boolean).join('/')); };
 		$('#fUse').onclick = async () => {
+			if (!await mayReplace()) return;
 			$('#fMsg').textContent = 'جارٍ قراءة الملفات…';
-			const files = [], noUrl = [], odd = {};
+			const files = [], noUrl = [], odd = {}; let cut = 0; // folders not read to their end: said, not hidden
 			async function walk(p, depth) {
 				const r = await list(p);
 				// A file is kept only with a link the site can play, of a kind it knows; the others are counted, so «0» is
@@ -534,6 +562,7 @@
 					if (kindOf(f.url)) { files.push(Object.assign({ dir: p }, f)); return; }
 					const e = (String(f.name).split('.').pop() || '').toLowerCase(); odd[e] = (odd[e] || 0) + 1;
 				});
+				if ((r.folders || []).length > 200 || (depth >= 4 && (r.folders || []).length)) cut++;
 				if (depth < 4) for (const d of (r.folders || []).slice(0, 200)) await walk([p, d.name].filter(Boolean).join('/'), depth + 1);
 			}
 			try { await walk(path, 0); } catch (e) { $('#fMsg').textContent = e.message || 'تعذّرت القراءة'; return; }
@@ -569,6 +598,7 @@
 			});
 			try { const ex = new Set((await api({ path: '/baraem/v1/import/existing', method: 'POST', data: { urls: rows.map(r => r.url) } })).existing); rows.forEach(r => { if (ex.has(r.url)) { r.existing = true; r.checked = false; } }); } catch (_) {}
 			const why = [];
+			if (cut) why.push('بعض المجلدات أكبر من الحد (200 مجلد داخل المجلد، أو 5 مستويات)، فلم تُقرأ كلها. افتح المجلد الناقص واستعمله وحده.');
 			if (noUrl.length) why.push(`${noUrl.length} ملفًا بلا رابط على الإنترنت: هذا الحساب لم يُكتب له «بداية روابط الملفات على الإنترنت»${D.accountsUrl ? ` (<a href="${esc(D.accountsUrl)}" target="_blank">إدارة FTP</a>)` : ''}، مثل https://www.example.com/media إن كان هذا المجلد يُفتح على الإنترنت من هناك.`);
 			const oddList = Object.entries(odd).filter(([e]) => !['jpg', 'jpeg', 'png', 'webp', 'gif', 'txt', 'db', 'ini', 'htaccess'].includes(e));
 			if (oddList.length) why.push('أنواع لا تصير مواد: ' + oddList.map(([e, n]) => `${esc(e || '؟')} (${n})`).join('، ') + '.');
@@ -729,7 +759,7 @@
 		const KIND = { video: 'فيديو', audio: 'صوت', pdf: 'PDF', other: 'ملف' };
 		const dur = s => s ? (A.fmtDur ? A.fmtDur(s) : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : '';
 		const mb = b => b ? (b / 1048576).toFixed(1) + ' م.ب' : '';
-		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
+		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? n + ' ' + few : n + ' ' + many;
 		// Titles far apart in the same group: the same length can be chance, so the editor checks before moving.
 		const words = t => new Set(A.normAr(t).split(' ').filter(w => w.length > 1));
 		const differ = g => g.items.some(a => g.items.some(b => { const x = words(a.title), y = words(b.title); const both = [...x].filter(w => y.has(w)).length; return both / Math.max(1, Math.min(x.size, y.size)) < 0.5; }));
@@ -759,7 +789,7 @@
 			if (one) { one.disabled = true; await trash(groups[+one.dataset.trash]); paint(); return; }
 			if (e.target.closest('#dupAll')) {
 				const left = groups.filter(g => !g.done);
-				if (!confirm(`نقل ${count(extra(), 'نسخة زائدة واحدة', 'نسختين زائدتين', 'نسخ زائدة', 'نسخة زائدة')} من ${count(left.length, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة')} إلى المحذوفات؟ تبقى من كل مجموعة النسخة المختارة.`)) return;
+				if (!await BaraemAdmin.ask({ title: `نقل ${count(extra(), 'نسخة زائدة واحدة', 'نسختين زائدتين', 'نسخ زائدة', 'نسخة زائدة')} من ${count(left.length, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة')} إلى المحذوفات؟`, text: 'تبقى من كل مجموعة النسخة المختارة.', ok: 'نقل', danger: true })) return;
 				e.target.closest('#dupAll').disabled = true;
 				for (const [k, g] of left.entries()) { $('#dupMsg').textContent = `${k + 1} من ${left.length}…`; await trash(g); }
 				paint();

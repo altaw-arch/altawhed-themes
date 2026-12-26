@@ -89,6 +89,7 @@ const CATS = window.TawhedSiteData.CATS;
 const MONTHS = ['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
 const fmtDate = d => { const [y, m, day] = d.split('-').map(Number); return day + '/\u200F' + m + '/\u200F' + y; };
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
+const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); // «الايمان» finds «الإيمان»
 let cat = window.TAWHED_CAT || 'all', who = 'all', q = '', sort = 'new';
 const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الاستشارات' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_consult || 20);
 F.sort($('fSort'), v => { sort = v; pg.reset(); render(); }, { views: 'consult' });
@@ -119,7 +120,7 @@ const PR = TawhedPeople.mount($('people'), { people: whos.map(w => ({ name: w, c
   forms: ['استشارة واحدة', 'استشارتان', 'استشارات', 'استشارة'], total: QA.length, all: 'كل المشايخ', value: who, onPick: v => { who = v; fWh.set(v); pg.reset(); render(); } });
 
 function render() {
-  const list = QA.filter(x => (cat === 'all' || x.cat === cat) && (who === 'all' || x.who === who) && (!q || x.t.includes(q) || x.q.includes(q)))
+  const list = QA.filter(x => (cat === 'all' || x.cat === cat) && (who === 'all' || x.who === who) && (!q || norm(x.t).includes(norm(q)) || norm(x.q).includes(norm(q))))
     .sort((a, b) => sort === 'az' ? 0 : sort === 'old' ? a.date.localeCompare(b.date) : b.date.localeCompare(a.date));
   if (sort === 'az' || sort === 'views') list.splice(0, list.length, ...F.order(list, sort, x => x.t));
   $('h1').textContent = cat === 'all' ? 'استشارات' : 'استشارات ' + cat;

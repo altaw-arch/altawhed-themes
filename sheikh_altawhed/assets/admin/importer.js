@@ -669,7 +669,7 @@
 	}
 	$('#tviReloadCats').addEventListener('click', () => loadCats().catch(e => notice('تعذّرت قراءة التصنيفات: ' + esc(e.message || ''), 'bad')));
 	$('#tviResuggest').addEventListener('click', async () => {
-		if (!confirm('إعادة الاقتراح التلقائي لكل التصنيفات؟ ستُستبدل اختياراتك (حتى تضغط «حفظ الربط»).')) return;
+		if (!(await TawhedAdmin.ask({ title: 'إعادة الاقتراح التلقائي لكل التصنيفات؟', text: 'تُستبدل اختياراتك الحالية، ولا يُحفظ ذلك حتى تضغط «حفظ الربط».', ok: 'إعادة الاقتراح' }))) return;
 		for (const c of CATS) { const look = c.count >= 2 && !sectionOf(c.name) && !SERIES_NAME.test(norm(c.name)); M[c.id] = suggest(c, look ? await numberedShare(c) : 0); }
 		changed(); paintMap();
 	});
@@ -805,7 +805,7 @@
 		if (run) return;
 		run = { stop: false }; busy(true);
 		const todo = [...linksToCheck()];
-		let i = 0;
+		let i = 0, tries = 0;
 		try {
 			while (i < todo.length) {
 				if (run.stop) throw Object.assign(new Error(''), { stopped: true });
@@ -813,7 +813,8 @@
 				paintChecks(`فحص الروابط ${i + 1}–${i + batch.length} من ${todo.length}`);
 				let res = {};
 				try { res = (await api({ path: '/tawhed/v1/importer/check', method: 'POST', data: { urls: batch.map(([u]) => u) } })).results || {}; }
-				catch (e) { await sleep(3000); continue; } // the server is busy: the same batch again
+				catch (e) { if (++tries > 5) throw e; await sleep(3000 * tries); continue; } // the server is busy: the same batch again, a few times
+				tries = 0;
 				for (const [u, kind] of batch) {
 					const c = res[u];
 					CHECKS[u] = c && c.ok !== null ? Object.assign({ by: 'server' }, c) : await browserCheck(u, kind);
@@ -834,7 +835,7 @@
 	$('#tviCheck').addEventListener('click', () => checkLinks());
 	$('#tviStop').addEventListener('click', () => { if (run) run.stop = true; });
 	$('#tviReset').addEventListener('click', async () => {
-		if (run || !confirm('مسح نتائج الفحص من هذا المتصفح؟ لا يُحذف شيء مما استُورد، ويمكن الفحص من جديد.')) return;
+		if (run || !(await TawhedAdmin.ask({ title: 'مسح نتائج الفحص؟', text: 'تُمسح من هذا المتصفح فقط. لا يُحذف شيء مما استُورد، ويمكن الفحص من جديد.', ok: 'مسح', danger: true })) || run) return;
 		await DB.clear(); ITEMS = new Map(); SCAN = { page: 0, totalPages: 0, total: 0, done: false }; CHECKS = {};
 		await DB.set('scan', SCAN); await DB.set('checks', CHECKS);
 		changed(); paintProgress(); paintChecks(); paintReview();
@@ -1119,7 +1120,7 @@
 	}
 	$('#tviImport').addEventListener('click', () => runImport());
 	$('#tviStop2').addEventListener('click', () => { if (run) run.stop = true; });
-	$('#tviClearLog').addEventListener('click', async () => { if (!confirm('مسح السجل من هذا المتصفح؟ لا يُحذف شيء مما استُورد.')) return; LOG = []; await DB.set('log', LOG); paintLog(); });
+	$('#tviClearLog').addEventListener('click', async () => { if (!(await TawhedAdmin.ask({ title: 'مسح السجل؟', text: 'يُمسح من هذا المتصفح فقط. لا يُحذف شيء مما استُورد.', ok: 'مسح', danger: true }))) return; LOG = []; await DB.set('log', LOG); paintLog(); });
 	$('#tviCsv').addEventListener('click', () => {
 		const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 		const rows = [['الوقت', 'المعرف في الموقع الحالي', 'العنوان', 'القسم', 'النتيجة', 'ملاحظات', 'الرابط في الموقع الحالي', 'رابط التحرير']]

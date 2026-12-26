@@ -60,7 +60,7 @@
 	document.head.appendChild(st);
 
 	function paint() {
-		$('#lvCount').textContent = items.length ? `${items.length} ${items.length === 1 ? 'موعد' : items.length === 2 ? 'موعدان' : items.length <= 10 ? 'مواعيد' : 'موعدًا'}` : '';
+		$('#lvCount').textContent = items.length ? `${items.length} ${items.length === 1 ? 'موعد' : items.length === 2 ? 'موعدان' : items.length % 100 >= 3 && items.length % 100 <= 10 ? 'مواعيد' : 'موعدًا'}` : '';
 		$('#lvList').innerHTML = items.length ? items.map((x, i) => { const [ic, pn] = platform(x.link); return `
 			<div class="tvm-lv${x.on ? '' : ' off'}">
 				<span class="ic" title="${esc(pn)}"><i class="ti ${ic}"></i></span>
@@ -78,12 +78,13 @@
 		$('#lvNext').innerHTML = upcoming.length ? `<ul class="tvm-next">${upcoming.map(u => `<li><b>${esc(fmtAt(u.start))}</b> — ${esc(u.title)}${u.sheikh ? ' · ' + esc(u.sheikh) : ''}</li>`).join('')}</ul>` : '<p class="hint">لا بث في الأسبوعين القادمين، فلا يظهر المربع في الرئيسية.</p>';
 	}
 
+	let good = JSON.stringify(items); // as the site has it: what could not be saved is not left on the screen
 	async function save(msg) {
 		try {
 			const r = await api({ path: '/tawhed/v1/settings/live', method: 'POST', data: { items } });
-			items = r.all || []; upcoming = r.upcoming || [];
+			items = r.all || []; upcoming = r.upcoming || []; good = JSON.stringify(items);
 			paint(); M.toast(msg || 'حُفظ الجدول');
-		} catch (e) { M.toast('تعذّر الحفظ: ' + (e.message || ''), true); }
+		} catch (e) { items = JSON.parse(good); paint(); M.toast('تعذّر الحفظ: ' + (e.message || ''), true); }
 	}
 
 	// A day as written here: «الأحد 13/12/2026».

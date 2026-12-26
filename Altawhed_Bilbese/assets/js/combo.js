@@ -139,7 +139,7 @@ window.TawhedCombo = (() => {
       try {
         const it = await o.add(addQ);
         if (it) { if (!o.items.some(x => x.value === it.value)) o.items.push(it); value = it.value; paintValue(); close(); btn.focus(); o.onChange && o.onChange(value); }
-      } catch (e) { alert(e && e.message ? e.message : 'تعذّرت الإضافة'); }
+      } catch (e) { const m = e && e.message ? e.message : 'تعذّرت الإضافة'; if (window.TawhedAdmin && TawhedAdmin.say) TawhedAdmin.say(m); else alert(m); }
       adding = false; if (host.classList.contains('open')) paintList();
     }
     function pick(i) {

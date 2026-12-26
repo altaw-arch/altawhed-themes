@@ -95,10 +95,10 @@ function tawhed_relink_places( $old ) {
 	foreach ( (array) $text as $id ) {
 		$found[] = array( 'post', (int) $id, 'content', 'post_content' );
 	}
-	$terms = $wpdb->get_col( $wpdb->prepare( "SELECT term_id FROM {$wpdb->termmeta} WHERE meta_key = 'tawhed_image' AND " . $any( 'meta_value' ) . ' LIMIT 500', $likes ) );
+	$terms = $wpdb->get_results( $wpdb->prepare( "SELECT term_id, meta_key FROM {$wpdb->termmeta} WHERE meta_key IN ('tawhed_image','tawhed_photo','tawhed_cover') AND " . $any( 'meta_value' ) . ' LIMIT 500', $likes ) );
 	// phpcs:enable
-	foreach ( (array) $terms as $id ) {
-		$found[] = array( 'term', (int) $id, 'image', 'tawhed_image' );
+	foreach ( (array) $terms as $r ) { // a series' picture, a sheikh's photo, a season's cover
+		$found[] = array( 'term', (int) $r->term_id, substr( $r->meta_key, 7 ), $r->meta_key );
 	}
 	return $found;
 }
@@ -276,6 +276,21 @@ function tawhed_relink_apply( $old, $new, $dir, $why = '', $only = null ) {
 	return array( count( $items ), $entry['id'] );
 }
 
+/** The same until nothing is left: one pass reads TAWHED_RELINK_MAX places, and the rest stayed on the old link unsaid. */
+function tawhed_relink_all( $old, $new, $dir, $why = '' ) {
+	$n    = 0;
+	$last = '';
+	for ( $i = 0; $i < 20; $i++ ) {
+		list( $c, $id ) = tawhed_relink_apply( $old, $new, $dir, $why );
+		$n             += $c;
+		$last           = $id ?: $last;
+		if ( $c < 1000 ) {
+			break;
+		}
+	}
+	return array( $n, $last );
+}
+
 /** The log without its places (they are for the undo only). */
 function tawhed_relink_log_public() {
 	return array_map(
@@ -421,7 +436,7 @@ add_action(
 			'POST',
 			function ( WP_REST_Request $req ) use ( $pair ) {
 				list( $old, $new ) = $pair( $req );
-				list( $n, $id )    = tawhed_relink_apply( $old, $new, (bool) $req['dir'], (string) $req['why'] ?: 'أداة تحديث الروابط' );
+				list( $n, $id )    = tawhed_relink_all( $old, $new, (bool) $req['dir'], (string) $req['why'] ?: 'أداة تحديث الروابط' );
 				return rest_ensure_response( array( 'changed' => $n, 'log' => $id ) );
 			}
 		);

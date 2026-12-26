@@ -182,7 +182,7 @@ add_action(
 		$('tfdRec').hidden = !recs.length; $('tfdRec').querySelector('span').textContent = 'إخراج ' + recs.length + ' تلاوة من المسودات';
 	}
 	$('tfdRec').onclick = async () => {
-		if (!confirm(`تُكتب لكل تلاوة سورها ونوعها وروايتها كما في عنوانها، وتُنشر التي لا ينقصها غير ذلك (${recs.length}).`)) return;
+		if (!(await TawhedAdmin.ask({ title: 'تأكيد التصحيح', text: `تُكتب لكل تلاوة سورها ونوعها وروايتها كما في عنوانها، وتُنشر التي لا ينقصها غير ذلك (${recs.length}).`, ok: 'تنفيذ' }))) return;
 		$('tfdRec').disabled = true;
 		const rw = await wp.apiFetch({ path: '/wp/v2/tawhed_riwaya?per_page=100&_fields=id,name' }).catch(() => []);
 		let done = 0, pub = 0;
@@ -199,16 +199,18 @@ add_action(
 		$('tfdMsg').textContent = `تم: كُتبت سور ${done} تلاوة، ونُشر منها ${pub}. ` + $('tfdMsg').textContent;
 	};
 	$('tfdApply').onclick = async () => {
-		if (!confirm(`نقل ${fixable.length} مادة صوتية من المرئيات إلى الصوتيات؟`)) return;
+		if (!(await TawhedAdmin.ask({ title: 'تأكيد التصحيح', text: `نقل ${fixable.length} مادة صوتية من المرئيات إلى الصوتيات؟`, ok: 'تنفيذ' }))) return;
 		$('tfdApply').disabled = true;
-		let moved = 0;
+		let moved = 0, failMsg = '';
 		for (let i = 0; i < fixable.length; i += 50) {
-			const r = await wp.apiFetch({ path: '/tawhed/v1/fix-drafts', method: 'POST', data: { ids: fixable.slice(i, i + 50).map(x => x.id) } });
-			moved += r.moved;
+			try {
+				const r = await wp.apiFetch({ path: '/tawhed/v1/fix-drafts', method: 'POST', data: { ids: fixable.slice(i, i + 50).map(x => x.id) } });
+				moved += r.moved;
+			} catch (e) { failMsg = ' توقف: ' + (e.message || 'تعذّر الاتصال') + '.'; break; }
 		}
 		$('tfdApply').disabled = false;
 		await scan();
-		$('tfdMsg').textContent = `تم: نُقلت ${moved} مادة إلى الصوتيات. ` + $('tfdMsg').textContent;
+		$('tfdMsg').textContent = `تم: نُقلت ${moved} مادة إلى الصوتيات. ` + failMsg + $('tfdMsg').textContent;
 	};
 	scan().catch(e => { $('tfdMsg').textContent = 'تعذّر الفحص: ' + (e.message || ''); });
 })();

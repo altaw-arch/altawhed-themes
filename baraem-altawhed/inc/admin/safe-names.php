@@ -139,8 +139,8 @@ function baraem_names_remember( $root, $new_rel, $old_name ) {
 /** Whether a link (a file's, or a folder's as the start of links) is used by an item or a term of the site. */
 function baraem_names_in_use( $url ) {
 	global $wpdb;
-	$url = untrailingslashit( (string) $url );
-	if ( '' === $url ) {
+	$url = (string) $url; // a folder keeps its last «/», so that «/a/1/» is not found in «/a/10/»
+	if ( '' === trim( $url, '/' ) ) {
 		return false; // an account without a public link: no item can point at it
 	}
 	foreach ( array_unique( array( $url, rawurldecode( $url ) ) ) as $form ) {

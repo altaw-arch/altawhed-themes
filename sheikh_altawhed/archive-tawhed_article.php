@@ -67,10 +67,11 @@ const norm = s => (s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا
 // Articles of the site, newest first: { p, title, excerpt, who, page, date, cats }.
 const NSEC = <?php echo 'msh' === ( $GLOBALS['tawhed_art_kind'] ?? '' ) ? "'msh'" : "'article'"; ?>; // «جديد»: this list's section
 const ARTICLES = ((window.TawhedSiteData && window.TawhedSiteData[<?php echo 'msh' === ( $GLOBALS['tawhed_art_kind'] ?? '' ) ? "'MSH'" : "'ARTICLES'"; ?>]) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+const LBL = NSEC === 'msh' ? (window.TAWHED_MSH || 'بقلم المشرف') : 'المقالات';
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 const PER = 15;
 let cat = window.TAWHED_CAT || 'all', q = '', shown = PER, sort = 'new';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث المقالات' });
+const F = TawhedFilters, head = F.head($('fHead'), { all: NSEC === 'msh' ? LBL : 'أحدث المقالات' });
 F.sort($('fSort'), v => { sort = v; shown = PER; render(); }, { views: NSEC });
 
 // Searchable dropdowns as in every section: categories and writers (with photos); only what has articles is listed.
@@ -95,10 +96,10 @@ function render() {
   const n = arCount(list.length, ['مقال واحد', 'مقالان', 'مقالات', 'مقالًا']), qs = $('q').value.trim();
   $('count').textContent = n;
   head.show({ parts: [who !== 'all' ? 'مقالات ' + S.display(who) : '', cat !== 'all' ? cat : '', qs ? 'بحث «' + qs + '»' : ''], count: n }, clearAll);
-  if ($('crumb')) $('crumb').textContent = cat === 'all' ? 'المقالات' : cat;
+  if ($('crumb')) $('crumb').textContent = cat === 'all' ? LBL : cat;
   $('list').innerHTML = list.length ? list.slice(0, shown).map(a => `<a class="arow" href="${a.page}">
     <h2>${esc(a.title)}${TawhedNew.badge(a, NSEC)}</h2>
-    <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0])}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
+    <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0]).replace(/&amp;amp;/g, '&amp;')}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
     ${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
     ${a.who && !window.TAWHED_ONE ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}
     <span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span>

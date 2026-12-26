@@ -16,10 +16,14 @@ window.BaraemFiles = (function () {
 	const ext = n => (n.split('.').pop() || '').toLowerCase();
 	const ICON = { mp3: 'ti-music', m4a: 'ti-music', aac: 'ti-music', ogg: 'ti-music', opus: 'ti-music', wav: 'ti-music', mp4: 'ti-movie', webm: 'ti-movie', mov: 'ti-movie', pdf: 'ti-file-type-pdf' };
 	const join = (a, b) => [a, b].filter(Boolean).join('/');
-	const PASS = id => 'baraem-ftp-' + id;
-	const passOf = id => { try { return id ? sessionStorage.getItem(PASS(id)) || '' : ''; } catch (_) { return ''; } };
+	// A remote account's password lives in this page's memory only (owner's request, 10 Dec 2026): asked once when the page
+	// is opened, and gone when the page is left, closed or reloaded, or an hour after it was typed. Nothing in the browser's
+	// storage (an older version kept it in sessionStorage, which outlived a reload: cleared here).
+	const PASS = id => 'baraem-ftp-' + id, HOUR = 60 * 60 * 1000, PASSES = new Map();
+	try { Object.keys(sessionStorage).filter(k => k.startsWith('baraem-ftp-')).forEach(k => sessionStorage.removeItem(k)); } catch (_) {}
+	const passOf = id => { const p = id && PASSES.get(id); if (!p) return ''; if (Date.now() - p.at > HOUR) { PASSES.delete(id); return ''; } return p.v; };
 	const hdr = id => (passOf(id) ? { 'X-Baraem-Ftp-Pass': passOf(id) } : {});
-	// A remote account's password: asked in a small window, kept in this tab until it is closed.
+	// A remote account's password: asked in a small window.
 	function askPass(name, id, again) {
 		return new Promise(res => {
 			const box = document.createElement('div');
@@ -27,13 +31,13 @@ window.BaraemFiles = (function () {
 			box.innerHTML = `<div class="tve-dialog" role="dialog" aria-modal="true" aria-label="كلمة المرور"><h2><i class="ti ti-lock"></i> كلمة مرور «${esc(name)}»</h2>
 				${again ? '<p class="err">كلمة المرور غير صحيحة، أعد كتابتها.</p>' : ''}
 				<label class="f">كلمة مرور حساب FTP<input type="password" dir="ltr" autocomplete="off"></label>
-				<p class="hint"><i class="ti ti-shield-check"></i> لا تُحفظ على الموقع: تبقى في هذا التبويب حتى تغلقه.</p>
+				<p class="hint"><i class="ti ti-shield-check"></i> لا تُحفظ على الموقع ولا في المتصفح: تبقى في هذه الصفحة وحدها.</p>
 				<div class="tve-row end"><button type="button" class="tve-btn" data-x>إلغاء</button><button type="button" class="tve-btn pri" data-ok><i class="ti ti-login"></i>فتح</button></div></div>`;
 			document.body.appendChild(box);
 			const inp = box.querySelector('input');
 			const done = v => { box.remove(); res(v); };
 			box.querySelector('[data-x]').onclick = () => done('');
-			box.querySelector('[data-ok]').onclick = () => { if (inp.value) { try { sessionStorage.setItem(PASS(id), inp.value); } catch (_) {} done(inp.value); } };
+			box.querySelector('[data-ok]').onclick = () => { if (inp.value) { PASSES.set(id, { v: inp.value, at: Date.now() }); done(inp.value); } };
 			inp.addEventListener('keydown', e => { if (e.key === 'Enter') box.querySelector('[data-ok]').click(); });
 			inp.focus();
 		});
@@ -45,6 +49,7 @@ window.BaraemFiles = (function () {
 		const total = Math.max(1, Math.ceil(file.size / PIECE));
 		let i = 0, res = null;
 		try { i = (await api({ path: '/baraem/v1/upload?id=' + id })).received || 0; } catch (_) {}
+		if (i >= total) i = total - 1; // all there, and its end not heard: the last piece again gives the answer
 		const more = Object.assign({ 'X-Baraem-Root': root, 'X-Baraem-Replace': o.replace ? '1' : '0', 'X-Baraem-Sub': encodeURIComponent(o.sub || '') }, hdr(root)); // sub-folders of a folder uploaded whole: given Latin names on the server
 		while (i < total) {
 			if (o.stopped && o.stopped()) throw new Error('أُوقف الرفع. ارفع الملف نفسه إلى المجلد نفسه ليكمل من حيث توقف.');
@@ -66,7 +71,7 @@ window.BaraemFiles = (function () {
 			}
 		}
 		o.onProgress && o.onProgress(file.size, file.size);
-		if (!res || !res.url) throw new Error('لم يكتمل الرفع');
+		if (!res || !res.done) throw new Error('لم يكتمل الرفع');
 		return res;
 	}
 
@@ -98,17 +103,19 @@ window.BaraemFiles = (function () {
 			try { return await api(Object.assign({}, req, { headers: Object.assign({}, req.headers || {}, hdr(root)) })); }
 			catch (e) {
 				if (e.code === 'baraem_ftp_pass' && root) {
-					try { sessionStorage.removeItem(PASS(root)); } catch (_) {}
+					PASSES.delete(root);
 					if (!(await askPass(accName(root), root, again || e.message !== 'كلمة مرور الحساب مطلوبة'))) throw new Error('لم تُكتب كلمة المرور');
 					return call(req, true);
 				}
 				throw e;
 			}
 		}
+		let loadSeq = 0;
 		async function load(p) {
+			const my = ++loadSeq, r0 = root; // another folder or account opened meanwhile: this answer is dropped
 			$('.tvf-list').innerHTML = '<p class="tve-loading">جارٍ التحميل…</p>';
-			try { data = await call({ path: '/baraem/v1/files?root=' + encodeURIComponent(root) + '&path=' + encodeURIComponent(p) }); path = data.path; localStorage.setItem(LAST + (root ? '-' + root : ''), path); }
-			catch (e) { if (p && e.code !== 'baraem_ftp_pass') return load(''); $('.tvf-list').innerHTML = `<p class="tvf-empty">${esc(e.message || '')}</p>`; data = null; return; }
+			try { const got = await call({ path: '/baraem/v1/files?root=' + encodeURIComponent(root) + '&path=' + encodeURIComponent(p) }); if (my !== loadSeq || r0 !== root) return; data = got; path = data.path; localStorage.setItem(LAST + (root ? '-' + root : ''), path); }
+			catch (e) { if (my !== loadSeq) return; if (p && e.code !== 'baraem_ftp_pass') return load(''); $('.tvf-list').innerHTML = `<p class="tvf-empty">${esc(e.message || '')}</p>`; data = null; return; }
 			paint();
 		}
 		async function loadAccounts() {
@@ -141,42 +148,49 @@ window.BaraemFiles = (function () {
 			const go = e.target.closest('[data-go]');
 			if (go && !e.target.closest('.tvf-fa')) { q = ''; $('.tvf-q input').value = ''; return load(go.dataset.go); }
 			const row = e.target.closest('.tvf-row.file');
-			if (e.target.closest('[data-copy]') && row) { try { await navigator.clipboard.writeText(row.dataset.url); } catch (_) {} e.target.closest('[data-copy]').innerHTML = '<i class="ti ti-check"></i>'; return; }
+			if (e.target.closest('[data-copy]') && row) { const cb = e.target.closest('[data-copy]'); try { await navigator.clipboard.writeText(row.dataset.url); cb.innerHTML = '<i class="ti ti-check"></i>'; } catch (_) { BaraemAdmin.ask({ title: 'انسخ الرابط', icon: 'ti-copy', ok: 'تم', input: { label: 'المتصفح منع النسخ التلقائي، فانسخه من هنا', value: row.dataset.url, dir: 'ltr' } }); } return; }
 			if (e.target.closest('[data-pick]') && row) return o.onPick && o.onPick({ url: row.dataset.url, name: row.dataset.orig || row.dataset.name, folder: path }); // its Arabic name when it has one
 			if (e.target.closest('[data-choose]')) return o.onPick && o.onPick({ folder: path, root });
 			if (e.target.closest('[data-new]')) {
-				const name = (prompt('اسم المجلد الجديد داخل «' + (path || data.base) + '»:') || '').trim(); if (!name) return;
+				const name = await BaraemAdmin.ask({ title: 'مجلد جديد', icon: 'ti-folder-plus', ok: 'إنشاء', input: { label: 'اسم المجلد داخل «' + (path || data.base) + '»' } }); if (!name) return;
 				try { const r = await call({ path: '/baraem/v1/files/folder', method: 'POST', data: { root, path, name } }); return load(r.path); }
-				catch (err) { alert(err.message || 'تعذّر إنشاء المجلد'); }
+				catch (err) { BaraemAdmin.say(err.message || 'تعذّر إنشاء المجلد'); }
 			}
 			if (e.target.closest('[data-up-files]')) $('[data-files]').click();
 			if (e.target.closest('[data-up-dir]')) $('[data-dir]').click();
 			if (e.target.closest('[data-stop]')) stop = true;
 		});
 		$('.tvf-q input').addEventListener('input', e => { q = e.target.value.trim(); paint(); });
-		const ask = (t, h, ok, danger) => window.BaraemManage ? BaraemManage.confirmBox({ title: t, html: h, ok, danger, icon: danger ? 'ti-trash' : 'ti-alert-triangle' }) : Promise.resolve(confirm(t));
+		const ask = (t, h, ok, danger) => window.BaraemManage ? BaraemManage.confirmBox({ title: t, html: h, ok, danger, icon: danger ? 'ti-trash' : 'ti-alert-triangle' }) : BaraemAdmin.ask({ title: t, text: h.replace(/<\/p>/g, '\n').replace(/<[^>]+>/g, ''), ok, danger });
+		// In use by an item: the server says so, and it is done only once confirmed.
+		const callForce = async (req, what) => {
+			try { return await call(req); }
+			catch (e) {
+				if (e.code !== 'baraem_in_use') throw e;
+				if (!(await ask(e.message, `<p>بعد ${what} يتغير الرابط أو يتوقف، فتتوقف تلك المواد عن تشغيله حتى يُعدَّل رابطها في المحرر.</p>`, 'متابعة', true))) return null;
+				return call(Object.assign({}, req, { data: Object.assign({}, req.data, { force: true }) }));
+			}
+		};
 		let replacing = null;
 		async function op(kind, row) {
 			const name = row.dataset.name, target = join(path, name), isDir = row.classList.contains('dir');
-			// The site's own files may be used in items (their links point here): renaming or moving breaks those links.
-			if (!root && (kind === 'rename' || kind === 'move') && !(await ask('تنبيه قبل التغيير', `<p>${isDir ? 'ملفات هذا المجلد قد تكون' : 'هذا الملف قد يكون'} مستعملًا في مواد الموقع. بعد ${kind === 'rename' ? 'إعادة التسمية' : 'النقل'} يتغير الرابط، فتتوقف تلك المواد عن تشغيله حتى يُعدَّل رابطها في المحرر. للاستبدال بنسخة جديدة مع بقاء الرابط استعمل «استبدال».</p>`, 'متابعة'))) return;
 			try {
 				if (kind === 'rename') {
-					const nn = (prompt('الاسم الجديد:', name) || '').trim(); if (!nn || nn === name) return;
+					const nn = await BaraemAdmin.ask({ title: `إعادة تسمية «${name}»`, ok: 'حفظ الاسم', input: { label: 'الاسم الجديد', value: name } }); if (!nn || nn === name) return;
 					if (!isDir && ext(nn) !== ext(name) && !(await ask('تغيير نوع الملف؟', `<p>الامتداد يتغير من <b>.${esc(ext(name))}</b> إلى <b>.${esc(ext(nn))}</b>. قد لا يعمل الملف بعدها.</p>`, 'تغيير'))) return;
-					await call({ path: '/baraem/v1/files/rename', method: 'POST', data: { root, path: target, name: nn } });
+					await callForce({ path: '/baraem/v1/files/rename', method: 'POST', data: { root, path: target, name: nn } }, 'إعادة التسمية');
 				} else if (kind === 'move') {
 					const to = await dialog({ mode: 'folder', root, start: path, chooseLabel: 'النقل إلى هذا المجلد', title: `نقل «${name}» إلى…` });
 					if (!to || to.folder === path) return;
-					await call({ path: '/baraem/v1/files/move', method: 'POST', data: { root, path: target, to: to.folder } });
+					await callForce({ path: '/baraem/v1/files/move', method: 'POST', data: { root, path: target, to: to.folder } }, 'النقل');
 				} else if (kind === 'delete') {
 					if (!(await ask(`حذف «${name}»؟`, `<p>${isDir ? 'المجلد بكل ما فيه' : 'الملف'} ينتقل إلى مجلد السلة المخفي <b dir="ltr">.baraem-trash</b> في هذا الحساب، ويمكن استرجاعه منه ببرنامج FTP. ${row.dataset.url ? 'رابطه يتوقف عن العمل.' : ''}</p>`, 'حذف', true))) return;
-					await call({ path: '/baraem/v1/files/delete', method: 'POST', data: { root, path: target } });
+					await callForce({ path: '/baraem/v1/files/delete', method: 'POST', data: { root, path: target } }, 'الحذف');
 				} else if (kind === 'replace') {
 					replacing = name; $('[data-replace]').accept = '.' + ext(name); $('[data-replace]').click(); return;
 				}
 				load(path);
-			} catch (err) { alert(err.message || 'تعذّر'); }
+			} catch (err) { BaraemAdmin.say(err.message || 'تعذّر'); }
 		}
 		$('[data-replace]').addEventListener('change', async e => {
 			const f = e.target.files[0]; e.target.value = ''; if (!f || !replacing) return;

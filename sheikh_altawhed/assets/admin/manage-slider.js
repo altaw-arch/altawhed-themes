@@ -216,7 +216,7 @@
 		let fill;
 		if (r.kind === 'series') {
 			const x = D.series.find(y => y.id === r.id);
-			fill = { icon: 'ti-list-numbers', kicker: 'سلسلة علمية', title: x.name, text: x.text || (x.count ? x.count + ' ' + (x.count <= 10 ? 'دروس' : 'درسًا') : ''),
+			fill = { icon: 'ti-list-numbers', kicker: 'سلسلة علمية', title: x.name, text: x.text || (x.count ? M.plural(x.count, 'درس واحد', 'درسان', 'دروس', 'درسًا') : ''),
 				image: x.image, _itemImage: x.image, btn1: { label: 'ابدأ السلسلة', href: x.link }, btn2: { label: 'كل السلاسل', href: D.seriesUrl }, source: { type: 'series', id: x.id } };
 		} else {
 			try {

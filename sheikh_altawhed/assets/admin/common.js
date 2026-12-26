@@ -22,6 +22,48 @@ window.TawhedAdmin = (function () {
 		frame.open();
 	}
 
+	/* A question in the dashboard's own look, in place of the browser's windows (owner, 26 Dec 2026).
+	   ask({ title, text, ok, danger, icon }) → Promise: true, or false when closed.
+	   With input: { label, value, type, dir, hint, check(v) → '' or what is wrong } → the text written, or null when closed. */
+	function ask({ title, text = '', ok = 'تأكيد', danger = false, icon = '', input = null }) {
+		return new Promise(resolve => {
+			const box = document.createElement('div'), prev = document.activeElement;
+			box.className = 'tve tve-modal tva-modal'; box.dir = 'rtl';
+			box.innerHTML = `<div class="tve-dialog tva" role="${input ? 'dialog' : 'alertdialog'}" aria-modal="true" aria-labelledby="tvaH">
+				<div class="tva-h${danger ? ' danger' : ''}"><i class="ti ${icon || (danger ? 'ti-trash' : input ? 'ti-pencil' : 'ti-help-circle')}" aria-hidden="true"></i><h2 id="tvaH">${esc(title)}</h2></div>
+				${String(text || '').split('\n').filter(Boolean).map(l => `<p class="tva-t">${esc(l)}</p>`).join('')}
+				${input ? `<label class="f">${esc(input.label || '')}<input type="${input.type || 'text'}" dir="${input.dir || 'auto'}" autocomplete="off" value="${esc(input.value || '')}"></label>${input.hint ? `<p class="hint">${esc(input.hint)}</p>` : ''}<p class="err" data-err role="alert"></p>` : ''}
+				<div class="tve-row end"><button type="button" class="tve-btn" data-x>إلغاء</button><button type="button" class="tve-btn ${danger ? 'tva-danger' : 'pri'}" data-ok><i class="ti ${danger ? 'ti-trash' : 'ti-check'}"></i>${esc(ok)}</button></div></div>`;
+			document.body.appendChild(box);
+			const q = s => box.querySelector(s), inp = q('input');
+			const done = v => { box.remove(); document.removeEventListener('keydown', key, true); if (prev && prev.focus) prev.focus(); resolve(v); };
+			const no = () => done(input ? null : false);
+			const yes = () => {
+				if (!input) return done(true);
+				const v = input.type === 'password' ? inp.value : inp.value.trim(), bad = !v ? 'اكتبه أولًا.' : input.check ? input.check(v) : '';
+				if (bad) { q('[data-err]').textContent = bad; inp.focus(); return; }
+				done(v);
+			};
+			// Keys stay in this window: Escape closes it alone, Tab goes round its own buttons.
+			const key = e => {
+				if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); no(); }
+				else if (e.key === 'Enter' && e.target === inp) { e.preventDefault(); yes(); }
+				else if (e.key === 'Tab') { const f = [...box.querySelectorAll('input,button')], i = f.indexOf(document.activeElement); e.preventDefault(); f[(i + (e.shiftKey ? -1 : 1) + f.length) % f.length].focus(); }
+			};
+			document.addEventListener('keydown', key, true);
+			box.addEventListener('mousedown', e => { if (e.target === box) no(); });
+			q('[data-x]').onclick = no; q('[data-ok]').onclick = yes;
+			if (inp) { inp.focus(); inp.select(); } else q(danger ? '[data-x]' : '[data-ok]').focus();
+		});
+	}
+	// Something that failed, said at the foot of the screen (the browser's alert before).
+	function say(text, bad = true) {
+		let el = document.getElementById('tvaSay');
+		if (!el) { el = document.createElement('div'); el.id = 'tvaSay'; el.className = 'tva-say'; el.dir = 'rtl'; el.setAttribute('role', 'alert'); document.body.appendChild(el); }
+		el.textContent = text; el.classList.toggle('bad', bad); el.classList.add('show');
+		clearTimeout(el._t); el._t = setTimeout(() => el.classList.remove('show'), 6000);
+	}
+
 	// A small dialog for adding a term from inside an editor. kind: sheikh | cat | series.
 	function addTermDialog(kind, taxonomy, onAdded) {
 		const titles = { sheikh: 'إضافة شيخ', cat: 'إضافة تصنيف', series: 'إضافة سلسلة', riwaya: 'إضافة رواية' };
@@ -64,7 +106,7 @@ window.TawhedAdmin = (function () {
 					t = await api({ path: '/wp/v2/' + taxonomy, method: 'POST', data: Object.assign({}, data, { slug: 'series-' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5) }) });
 				}
 				close();
-				if (kind === 'sheikh') onAdded({ id: t.id, title: data.meta.tawhed_title === 'dr' ? 'د/' : 'الشيخ/', name, late: data.meta.tawhed_late, photo, dr: data.meta.tawhed_title === 'dr', count: 0 });
+				if (kind === 'sheikh') onAdded({ id: t.id, title: { dr: 'د/', none: '' }[data.meta.tawhed_title] ?? 'الشيخ/', name, late: data.meta.tawhed_late, photo, dr: data.meta.tawhed_title === 'dr', count: 0 });
 				else if (kind === 'series') onAdded({ id: t.id, name, count: 0, image: photo, topic: data.meta.tawhed_topic });
 				else onAdded({ id: t.id, name, count: 0, parent: 0 });
 			} catch (e) {
@@ -232,7 +274,7 @@ window.TawhedAdmin = (function () {
 		return out.sort((a, b) => a[0] - b[0] || a[1] - b[1]).slice(0, max || 3).map(x => x[2]);
 	}
 
-	return { normAr, titleIndex, findTitles, similarTitles, recDetect, openPdf, pdfCoverBlob, api, esc, sheikhHTML, sheikhText, sheikhItem, initials, fmtDur, parseDur, fmtSize, SURAHS, HMONTHS, hijriYear, issueName, issueFromFile, pickMedia, addTermDialog };
+	return { ask, say, normAr, titleIndex, findTitles, similarTitles, recDetect, openPdf, pdfCoverBlob, api, esc, sheikhHTML, sheikhText, sheikhItem, initials, fmtDur, parseDur, fmtSize, SURAHS, HMONTHS, hijriYear, issueName, issueFromFile, pickMedia, addTermDialog };
 })();
 
 // Round photos (sheikhs, the account's avatar…): drawn as the circle's own background, which the browser cuts once with a

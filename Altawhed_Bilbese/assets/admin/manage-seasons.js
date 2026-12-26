@@ -260,7 +260,7 @@
 					if (!keep.size && !await M.confirmBox({ title: 'ملف بلا مواد؟', html: '<p>لم تختر أي مادة. يُنشأ الملف فارغًا، ولا يظهر في الرئيسية حتى تُضاف إليه مواد.</p>', ok: 'إنشاء' })) { go.disabled = false; return; }
 					const r = await api({ path: '/tawhed/v1/seasons/create', method: 'POST', data: Object.assign(v, { season: preset.key, show: 'auto', items: [...keep], excluded: notKept }) });
 					files.push(Object.assign(r, { new: 0 })); presets = presets.filter(p => p.key !== preset.key);
-					M.toast(`أُنشئ «${r.name}» بـ${r.count} مادة`);
+					M.toast(`أُنشئ «${r.name}»، وفيه ` + (r.count ? M.items(r.count) : 'لا مواد بعد'));
 				} else {
 					const add = [...keep].filter(id => !rows.in.some(r => r.id === id));
 					const r = await api({ path: '/tawhed/v1/seasons/items', method: 'POST', data: { file: file.id, add, remove: [...out], exclude: notKept, picks: [...picks].filter(id => !out.has(id)) } });

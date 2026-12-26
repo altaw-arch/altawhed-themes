@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'BARAEM_VER', '2.0.30' );
+define( 'BARAEM_VER', '2.0.31' );
 define( 'BARAEM_VERSION', BARAEM_VER ); // the name the dashboard code (ported from the Altawhed theme) uses
 define( 'BARAEM_DIR', get_template_directory() );
 define( 'BARAEM_URI', get_template_directory_uri() );

@@ -464,7 +464,7 @@ function tawhed_front_build() {
 		}
 		$series[] = array(
 			'id'      => (string) $t->term_id,
-			'title'   => $t->name,
+			'title'   => str_replace( '&amp;', '&', $t->name ), // the pages escape it themselves
 			'sheikh'  => $sheikh,
 			'topic'   => (string) get_term_meta( $t->term_id, 'tawhed_topic', true ),
 			'desc'    => $t->description,
@@ -968,6 +968,9 @@ function tawhed_front_page_groups() {
 	}
 	if ( $page || is_tax( 'tawhed_sheikh' ) ) {
 		return $all; // الدعاة, المنصة العلمية and a sheikh's page show every section
+	}
+	if ( is_singular( 'tawhed_msh' ) ) {
+		return array( 'msh', 'articles' ); // «للشيخ» beside «بقلم المشرف» in the suggestions
 	}
 	if ( is_singular( 'tawhed_video' ) ) {
 		return array( 'videos', 'vdesc' );

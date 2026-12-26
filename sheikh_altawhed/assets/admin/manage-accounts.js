@@ -82,9 +82,9 @@
 		});
 		q('[data-ok]').addEventListener('click', async () => {
 			const v = read(), bad = check(v); q('[data-err]').textContent = bad; if (bad) return;
-			const before = list.slice();
+			const before = list.slice(), ok = q('[data-ok]'); ok.disabled = true;
 			if (isNew) list.push(v); else list[idx] = v;
-			try { await save(); m.close(); } catch (e) { q('[data-err]').textContent = e.message || 'تعذّر الحفظ'; list = before; }
+			try { await save(); m.close(); } catch (e) { q('[data-err]').textContent = e.message || 'تعذّر الحفظ'; list = before; ok.disabled = false; paint(); }
 		});
 	}
 	$('#acAdd').addEventListener('click', () => form(null));
@@ -94,8 +94,8 @@
 		if (del) {
 			const a = list[+del.dataset.del];
 			if (!(await M.confirmBox({ title: `إزالة «${a.name}» من القائمة؟`, ok: 'إزالة', danger: true, html: '<p>يُزال من هذه القائمة فقط. لا يُحذف حساب FTP نفسه ولا أي ملف من ملفاته.</p>' }))) return;
-			list.splice(+del.dataset.del, 1);
-			try { await save(); } catch (err) { $('#tveNotice').innerHTML = `<div class="tve-notice bad">${esc(err.message || '')}</div>`; }
+			const before = list.slice(); list.splice(+del.dataset.del, 1);
+			try { await save(); } catch (err) { list = before; paint(); $('#tveNotice').innerHTML = `<div class="tve-notice bad">${esc(err.message || '')}</div>`; }
 		}
 	});
 	paint();

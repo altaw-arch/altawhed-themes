@@ -6,6 +6,7 @@
      tawhed-import-folder  a folder's files («الملفات» or an FTP account) → review → publish or drafts
      tawhed-import-word    Word files (.docx), read here → review of titles, writers, categories → articles */
 (function () {
+	const HERE = document.currentScript.src;
 	const D = window.TAWHED_IT, A = window.TawhedAdmin, root = document.getElementById('tawhed-screen');
 	if (!root || !D || !A) return;
 	const { api, esc } = A;
@@ -33,13 +34,13 @@
 		});
 	}
 	let ytReady = null;
-	const ytApi = () => ytReady || (ytReady = new Promise(res => {
+	const ytApi = () => ytReady || (ytReady = new Promise((res, rej) => {
 		if (window.YT && window.YT.Player) return res();
 		window.onYouTubeIframeAPIReady = res;
-		const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; document.head.appendChild(s);
+		const s = document.createElement('script'); s.src = 'https://www.youtube.com/iframe_api'; s.onerror = () => { ytReady = null; rej(new Error('يوتيوب لا يفتح من هنا')); }; document.head.appendChild(s);
 	}));
 	async function ytDuration(id) {
-		await ytApi();
+		try { await ytApi(); } catch (_) { return 0; }
 		return new Promise(res => {
 			const host = document.createElement('div'); host.style.cssText = 'position:fixed;left:-9999px;width:200px;height:120px';
 			const inner = document.createElement('div'); host.appendChild(inner); document.body.appendChild(host);
@@ -93,10 +94,11 @@
 		$('#itGo').onclick = async () => {
 			$('#itGo').hidden = true; $('#itStop').hidden = false; stop = false;
 			let ok = 0, i = 0;
+			const all = todo.length;
 			for (const x of todo) {
 				if (stop) break;
-				i++; $('#itBar').style.width = Math.round(i / todo.length * 100) + '%';
-				$('#itMsg').textContent = `${i} من ${todo.length}: ${x.t}`;
+				i++; $('#itBar').style.width = Math.round(i / all * 100) + '%';
+				$('#itMsg').textContent = `${i} من ${all}: ${x.t}`;
 				const d = x.yt ? await ytDuration(x.yt) : await fileDuration(x.url, x.k === 'video');
 				let note = 'تعذّرت القراءة';
 				if (d > 0) {
@@ -107,7 +109,8 @@
 				await sleep(300);
 			}
 			$('#itStop').hidden = true;
-			$('#itMsg').textContent = `${stop ? 'أُوقف' : 'انتهى'}: حُفظت مدة ${ok} مادة من ${todo.length}.`;
+			$('#itMsg').textContent = `${stop ? 'أُوقف' : 'انتهى'}: حُفظت مدة ${ok} مادة من ${all}.`;
+			todo.splice(0, i); $('#itGo').hidden = !todo.length; // stopped: it can go on from there
 		};
 		// The automatic setup: the sizes, then the durations, then the next step.
 		if (autoHere('durations')) {
@@ -238,6 +241,7 @@
 	// one tidy row per item, searchable lists for the section, sheikh, series and category, each with «إضافة «…»» that
 	// makes the new one at once (it then shows in every row), a small play button, and only that row redrawn on a change.
 	function reviewGrid(rows, title, files) {
+		unsaved = () => rows.some(r => r.checked && !r.existing);
 		const host = $('#itReview');
 		if (!document.getElementById('tvrStyle')) document.head.insertAdjacentHTML('beforeend', `<style id="tvrStyle">
 			.tvr-bulk{display:grid;grid-template-columns:repeat(4,minmax(150px,1fr)) auto;gap:8px;align-items:center;padding:12px;background:#FBF6EA;border:1px solid #EFE6CF;border-radius:12px;margin-bottom:10px}
@@ -331,6 +335,7 @@
 			if (!r.section) out.push(['bad', 'اختر القسم']);
 			if (r.existing) out.push(['done', 'موجودة في الموقع']);
 			if (r.error) out.push(['bad', r.error]);
+			if (r.dateBad) out.push(['warn', `تاريخ غير مفهوم «${r.dateBad}»: تُنشر بتاريخ اليوم`]);
 			if (r.section && SEC[r.section].people && !r.sheikh && !['book', 'article'].includes(r.section)) out.push(['warn', 'بلا شيخ: تُحفظ مسودة']);
 			if (r.sheikh && !findSheikh(r.sheikh)) out.push(['warn', 'شيخ جديد يُضاف: ' + r.sheikh]);
 			if (String(r.series || '').startsWith('new:')) out.push(['warn', 'سلسلة جديدة تُضاف: ' + seriesName(r.series)]);
@@ -398,11 +403,11 @@
 			// The bulk lists: the same lists as the rows, with «إضافة».
 			const bulk = { section: '', sheikh: '', series: '', cat: '' }, keep = { value: '', label: '— كما هو —' };
 			// Applied at once (owner, 13 Dec 2026: a series chosen here, with no «تطبيق» pressed, reached no item).
-			const applyBulk = k => { if (!bulk[k]) return; let n = 0; rows.forEach(r => { if (r.checked && !r.existing && !r.attachTo) { r[k] = bulk[k]; if (k === 'sheikh' && misfit(r)) r.series = ''; n++; } }); if (k === 'sheikh') refresh('series'); paintRows(); host.querySelector('#bkMsg').textContent = n ? 'طُبّق على ' + (n === 1 ? 'مادة واحدة' : n === 2 ? 'مادتين' : n <= 10 ? n + ' مواد' : n + ' مادة') + '.' : 'لا مواد محددة.'; };
+			const applyBulk = k => { if (!bulk[k]) return; let n = 0; rows.forEach(r => { if (r.checked && !r.existing && !r.attachTo) { r[k] = bulk[k] === 'none' ? '' : bulk[k]; if (k === 'sheikh' && misfit(r)) r.series = ''; n++; } }); if (k === 'sheikh') refresh('series'); paintRows(); host.querySelector('#bkMsg').textContent = n ? 'طُبّق على ' + (n === 1 ? 'مادة واحدة' : n === 2 ? 'مادتين' : n <= 10 ? n + ' مواد' : n + ' مادة') + '.' : 'لا مواد محددة.'; };
 			const bulkSec = () => bulk.section || (s => s.size === 1 ? [...s][0] : '')(new Set(rows.filter(r => r.checked).map(r => r.section)));
-			TawhedCombo.create(host.querySelector('#bkSec'), { search: false, items: [keep].concat(secItems().slice(1)), value: '', onChange: v => { bulk.section = v; applyBulk('section'); mountBulkCat(); } });
+			TawhedCombo.create(host.querySelector('#bkSec'), { search: false, items: [Object.assign({}, keep, { label: '— القسم: كما هو —' })].concat(secItems().slice(1)), value: '', onChange: v => { bulk.section = v; applyBulk('section'); mountBulkCat(); } });
 			combo(host.querySelector('#bkSh'), 'sheikh', () => [Object.assign({}, keep, { label: '— الشيخ: كما هو —' })].concat(sheikhItems('').slice(1)), '', v => { bulk.sheikh = v; applyBulk('sheikh'); }, addSheikh);
-			combo(host.querySelector('#bkSe'), 'series', () => [Object.assign({}, keep, { label: '— السلسلة: كما هي —' })].concat(seriesItems('', bulk.sheikh).slice(1)), '', v => { bulk.series = v; applyBulk('series'); }, addSeries(() => bulk.sheikh));
+			combo(host.querySelector('#bkSe'), 'series', () => [Object.assign({}, keep, { label: '— السلسلة: كما هي —' }), { value: 'none', label: '— بلا سلسلة —' }].concat(seriesItems('', bulk.sheikh).slice(1)), '', v => { bulk.series = v; applyBulk('series'); }, addSeries(() => bulk.sheikh));
 			const mountBulkCat = () => { const tax = catTaxOf(bulkSec()), box = host.querySelector('#bkCat'); bulk.cat = '';
 				if (!tax) { box.innerHTML = '<span class="hint" style="font-size:12px">التصنيف: اختر قسمًا واحدًا</span>'; return; }
 				combo(box, 'cat', () => [Object.assign({}, keep, { label: '— التصنيف: كما هو —' })].concat(catItems(catTaxOf(bulkSec()), '').slice(1)), '', v => { bulk.cat = v; applyBulk('cat'); }, addCat(tax)); };
@@ -414,6 +419,7 @@
 				const el = e.target.closest('.tvr-row'), k = e.target.dataset.k; if (!el || !k) return;
 				const r = rows[+el.dataset.i];
 				r[k] = e.target.type === 'checkbox' ? e.target.checked : e.target.value.trim();
+				if (k === 'title') { r._mine = 1; delete r.rawTitle; const raw = el.querySelector('.tvr-raw'); if (raw) raw.remove(); } // written by hand: never cleaned over
 				if (k === 'checked') { el.classList.toggle('off', !r.checked); pickState(); mountBulkCat(); }
 				el.querySelector('.tvr-iss').innerHTML = issues(r);
 			});
@@ -435,7 +441,8 @@
 			// The site's own phrases taken out of every title that comes in (a programme's name, «شاهد قبل الحذف»…).
 			host.querySelector('#rStrip').onclick = async () => {
 				let have = [];
-				try { have = (await api({ path: '/tawhed/v1/title-strip' })).phrases || []; } catch (_) {}
+				// Not read: not opened empty, or saving it would wipe the whole list.
+				try { have = (await api({ path: '/tawhed/v1/title-strip' })).phrases || []; } catch (e) { A.say('تعذّرت قراءة العبارات: ' + (e.message || '')); return; }
 				const box = document.createElement('div');
 				box.className = 'tve tve-modal'; box.dir = 'rtl';
 				box.innerHTML = `<div class="tve-dialog" role="dialog" aria-modal="true" aria-label="عبارات تُحذف من العناوين"><h2>عبارات تُحذف من العناوين</h2>
@@ -453,7 +460,7 @@
 					box.querySelector('[data-save]').disabled = true;
 					try {
 						await api({ path: '/tawhed/v1/title-strip', method: 'POST', data: { phrases } });
-						rows.forEach(r => { if (r.rawTitle) { r.title = r.rawTitle; delete r.rawTitle; } r._clean = 0; delete r._sname; delete r._snum; });
+						rows.forEach(r => { if (r._mine) return; if (r.rawTitle) { r.title = r.rawTitle; delete r.rawTitle; } r._clean = 0; delete r._sname; delete r._snum; });
 						close(); cleanAll();
 					} catch (e) { box.querySelector('[data-err]').textContent = e.message || 'تعذّر الحفظ'; box.querySelector('[data-save]').disabled = false; }
 				};
@@ -467,7 +474,7 @@
 		// tags and the sheikh's name go, the number stays; the original is shown under it, to bring back. A numbered
 		// title also gives its السلسلة and its place in it, for the suggestion above the list.
 		const cleanAll = async () => {
-			const todo = rows.filter(r => !r.existing && !r.attachTo && !r._clean && r.title);
+			const todo = rows.filter(r => !r.existing && !r.attachTo && !r._clean && !r._mine && r.title);
 			if (!todo.length) return;
 			try {
 				for (let i = 0; i < todo.length; i += 200) {
@@ -486,7 +493,7 @@
 		};
 		// «يبدو أن هذه 7 دروس من سلسلة «…»»: the numbered rows not yet in a سلسلة, by the name in their titles;
 		// shown for two or more, or for one when the site has that سلسلة already.
-		const countOf = n => n === 2 ? 'درسين' : n <= 10 ? n + ' دروس' : n + ' درسًا';
+		const countOf = n => n === 2 ? 'درسين' : few(n) ? n + ' دروس' : n + ' درسًا';
 		const ignored = new Set();
 		function paintSeriesHint() {
 			const box = host.querySelector('#rSerHint'); if (!box) return;
@@ -654,6 +661,21 @@
 	}
 	// One run at a time (owner, 14 Dec 2026: a second press during a slow run made every item twice); the server refuses
 	// a video or file it has already, too (?tawhed_once=1).
+	// Work not yet created is not lost without a word (a review of 200 rows, closed by mistake).
+	let unsaved = () => false;
+	addEventListener('beforeunload', e => { if (creating || unsaved()) { e.preventDefault(); e.returnValue = ''; } });
+	const mayReplace = async () => !unsaved() || await A.ask({ title: 'استبدال القائمة الحالية؟', text: 'فيها مواد لم تُنشأ بعد، وما عدّلته فيها يُفقد.', ok: 'استبدال', danger: true });
+	const latin = s => String(s ?? '').replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[۰-۹]/g, d => '۰۱۲۳۴۵۶۷۸۹'.indexOf(d));
+	// A date as people write it in a sheet: 31/1/2024 (the day first), 2024/1/31, ٣١-١-٢٠٢٤, or a date cell. '' when it is none.
+	const isoDay = v => {
+		const out = (y, m, d) => { const t = new Date(Date.UTC(+y, m - 1, +d)); return +y >= 1900 && t.getUTCMonth() === m - 1 && t.getUTCDate() === +d ? t.toISOString().slice(0, 10) : ''; };
+		if (v instanceof Date) { const t = new Date(+v + 432e5); return isNaN(t) ? '' : out(t.getFullYear(), t.getMonth() + 1, t.getDate()); }
+		const s = latin(v).replace(/[\u200e\u200f]/g, '').trim();
+		let m = /^(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})(?!\d)/.exec(s); if (m) return out(m[1], +m[2], m[3]);
+		m = /^(\d{1,2})[-\/.](\d{1,2})[-\/.](\d{4})(?!\d)/.exec(s); if (!m) return '';
+		return +m[2] > 12 ? out(m[3], +m[1], m[2]) : out(m[3], +m[2], m[1]);
+	};
+	const few = n => n % 100 >= 3 && n % 100 <= 10;
 	let creating = false;
 	async function create(rows, mode, files) {
 		if (creating) return;
@@ -696,7 +718,7 @@
 			if (r.date && /^\d{4}-\d\d-\d\d/.test(r.date)) body.date = r.date.slice(0, 10) + 'T12:00:00';
 			try {
 				if (S.people && r.sheikh) body.tawhed_sheikh = [await term('tawhed_sheikh', r.sheikh.replace(/^(الشيخ|الدكتور|د\/|د\.)\s*/, ''), { meta: { tawhed_title: /^(الدكتور|د\/|د\.)/.test(r.sheikh) ? 'dr' : 'sheikh' } })];
-				if (S.series && r.series) { body.tawhed_series = [await seriesId(r)]; if (+r.order) body.meta.tawhed_series_order = +r.order; }
+				if (S.series && r.series) { body.tawhed_series = [await seriesId(r)]; const ord = +latin(r.order).replace(/\D/g, ''); if (ord) body.meta.tawhed_series_order = ord; }
 				if (S.catTax && r.cat) body[S.catTax] = [await term(S.catTax, r.cat)];
 				if (thumbOf) { try { body.featured_media = (await api({ path: '/tawhed/v1/image', method: 'POST', data: { url: r.thumb || `https://i.ytimg.com/vi/${thumbOf}/hqdefault.jpg`, title: r.title, key: 'yt:' + thumbOf } })).id; } catch (_) {} }
 				if (thumbOf && r.dur && A.parseDur) { const s = A.parseDur(r.dur); if (s) body.meta.tawhed_duration = s; }
@@ -723,21 +745,29 @@
 		};
 		$('#xFile').onchange = async e => {
 			const f = e.target.files[0]; if (!f) return;
+			if (!await mayReplace()) { e.target.value = ''; return; }
 			$('#xMsg').textContent = 'جارٍ قراءة الملف…';
-			if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js'; s.onload = res; s.onerror = () => rej(new Error('تعذّر تحميل قارئ Excel')); document.head.appendChild(s); });
-			const wb = XLSX.read(await f.arrayBuffer(), { type: 'array', cellDates: true });
-			const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: false, dateNF: 'yyyy-mm-dd', defval: '' });
+			try {
+			if (!window.XLSX) await new Promise((res, rej) => { const s = document.createElement('script'); s.src = HERE.replace(/admin\/import-tools\.js.*$/, 'vendor/xlsx/xlsx.full.min.js?v=0.20.3'); /* SheetJS 0.20.3 in the theme (0.18.5 had CVE-2023-30533, CVE-2024-22363) */ s.onload = res; s.onerror = () => rej(new Error('تعذّر تحميل قارئ Excel')); document.head.appendChild(s); });
+			const buf = await f.arrayBuffer(), O = { cellDates: true, raw: true };
+			let csv = null; // a text file: UTF-8, or Windows Arabic as Excel saves it (its words came out as signs)
+			if (/\.(csv|txt)$/i.test(f.name)) { try { csv = new TextDecoder('utf-8', { fatal: true }).decode(buf); } catch (_) { csv = new TextDecoder('windows-1256').decode(buf); } }
+			const wb = csv === null ? XLSX.read(buf, Object.assign({ type: 'array' }, O)) : XLSX.read(csv.replace(/^\ufeff/, ''), Object.assign({ type: 'string' }, O));
+			const data = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { header: 1, raw: true, defval: '' });
 			const head = (data.shift() || []).map(String), col = {};
 			for (const [k, re] of Object.entries(HEAD)) { const i = head.findIndex(h => re.test(h)); if (i >= 0) col[k] = i; }
 			if (col.url === undefined) { const i = (data[0] || []).findIndex(v => /^https?:\/\//.test(String(v))); if (i >= 0) col.url = i; }
 			const get = (row, k) => col[k] === undefined ? '' : String(row[col[k]] || '').trim();
 			const rows = data.filter(r => r.some(v => String(v).trim())).map(r => {
-				const url = get(r, 'url');
-				return { title: get(r, 'title') || decodeURIComponent((url.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, '')).replace(/[_-]+/g, ' '), url, section: secFromWord(get(r, 'section')) || secFromLink(url), sheikh: get(r, 'sheikh'), series: get(r, 'series'), order: get(r, 'order').replace(/[^\d]/g, ''), cat: get(r, 'cat'), date: get(r, 'date'), desc: get(r, 'desc'), checked: true };
+				const url = get(r, 'url'), rd = col.date === undefined ? '' : r[col.date], day = isoDay(rd);
+				let tail = (url.split('/').pop() || '').replace(/\.[a-z0-9]+$/i, ''); try { tail = decodeURIComponent(tail); } catch (_) {}
+				return { title: get(r, 'title') || tail.replace(/[_-]+/g, ' '), url, section: secFromWord(get(r, 'section')) || secFromLink(url), sheikh: get(r, 'sheikh'), series: get(r, 'series'), order: latin(get(r, 'order')).replace(/\D/g, ''), cat: get(r, 'cat'), date: day, dateBad: rd && !day ? String(rd).slice(0, 40) : '', desc: get(r, 'desc'), checked: true };
 			});
 			try { const ex = new Set((await api({ path: '/tawhed/v1/import/existing', method: 'POST', data: { urls: rows.map(r => r.url).filter(Boolean) } })).existing); rows.forEach(r => { if (ex.has(r.url)) { r.existing = true; r.checked = false; } }); } catch (_) {}
 			$('#xMsg').textContent = `قُرئ ${rows.length} صفًّا من «${f.name}».`;
 			reviewGrid(rows, 'مواد الملف');
+			} catch (err) { $('#xMsg').textContent = 'تعذّرت قراءة الملف: ' + (err.message || ''); }
+			finally { e.target.value = ''; }
 		};
 	}
 
@@ -773,15 +803,16 @@
 					<nav class="tvfb-crumbs" id="fPath" aria-label="المسار"></nav><button class="tve-btn" id="fUp" title="المجلد الأعلى"><i class="ti ti-arrow-up"></i>أعلى</button></div>
 				<label class="tvfb-find"><i class="ti ti-search"></i><input id="fFind" placeholder="ابحث في المجلدات" aria-label="ابحث في المجلدات"></label>
 				<div id="fList" class="tvfb-list"></div>
+				<div class="tve-row" style="margin-top:12px"><label class="tve-toggle"><input type="checkbox" id="fSer" checked> اجعل اسم المجلد سلسلة</label><span class="hint" id="fSerMsg"></span></div>
 				<div class="tvfb-use"><span class="what" id="fWhat"></span><button class="tve-btn pri" id="fUse"><i class="ti ti-check"></i>استعمال هذا المجلد</button><span class="hint" id="fMsg"></span></div>
 			</div></div><div id="itReview"></div>`;
-		const PASS = id => 'tawhed-ftp-' + id;
-		const hdr = id => { let p = ''; try { p = id ? sessionStorage.getItem(PASS(id)) || '' : ''; } catch (_) {} return p ? { 'X-Tawhed-Ftp-Pass': p } : {}; };
+		const PASS = {}; // in this page only, as in files.js: never kept by the browser
+		const hdr = id => (id && PASS[id] ? { 'X-Tawhed-Ftp-Pass': PASS[id] } : {});
 		let acc = '', path = '';
 		const call = async req => {
 			try { return await api(Object.assign({}, req, { headers: hdr(acc) })); }
 			catch (e) {
-				if (e.code === 'tawhed_ftp_pass' && acc) { const p = prompt('كلمة مرور الحساب (تبقى في هذا التبويب فقط):'); if (!p) throw new Error('لم تُكتب كلمة المرور'); try { sessionStorage.setItem(PASS(acc), p); } catch (_) {} return api(Object.assign({}, req, { headers: hdr(acc) })); }
+				if (e.code === 'tawhed_ftp_pass' && acc) { const id = acc, p = await A.ask({ title: 'كلمة مرور الحساب', icon: 'ti-lock', ok: 'فتح', input: { label: 'كلمة مرور حساب FTP', type: 'password', dir: 'ltr', hint: 'لا تُحفظ على الموقع ولا في المتصفح: تبقى في هذه الصفحة وحدها.' } }); if (!p) throw new Error('لم تُكتب كلمة المرور'); PASS[id] = p; return api(Object.assign({}, req, { headers: hdr(acc) })); }
 				throw e;
 			}
 		};
@@ -792,18 +823,20 @@
 		// Numbered folders («noraldeen_001» … «MoRaaft_031») by their number, then the others by name.
 		const numOf = n => { const m = /[_\-\s](\d{1,4})$/.exec(n); return m ? +m[1] : null; };
 		const byFolder = (a, b) => { const x = numOf(a), y = numOf(b); return x !== null && y !== null ? x - y || COLL.compare(a, b) : x !== null ? -1 : y !== null ? 1 : COLL.compare(a, b); };
-		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
+		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? n + ' ' + few : n + ' ' + many;
 		const paintFolders = () => {
 			const q = norm($('#fFind').value);
 			const list = shownFolders.filter(n => !q || norm(n).includes(q) || norm(origOf[n] || '').includes(q));
 			$('#fList').innerHTML = list.length ? list.map(n => `<button type="button" data-dir="${esc(n)}" title="${esc(n)}"><i class="ti ti-folder"></i><bdi>${esc(origOf[n] || n)}${origOf[n] ? `<small dir="ltr">${esc(n)}</small>` : ''}</bdi><i class="ti ti-chevron-left"></i></button>`).join('')
 				: `<p class="tvfb-empty">${shownFolders.length ? 'لا مجلد بهذا الاسم.' : 'لا مجلدات داخل هذا المجلد.'}</p>`;
 		};
+		let showSeq = 0;
 		async function show(p) {
+			const my = ++showSeq;
 			$('#fMsg').textContent = '';
 			$('#fList').innerHTML = '<p class="tvfb-empty">جارٍ الفتح…</p>';
 			try {
-				const r = await list(p); path = r.path || p;
+				const r = await list(p); if (my !== showSeq) return; path = r.path || p;
 				const parts = path.split('/').filter(Boolean);
 				$('#fPath').innerHTML = [`<button type="button" data-go=""${parts.length ? '' : ' aria-current="page"'}><i class="ti ti-home"></i> ${esc($('#fAcc').selectedOptions[0] ? $('#fAcc').selectedOptions[0].text : 'الجذر')}</button>`]
 					.concat(parts.map((x, k) => `<span class="sep">›</span><button type="button" data-go="${esc(parts.slice(0, k + 1).join('/'))}"${k === parts.length - 1 ? ' aria-current="page"' : ''}><bdi>${esc(x)}</bdi></button>`)).join('');
@@ -814,16 +847,21 @@
 				$('#fUp').disabled = !parts.length;
 				const name = parts[parts.length - 1] || ($('#fAcc').selectedOptions[0] ? $('#fAcc').selectedOptions[0].text : '');
 				$('#fWhat').innerHTML = `المجلد: <b>${esc(name)}</b> · ${here.files ? count(here.files, 'ملف واحد', 'ملفان', 'ملفات', 'ملفًا') + ' فيه' : 'لا ملفات فيه مباشرة'}${shownFolders.length ? ' · ' + count(shownFolders.length, 'مجلد واحد', 'مجلدان', 'مجلدات', 'مجلدًا') + ' داخله' : ''}`;
-			} catch (e) { $('#fList').innerHTML = ''; $('#fMsg').textContent = e.message || 'تعذّر فتح المجلد'; }
+			} catch (e) { if (my !== showSeq) return; $('#fList').innerHTML = ''; $('#fMsg').textContent = e.message || 'تعذّر فتح المجلد'; }
 		}
 		$('#fFind').addEventListener('input', paintFolders);
 		$('#fPath').addEventListener('click', e => { const b = e.target.closest('[data-go]'); if (b && !b.hasAttribute('aria-current')) show(b.dataset.go); });
 		$('#fAcc').onchange = () => { acc = $('#fAcc').value; show(''); };
 		$('#fUp').onclick = () => show(path.split('/').slice(0, -1).join('/'));
 		$('#fList').onclick = e => { const b = e.target.closest('[data-dir]'); if (b) show([path, b.dataset.dir].filter(Boolean).join('/')); };
+		// A folder that only gathers files is not a series (owner, 26 Dec 2026).
+		const serHint = () => { $('#fSerMsg').textContent = ($('#fSer').checked ? '' : 'المواد بلا سلسلة، ويمكن اختيارها في المراجعة. ') + ($('#itReview').childElementCount ? 'اضغط «استعمال هذا المجلد» من جديد ليُطبّق.' : ''); };
+		$('#fSer').onchange = serHint;
 		$('#fUse').onclick = async () => {
+			if (!await mayReplace()) return;
+			const asSeries = $('#fSer').checked;
 			$('#fMsg').textContent = 'جارٍ قراءة الملفات…';
-			const files = [], noUrl = [], odd = {};
+			const files = [], noUrl = [], odd = {}; let cut = 0; // folders not read to their end: said, not hidden
 			async function walk(p, depth) {
 				const r = await list(p);
 				// A file is kept only with a link the site can play, of a kind it knows; the others are counted, so «0» is
@@ -833,6 +871,7 @@
 					if (kindOf(f.url)) { files.push(Object.assign({ dir: p }, f)); return; }
 					const e = (String(f.name).split('.').pop() || '').toLowerCase(); odd[e] = (odd[e] || 0) + 1;
 				});
+				if ((r.folders || []).length > 200 || (depth >= 4 && (r.folders || []).length)) cut++;
 				if (depth < 4) for (const d of (r.folders || []).slice(0, 200)) await walk([p, d.name].filter(Boolean).join('/'), depth + 1);
 			}
 			try { await walk(path, 0); } catch (e) { $('#fMsg').textContent = e.message || 'تعذّرت القراءة'; return; }
@@ -862,15 +901,17 @@
 				const parts = f.dir.split('/').filter(Boolean), last = parts[parts.length - 1] || '', up = parts[parts.length - 2] || '';
 				const bare = f.name.replace(/\.[a-z0-9]{1,5}$/i, ''), num = (bare.match(/^\s*(\d+)/) || bare.match(/(\d+)\D*$/) || [])[1] || ''; // not the «3» of «.mp3»
 				const sh = findSheikh(up) ? findSheikh(up).name : findSheikh(last) ? findSheikh(last).name : '';
-				return { title: clean(f.name) || f.name, url: f.url, section: secFromLink(f.url), sheikh: sh, series: last && !findSheikh(last) ? last : '', order: num, cat: '', date: '', desc: '', checked: true };
+				return { title: clean(f.name) || f.name, url: f.url, section: secFromLink(f.url), sheikh: sh, series: asSeries && last && !findSheikh(last) ? last : '', order: num, cat: '', date: '', desc: '', checked: true };
 			});
 			try { const ex = new Set((await api({ path: '/tawhed/v1/import/existing', method: 'POST', data: { urls: rows.map(r => r.url) } })).existing); rows.forEach(r => { if (ex.has(r.url)) { r.existing = true; r.checked = false; } }); } catch (_) {}
 			const why = [];
+			if (cut) why.push('بعض المجلدات أكبر من الحد (200 مجلد داخل المجلد، أو 5 مستويات)، فلم تُقرأ كلها. افتح المجلد الناقص واستعمله وحده.');
 			if (noUrl.length) why.push(`${noUrl.length} ملفًا بلا رابط على الإنترنت: هذا الحساب لم يُكتب له «بداية روابط الملفات على الإنترنت»${D.accountsUrl ? ` (<a href="${esc(D.accountsUrl)}" target="_blank">إدارة FTP</a>)` : ''}، مثل https://www.example.com/media إن كان هذا المجلد يُفتح على الإنترنت من هناك.`);
 			const oddList = Object.entries(odd).filter(([e]) => !['jpg', 'jpeg', 'png', 'webp', 'gif', 'txt', 'db', 'ini', 'htaccess'].includes(e));
 			if (oddList.length) why.push('أنواع لا تصير مواد: ' + oddList.map(([e, n]) => `${esc(e || '؟')} (${n})`).join('، ') + '.');
 			$('#fMsg').innerHTML = `${rows.length} ملفًا.` + (why.length ? ' <span style="color:#B3261E">' + why.join(' ') + '</span>' : '');
 			reviewGrid(rows, 'ملفات المجلد');
+			$('#fSerMsg').textContent = asSeries ? '' : 'المواد بلا سلسلة، ويمكن اختيارها في المراجعة.';
 		};
 		show('');
 	}
@@ -1185,6 +1226,7 @@
 				<span class="hint" id="wMsg">أو اسحب الملفات إلى هذا المربع.</span></div></div></div>
 			<div id="wReview"></div>`;
 		let rows = [], existing = null, last = '';
+		unsaved = () => rows.some(r => r.checked && !r.done && !r.error);
 		const findCat = name => cats.find(c => norm(c.name) === norm(name));
 		// An article without a picture of its own takes the one its writer's other articles use most (owner's request); it can be changed.
 		const wpCache = {};
@@ -1272,7 +1314,7 @@
 					<td>${issues(r).map(([k, t]) => `<span class="tvi-iss ${k}">${esc(t)}</span>`).join('')}</td></tr>`).join('')}
 				</tbody></table></div>
 				<div class="tve-row" style="margin-top:12px"><label class="f tvi-mode">الحالة<select id="wMode"><option value="publish">نشر مباشرة</option><option value="draft">حفظ مسودات للمراجعة</option></select></label>
-					<button class="tve-btn pri" id="wGo"${n ? '' : ' disabled'}><i class="ti ti-file-import"></i>إنشاء المقالات المحددة (${n})</button></div>
+					<button class="tve-btn pri" id="wGo"${n && !making ? '' : ' disabled'}><i class="ti ti-file-import"></i>إنشاء المقالات المحددة (${n})</button></div>
 				<div class="tvi-prog"><div class="bar"><span id="wBar"></span></div><p class="hint" id="wOut">${last}</p></div></div></div>`;
 			host.querySelector('#wAll').onchange = e => { rows.forEach(r => { if (!r.done && r.error !== 'الملف فارغ') r.checked = e.target.checked; }); paint(); };
 			host.querySelector('tbody').addEventListener('change', e => {
@@ -1305,7 +1347,14 @@
 			dlg.addEventListener('close', () => { urls.forEach(u => URL.revokeObjectURL(u)); dlg.remove(); });
 			dlg.showModal();
 		}
+		let making = false; // pressed twice, every article was made twice
 		async function create() {
+			if (making) return;
+			making = true; $('#wGo').disabled = true;
+			try { await createRows(); } finally { making = false; }
+			paint();
+		}
+		async function createRows() {
 			const list = rows.filter(r => r.checked && !r.done && r.title.trim() && !r.error);
 			const status = $('#wMode').value;
 			let k = 0, ok = 0;
@@ -1330,7 +1379,7 @@
 					if (r.sheikh) body.tawhed_sheikh = [await term('tawhed_sheikh', r.sheikh.replace(/^(الشيخ|الدكتور|د\/|د\.)\s*/, ''), { meta: { tawhed_title: /^(الدكتور|د\/|د\.)/.test(r.sheikh) ? 'dr' : 'sheikh' } })];
 					if (r.cat && CAT) body[CAT] = [await term(CAT, r.cat)];
 					const res = await api({ path: `/wp/v2/${ART.type}?_fields=id,link`, method: 'POST', data: body });
-					r.done = true; r.checked = false; r.link = res.link; ok++;
+					r.done = true; r.checked = false; r.link = res.link; ok++; if (existing) existing.add(norm(r.title));
 				} catch (e) { r.saveError = e.message || 'تعذّر الإنشاء'; }
 				await sleep(200);
 			}
@@ -1510,7 +1559,7 @@
 			if ($('#cAddAll')) $('#cAddAll').onclick = () => { const list = pickable(), on = !list.every(r => r.add); list.forEach(r => { r.add = on; }); paint(notes); };
 			$('#cCopy').onclick = async () => {
 				const links = rows.filter(r => r.status === 'miss' && !r.textOnly).map(r => r.link).join('\n');
-				try { await navigator.clipboard.writeText(links); $('#cCopy').innerHTML = '<i class="ti ti-check"></i>نُسخت ' + links.split('\n').filter(Boolean).length + ' روابط'; } catch (_) { prompt('انسخ الروابط:', links); }
+				try { await navigator.clipboard.writeText(links); $('#cCopy').innerHTML = '<i class="ti ti-check"></i>نُسخت ' + links.split('\n').filter(Boolean).length + ' روابط'; } catch (_) { A.ask({ title: 'انسخ الروابط', icon: 'ti-copy', ok: 'تم', input: { label: 'المتصفح منع النسخ التلقائي، فانسخها من هنا', value: links.split('\n').join(' '), dir: 'ltr' } }); }
 			};
 			$('#cCsv').onclick = () => {
 				const q = s => '"' + String(s || '').replace(/"/g, '""') + '"';
@@ -1717,7 +1766,7 @@
 					msg('قراءة المقالات… ' + all.length);
 					const q = new URLSearchParams({ context: 'edit', per_page: 100, page, orderby: 'date', order: 'desc', status: 'publish,draft,pending', _fields: 'id,title,content,tawhed_sheikh,featured_media,date,link' });
 					if (from) q.set('after', from + 'T00:00:00');
-					const list = await api({ path: `/wp/v2/${TYPE}?` + q }).catch(() => []);
+					const list = await api({ path: `/wp/v2/${TYPE}?` + q }).catch(e => { if (e.code === 'rest_post_invalid_page_number') return []; throw e; });
 					all.push(...list);
 					if (list.length < 100 || (!from && last && all.length >= last)) break;
 				}
@@ -1770,7 +1819,7 @@
 		});
 		async function apply() {
 			const todo = rows.filter(r => r.on);
-			if (!todo.length || !confirm(`إصلاح ${arts(todo.length)} كما في القائمة؟`)) return;
+			if (!todo.length || !(await A.ask({ title: `إصلاح ${arts(todo.length)} كما في القائمة؟`, ok: 'إصلاح' }))) return;
 			$('#faApply').disabled = true;
 			let done = 0; const fails = [];
 			for (const r of todo) {
@@ -1820,7 +1869,7 @@
 		const KIND = { video: 'فيديو', audio: 'صوت', pdf: 'PDF', other: 'ملف' };
 		const dur = s => s ? (A.fmtDur ? A.fmtDur(s) : Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0')) : '';
 		const mb = b => b ? (b / 1048576).toFixed(1) + ' م.ب' : '';
-		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n <= 10 ? n + ' ' + few : n + ' ' + many;
+		const count = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? n + ' ' + few : n + ' ' + many;
 		// Titles far apart in the same group: the same length can be chance, so the editor checks before moving.
 		const words = t => new Set(A.normAr(t).split(' ').filter(w => w.length > 1));
 		const differ = g => g.items.some(a => g.items.some(b => { const x = words(a.title), y = words(b.title); const both = [...x].filter(w => y.has(w)).length; return both / Math.max(1, Math.min(x.size, y.size)) < 0.5; }));
@@ -1841,7 +1890,9 @@
 		async function trash(g) {
 			const type = (SEC[g.section] || {}).type, gone = g.items.filter(it => it.id !== g.keep);
 			let n = 0;
-			for (const it of gone) { try { await api({ path: `/wp/v2/${type}/${it.id}`, method: 'DELETE' }); n++; } catch (_) {} }
+			const was = gone.length;
+			for (const it of gone) { try { await api({ path: `/wp/v2/${type}/${it.id}`, method: 'DELETE' }); n++; g.items = g.items.filter(x => x !== it); } catch (_) {} }
+			if (n < was) { A.say(`نُقلت ${n} من ${was}، وتعذّر الباقي. أعد المحاولة.`); return; }
 			g.done = n === gone.length ? `نُقلت ${count(n, 'نسخة واحدة', 'نسختان', 'نسخ', 'نسخة')} إلى المحذوفات.` : `نُقلت ${n} من ${gone.length}؛ تعذّر الباقي.`;
 		}
 		out.addEventListener('change', e => { const r = e.target.closest('input[type=radio]'); if (!r) return; groups[+r.closest('.tvd-g').dataset.g].keep = +r.value; paint(); });
@@ -1850,7 +1901,7 @@
 			if (one) { one.disabled = true; await trash(groups[+one.dataset.trash]); paint(); return; }
 			if (e.target.closest('#dupAll')) {
 				const left = groups.filter(g => !g.done);
-				if (!confirm(`نقل ${count(extra(), 'نسخة زائدة واحدة', 'نسختين زائدتين', 'نسخ زائدة', 'نسخة زائدة')} من ${count(left.length, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة')} إلى المحذوفات؟ تبقى من كل مجموعة النسخة المختارة.`)) return;
+				if (!(await A.ask({ title: 'نقل النسخ الزائدة إلى المحذوفات؟', danger: true, ok: 'نقل', text: `نقل ${count(extra(), 'نسخة زائدة واحدة', 'نسختين زائدتين', 'نسخ زائدة', 'نسخة زائدة')} من ${count(left.length, 'مجموعة واحدة', 'مجموعتين', 'مجموعات', 'مجموعة')} إلى المحذوفات. تبقى من كل مجموعة النسخة المختارة، ويمكن الاسترجاع من المحذوفات.` }))) return;
 				e.target.closest('#dupAll').disabled = true;
 				for (const [k, g] of left.entries()) { $('#dupMsg').textContent = `${k + 1} من ${left.length}…`; await trash(g); }
 				paint();

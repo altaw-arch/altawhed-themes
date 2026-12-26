@@ -90,6 +90,7 @@
     win.requestAnimationFrame(() => { if (box === b) b.classList.add('open'); });
   }
   window.TawhedRecs = { surahsOf, partOf, plain, order, of, name, surahName, menu, shut, isOpen, esc };
+  watch(document); // while the file loads: listeners added later belong to one page, and nav.js takes them away with it
 })();
 (() => {
   try {
@@ -246,7 +247,7 @@
   document.body.appendChild(bar);
 
   // The player is always shown in full (its fold arrow was removed: the owner found no use for it).
-  localStorage.removeItem('tawhed-player-min');
+  try { localStorage.removeItem('tawhed-player-min'); } catch (_) {}
 
   // The bar floats over the page, so the page gets room at the bottom equal to the bar's height
   // (--player-h, also used by bottom-fixed parts of a page such as the book page's mobile buttons).
@@ -306,7 +307,7 @@
       $('.tap-pl').hidden = !listKind(t);
       paintRecBtn();
       if (!$('.tap-plb').hidden) listKind(t) ? openList() : closeList();
-      const saved = parseFloat(localStorage.getItem(posKey(t.id)) || 0);
+      let saved = 0; try { saved = parseFloat(localStorage.getItem(posKey(t.id)) || 0); } catch (_) {}
       // Only for this track: after a quick switch to another one, this listener fires for the new file.
       const at = opt && +opt.at > 0 && +opt.at < 1 ? +opt.at : 0;
       audio.addEventListener('loadedmetadata', () => { if (track !== t) return; if (at) audio.currentTime = at * audio.duration; else if (saved > 5 && saved < audio.duration - 5) audio.currentTime = saved; }, { once: true });
@@ -458,13 +459,13 @@
     if (!seeking && d) $('input').value = Math.round(t / d * 1000);
     $('.tap-cur').textContent = fmt(t);
     $('.tap-line i').style.width = d ? (t / d * 100) + '%' : 0;
-    if (track && Math.abs(t - lastSave) > 3) { lastSave = t; localStorage.setItem(posKey(track.id), t); }
+    if (track && Math.abs(t - lastSave) > 3) { lastSave = t; try { localStorage.setItem(posKey(track.id), t); } catch (_) {} }
     tick();
   });
   audio.addEventListener('ended', () => {
     // The finished track is kept before notifying: a page may start the next one inside notify().
     const ended = track;
-    if (ended) localStorage.removeItem(posKey(ended.id));
+    if (ended) try { localStorage.removeItem(posKey(ended.id)); } catch (_) {}
     justEnded = true;
     try { notify(); } finally { justEnded = false; }
     // In playlist mode the next item of the list follows. A page that moves on by itself (the series page with
@@ -502,7 +503,7 @@
     if (hoverable.matches) $('.tap-vol').title = v === 0 ? 'الصوت مكتوم: اضغط لإعادته' : 'مستوى الصوت · اضغط للكتم';
     if (keep) try { localStorage.setItem(VKEY, String(v)); } catch (_) {}
   }
-  if (canVol) { const saved = parseFloat(localStorage.getItem(VKEY)); setVol(isNaN(saved) ? 1 : saved, false); }
+  if (canVol) { let saved = NaN; try { saved = parseFloat(localStorage.getItem(VKEY)); } catch (_) {} setVol(isNaN(saved) ? 1 : saved, false); }
   let volOpen = false, volT = 0;
   const openVol = (focus = true) => {
     volOpen = true; clearTimeout(volT);

@@ -96,7 +96,7 @@ function render() {
   if ($('crumb')) $('crumb').textContent = cat === 'all' ? 'المقالات' : cat;
   $('list').innerHTML = list.length ? list.slice(0, shown).map(a => `<a class="arow" href="${a.page}">
     <h2>${esc(a.title)}${TawhedNew.badge(a, 'article')}</h2>
-    <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0])}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
+    <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0]).replace(/&amp;amp;/g, '&amp;')}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
     ${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
     ${a.who ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}
     <span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span>

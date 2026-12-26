@@ -110,8 +110,9 @@ add_action(
 			. '<button type="button" id="tawhedAutoOff" style="display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:6px 14px;border-radius:10px;font:700 13px Cairo,sans-serif;text-decoration:none;cursor:pointer;background:#fff;border:1px solid #E3DED3;color:#1F2328"><i class="ti ti-player-stop" aria-hidden="true"></i>إيقاف الإعداد التلقائي</button></div>';
 		?>
 <script>
-document.getElementById('tawhedAutoOff').addEventListener('click', function () {
-	if (!confirm('إيقاف الإعداد التلقائي؟ لا يُحذف شيء مما تم، وتبقى كل الأدوات في «تنظيم آلي» لتكمل بها يدويًا.')) return;
+document.getElementById('tawhedAutoOff').addEventListener('click', async function () {
+	var q = 'إيقاف الإعداد التلقائي؟', d = 'لا يُحذف شيء مما تم، وتبقى كل الأدوات في «تنظيم آلي» لتكمل بها يدويًا.';
+	if (!(window.TawhedAdmin ? await TawhedAdmin.ask({ title: q, text: d, ok: 'إيقاف' }) : confirm(q + ' ' + d))) return;
 	wp.apiFetch({ path: '/tawhed/v1/autosetup', method: 'POST', data: { step: 'off' } }).then(function () { location.href = <?php echo wp_json_encode( admin_url( 'index.php?tawhed_auto_skip=1' ) ); ?>; });
 });
 </script>

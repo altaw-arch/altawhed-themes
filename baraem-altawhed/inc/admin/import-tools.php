@@ -96,6 +96,19 @@ add_action(
 							}
 						}
 					}
+					// Google Drive links by their file's id: one file has several addresses.
+					$gd = array();
+					foreach ( $urls as $u ) {
+						$d = baraem_drive_id( $u );
+						if ( $d ) {
+							$gd[ $d ][] = $u;
+						}
+					}
+					if ( $gd ) {
+						foreach ( $wpdb->get_col( "SELECT m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = 'baraem_media_url' AND m.meta_value LIKE '%.google.com/%' AND p.post_status <> 'trash'" ) as $v ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+							$found = array_merge( $found, $gd[ baraem_drive_id( $v ) ] ?? array() );
+						}
+					}
 					return rest_ensure_response( array( 'existing' => array_values( array_unique( $found ) ) ) );
 				},
 			)
@@ -136,9 +149,10 @@ function baraem_import_once( $post, $request ) {
 	if ( '' === $url && '' === $yt ) {
 		return $post;
 	}
+	$gd = '' === $yt ? (string) baraem_drive_id( $url ) : '';
 	$dup = new WP_Error( 'baraem_duplicate', 'هذه المادة موجودة في الموقع.', array( 'status' => 409 ) );
 	// Another request for the same one is being saved now: one lock per video or file, gone when that request ends.
-	$key = 'baraem_once_' . md5( '' !== $yt ? 'yt:' . $yt : $url );
+	$key = 'baraem_once_' . md5( '' !== $yt ? 'yt:' . $yt : ( $gd ? 'gd:' . $gd : $url ) );
 	if ( ! add_option( $key, time(), '', 'no' ) ) {
 		if ( (int) get_option( $key ) > time() - 120 ) {
 			return $dup;
@@ -153,6 +167,10 @@ function baraem_import_once( $post, $request ) {
 	$have = array_filter( $have, fn( $v ) => $v === $yt ); // a video id is case-sensitive
 	if ( ! $have && '' !== $url ) {
 		$have = $wpdb->get_col( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = 'baraem_media_url' AND m.meta_value = %s AND p.post_status <> 'trash' LIMIT 1", $url ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+	}
+	if ( ! $have && $gd ) {
+		$have = $wpdb->get_col( $wpdb->prepare( "SELECT m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE m.meta_key = 'baraem_media_url' AND m.meta_value LIKE %s AND p.post_status <> 'trash'", '%' . $wpdb->esc_like( $gd ) . '%' ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+		$have = array_filter( $have, fn( $v ) => baraem_drive_id( $v ) === $gd ); // an id is case-sensitive
 	}
 	return $have ? $dup : $post;
 }

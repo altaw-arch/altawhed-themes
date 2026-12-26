@@ -117,10 +117,12 @@ window.TawhedFiles = (function () {
 				throw e;
 			}
 		}
+		let loadSeq = 0;
 		async function load(p) {
+			const my = ++loadSeq, r0 = root; // another folder or account opened meanwhile: this answer is dropped
 			$('.tvf-list').innerHTML = '<p class="tve-loading">جارٍ التحميل…</p>';
-			try { data = await call({ path: '/tawhed/v1/files?root=' + encodeURIComponent(root) + '&path=' + encodeURIComponent(p) }); path = data.path; localStorage.setItem(LAST + (root ? '-' + root : ''), path); }
-			catch (e) { if (p && e.code !== 'tawhed_ftp_pass') return load(''); $('.tvf-list').innerHTML = `<p class="tvf-empty">${esc(e.message || '')}</p>`; data = null; return; }
+			try { const got = await call({ path: '/tawhed/v1/files?root=' + encodeURIComponent(root) + '&path=' + encodeURIComponent(p) }); if (my !== loadSeq || r0 !== root) return; data = got; path = data.path; localStorage.setItem(LAST + (root ? '-' + root : ''), path); }
+			catch (e) { if (my !== loadSeq) return; if (p && e.code !== 'tawhed_ftp_pass') return load(''); $('.tvf-list').innerHTML = `<p class="tvf-empty">${esc(e.message || '')}</p>`; data = null; return; }
 			paint();
 			showSpace();
 		}
@@ -140,7 +142,7 @@ window.TawhedFiles = (function () {
 			bar.hidden = false;
 			bar.innerHTML = `<span class="lbl">الحساب:</span>` + [{ id: '', name: 'ملفات الموقع', kind: 'site' }].concat(accounts).map(a => `<button type="button" class="tvf-acc${a.id === root ? ' on' : ''}" data-root="${esc(a.id)}"><i class="ti ${a.kind === 'ftp' ? 'ti-world-upload' : a.kind === 'site' ? 'ti-world' : 'ti-folder-filled'}"></i>${esc(a.name)}</button>`).join('');
 		}
-		const ACTS = file => `<span class="tvf-ops">${file ? '<button type="button" class="tve-btn icon" data-op="replace" title="استبدال بنسخة جديدة" aria-label="استبدال"><i class="ti ti-replace"></i></button>' : ''}<button type="button" class="tve-btn icon" data-op="rename" title="إعادة تسمية" aria-label="إعادة تسمية"><i class="ti ti-pencil"></i></button><button type="button" class="tve-btn icon" data-op="move" title="نقل إلى مجلد آخر" aria-label="نقل"><i class="ti ti-folder-symlink"></i></button><button type="button" class="tve-btn icon" data-op="delete" title="حذف (إلى السلة)" aria-label="حذف"><i class="ti ti-trash"></i></button></span>`;
+		const ACTS = file => `<span class="tvf-ops">${file ? '<button type="button" class="tve-btn icon" data-op="replace" title="استبدال بنسخة جديدة" aria-label="استبدال"><i class="ti ti-replace"></i></button>' : ''}<button type="button" class="tve-btn icon" data-op="rename" title="إعادة تسمية" aria-label="إعادة تسمية"><i class="ti ti-pencil"></i></button><button type="button" class="tve-btn icon" data-op="move" title="نقل إلى مجلد آخر" aria-label="نقل"><i class="ti ti-folder-symlink"></i></button><button type="button" class="tve-btn icon" data-op="delete" title="حذف نهائي" aria-label="حذف نهائي"><i class="ti ti-trash"></i></button></span>`;
 		function paint() {
 			if (!data) return;
 			const segs = path ? path.split('/') : [];
@@ -162,20 +164,20 @@ window.TawhedFiles = (function () {
 			const go = e.target.closest('[data-go]');
 			if (go && !e.target.closest('.tvf-fa')) { q = ''; $('.tvf-q input').value = ''; return load(go.dataset.go); }
 			const row = e.target.closest('.tvf-row.file');
-			if (e.target.closest('[data-copy]') && row) { try { await navigator.clipboard.writeText(row.dataset.url); } catch (_) {} e.target.closest('[data-copy]').innerHTML = '<i class="ti ti-check"></i>'; return; }
+			if (e.target.closest('[data-copy]') && row) { const cb = e.target.closest('[data-copy]'); try { await navigator.clipboard.writeText(row.dataset.url); cb.innerHTML = '<i class="ti ti-check"></i>'; } catch (_) { TawhedAdmin.ask({ title: 'انسخ الرابط', icon: 'ti-copy', ok: 'تم', input: { label: 'المتصفح منع النسخ التلقائي، فانسخه من هنا', value: row.dataset.url, dir: 'ltr' } }); } return; }
 			if (e.target.closest('[data-pick]') && row) return o.onPick && o.onPick({ url: row.dataset.url, name: row.dataset.orig || row.dataset.name, folder: path }); // its Arabic name when it has one
 			if (e.target.closest('[data-choose]')) return o.onPick && o.onPick({ folder: path, root });
 			if (e.target.closest('[data-new]')) {
-				const name = (prompt('اسم المجلد الجديد داخل «' + (path || data.base) + '»:') || '').trim(); if (!name) return;
+				const name = await TawhedAdmin.ask({ title: 'مجلد جديد', icon: 'ti-folder-plus', ok: 'إنشاء', input: { label: 'اسم المجلد داخل «' + (path || data.base) + '»' } }); if (!name) return;
 				try { const r = await call({ path: '/tawhed/v1/files/folder', method: 'POST', data: { root, path, name } }); return load(r.path); }
-				catch (err) { alert(err.message || 'تعذّر إنشاء المجلد'); }
+				catch (err) { TawhedAdmin.say(err.message || 'تعذّر إنشاء المجلد'); }
 			}
 			if (e.target.closest('[data-up-files]')) $('[data-files]').click();
 			if (e.target.closest('[data-up-dir]')) $('[data-dir]').click();
 			if (e.target.closest('[data-stop]')) stop = true;
 		});
 		$('.tvf-q input').addEventListener('input', e => { q = e.target.value.trim(); paint(); });
-		const ask = (t, h, ok, danger) => window.TawhedManage ? TawhedManage.confirmBox({ title: t, html: h, ok, danger, icon: danger ? 'ti-trash' : 'ti-alert-triangle' }) : Promise.resolve(confirm(t));
+		const ask = (t, h, ok, danger) => window.TawhedManage ? TawhedManage.confirmBox({ title: t, html: h, ok, danger, icon: danger ? 'ti-trash' : 'ti-alert-triangle' }) : TawhedAdmin.ask({ title: t, text: h.replace(/<\/p>/g, '\n').replace(/<[^>]+>/g, ''), ok, danger });
 		let replacing = null;
 		async function op(kind, row) {
 			const name = row.dataset.name, target = join(path, name), isDir = row.classList.contains('dir');
@@ -185,7 +187,7 @@ window.TawhedFiles = (function () {
 			if ((kind === 'rename' || kind === 'move') && used > 0 && !(await ask('روابط المواد تتبعه', `<p>${isDir ? 'ملفات هذا المجلد مستعملة' : 'هذا الملف مستعمل'} في <b>${used}</b> مادة. بعد ${kind === 'rename' ? 'إعادة التسمية' : 'النقل'} تُحدَّث روابطها تلقائيًا فتبقى تعمل، ويمكن التراجع من «تحديث الروابط».</p>`, 'متابعة'))) return;
 			try {
 				if (kind === 'rename') {
-					const nn = (prompt('الاسم الجديد:', name) || '').trim(); if (!nn || nn === name) return;
+					const nn = await TawhedAdmin.ask({ title: `إعادة تسمية «${name}»`, ok: 'حفظ الاسم', input: { label: 'الاسم الجديد', value: name } }); if (!nn || nn === name) return;
 					if (!isDir && ext(nn) !== ext(name) && !(await ask('تغيير نوع الملف؟', `<p>الامتداد يتغير من <b>.${esc(ext(name))}</b> إلى <b>.${esc(ext(nn))}</b>. قد لا يعمل الملف بعدها.</p>`, 'تغيير'))) return;
 					res = await call({ path: '/tawhed/v1/files/rename', method: 'POST', data: { root, path: target, name: nn } });
 				} else if (kind === 'move') {
@@ -193,14 +195,14 @@ window.TawhedFiles = (function () {
 					if (!to || to.folder === path) return;
 					res = await call({ path: '/tawhed/v1/files/move', method: 'POST', data: { root, path: target, to: to.folder } });
 				} else if (kind === 'delete') {
-					if (!(await ask(`حذف «${name}»؟`, `<p>${isDir ? 'المجلد بكل ما فيه' : 'الملف'} يُحذف <b>نهائيًا</b>، ولا يمكن استرجاعه بعد ذلك. ${row.dataset.url ? 'ورابطه يتوقف عن العمل.' : ''}</p>${used > 0 ? `<p style="color:#B3261E"><b>${isDir ? 'ملفات هذا المجلد مستعملة' : 'هذا الملف مستعمل'} في ${used} مادة</b>: تتوقف عن تشغيله بعد الحذف.</p>` : ''}`, 'حذف', true))) return;
+					if (!(await ask(`حذف «${name}»؟`, `<p>${isDir ? 'المجلد بكل ما فيه' : 'الملف'} يُحذف <b>نهائيًا</b>، ولا يمكن استرجاعه بعد ذلك. ${row.dataset.url ? 'ورابطه يتوقف عن العمل.' : ''}</p>${used < 0 ? '<p style="color:#B3261E">تعذّر التأكد هل تستعمله مادة في الموقع، فتأكد قبل الحذف.</p>' : ''}${used > 0 ? `<p style="color:#B3261E"><b>${isDir ? 'ملفات هذا المجلد مستعملة' : 'هذا الملف مستعمل'} في ${used} مادة</b>: تتوقف عن تشغيله بعد الحذف.</p>` : ''}`, 'حذف', true))) return;
 					await call({ path: '/tawhed/v1/files/delete', method: 'POST', data: { root, path: target } });
 				} else if (kind === 'replace') {
 					replacing = name; $('[data-replace]').accept = '.' + ext(name); $('[data-replace]').click(); return;
 				}
 				load(path);
 				if (res && res.relinked > 0 && window.TawhedManage) TawhedManage.toast(`حُدّثت روابط ${res.relinked} مادة`);
-			} catch (err) { alert(err.message || 'تعذّر'); }
+			} catch (err) { TawhedAdmin.say(err.message || 'تعذّر'); }
 		}
 		$('[data-replace]').addEventListener('change', async e => {
 			const f = e.target.files[0]; e.target.value = ''; if (!f || !replacing) return;
@@ -290,7 +292,7 @@ window.TawhedFiles = (function () {
 			};
 			try { await walk(''); bar.style.width = '100%'; }
 			catch (err) { sum.failed.push(err.message || 'تعذّر'); }
-			const names = n => n === 1 ? 'اسم واحد' : n === 2 ? 'اسمان' : n <= 10 ? n + ' أسماء' : n + ' اسمًا';
+			const names = n => n === 1 ? 'اسم واحد' : n === 2 ? 'اسمان' : n % 100 >= 3 && n % 100 <= 10 ? n + ' أسماء' : n + ' اسمًا';
 			txt.textContent = (stop ? 'أُوقف التصحيح. ' : '') + (sum.renamed ? `صُحّح ${names(sum.renamed)}` : 'لا أسماء عربية تحتاج تصحيحًا') + (sum.kept.length ? ` · تُرك ${names(sum.kept.length)} لأنها مستعملة في مواد` : '') + (sum.failed.length ? ` · تعذّر ${sum.failed.length}: ${sum.failed.slice(0, 3).join('، ')}` : '') + '.';
 			busy = false;
 			await load(''); // the folders may have new names: from the top

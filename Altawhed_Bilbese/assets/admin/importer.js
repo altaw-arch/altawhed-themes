@@ -634,8 +634,8 @@
 		notice(fresh.length ? `قُرئت ${CATS.length} تصنيفًا، منها ${fresh.length} جديدة عليها اقتراحات. راجعها ثم اضغط «حفظ الربط».` : 'التصنيفات محدّثة.', 'ok');
 	}
 	$('#tviReloadCats').addEventListener('click', () => loadCats().catch(e => notice('تعذّرت قراءة التصنيفات: ' + esc(e.message || ''), 'bad')));
-	$('#tviResuggest').addEventListener('click', () => {
-		if (!confirm('إعادة الاقتراح التلقائي لكل التصنيفات؟ ستُستبدل اختياراتك غير المحفوظة والمحفوظة (حتى تضغط «حفظ الربط»).')) return;
+	$('#tviResuggest').addEventListener('click', async () => {
+		if (!(await TawhedAdmin.ask({ title: 'إعادة الاقتراح التلقائي لكل التصنيفات؟', text: 'تُستبدل اختياراتك المحفوظة وغير المحفوظة، ولا يُحفظ ذلك حتى تضغط «حفظ الربط».', ok: 'إعادة الاقتراح' }))) return;
 		CATS.forEach(c => { M[c.id] = suggest(c); }); defaultScan(); paintMap();
 	});
 
@@ -710,7 +710,7 @@
 	$('#tviScan').addEventListener('click', () => scan());
 	$('#tviStop').addEventListener('click', () => { if (run) run.stop = true; });
 	$('#tviReset').addEventListener('click', async () => {
-		if (run || !confirm('مسح نتائج الفحص من هذا المتصفح؟ لا يُحذف شيء مما استُورد، ويمكن الفحص من جديد.')) return;
+		if (run || !(await TawhedAdmin.ask({ title: 'مسح نتائج الفحص؟', text: 'تُمسح من هذا المتصفح فقط. لا يُحذف شيء مما استُورد، ويمكن الفحص من جديد.', ok: 'مسح', danger: true })) || run) return;
 		await DB.clear(); ITEMS = new Map(); SCAN = { cats: {} }; await DB.set('scan', SCAN);
 		paintProgress(); paintReview();
 	});
@@ -802,7 +802,7 @@
 		const sig = JSON.stringify(list) + JSON.stringify(NAMES) + D.sheikhs.length;
 		if (!list.length || sig === paintNames.sig) return;
 		paintNames.sig = sig;
-		$('#tviNames').innerHTML = list.map(([k, x]) => `<div class="tvi-name" data-k="${esc(k)}"><span><b>${esc(x.name)}</b> <span class="n">${x.n}</span></span><div data-combo></div><button type="button" class="tve-btn" data-add><i class="ti ti-user-plus"></i>إضافة شيخًا جديدًا</button></div>`).join('');
+		$('#tviNames').innerHTML = list.map(([k, x]) => `<div class="tvi-name" data-k="${esc(k)}"><span><b>${esc(x.name)}</b> <span class="n">${x.n}</span></span><div data-combo></div><button type="button" class="tve-btn" data-add><i class="ti ti-user-plus"></i>إضافة شيخ جديد</button></div>`).join('');
 		$$('.tvi-name').forEach(el => {
 			const k = el.dataset.k, x = names[k];
 			TawhedCombo.create(el.querySelector('[data-combo]'), { placeholder: 'ابحث عن اسم', items: [{ value: '', label: '— لم يُحدَّد —' }, { value: '0', label: '— لا أحد —' }].concat(D.sheikhs.map(sheikhItem)),
@@ -1015,7 +1015,7 @@
 	}
 	$('#tviImport').addEventListener('click', () => runImport());
 	$('#tviStop2').addEventListener('click', () => { if (run) run.stop = true; });
-	$('#tviClearLog').addEventListener('click', async () => { if (!confirm('مسح السجل من هذا المتصفح؟ لا يُحذف شيء مما استُورد.')) return; LOG = []; await DB.set('log', LOG); paintLog(); });
+	$('#tviClearLog').addEventListener('click', async () => { if (!(await TawhedAdmin.ask({ title: 'مسح السجل؟', text: 'يُمسح من هذا المتصفح فقط. لا يُحذف شيء مما استُورد.', ok: 'مسح', danger: true }))) return; LOG = []; await DB.set('log', LOG); paintLog(); });
 	$('#tviCsv').addEventListener('click', () => {
 		const cell = v => '"' + String(v ?? '').replace(/"/g, '""') + '"';
 		const rows = [['الوقت', 'المعرف في الموقع الحالي', 'العنوان', 'القسم', 'النتيجة', 'ملاحظات', 'الرابط في الموقع الحالي', 'رابط التحرير']]

@@ -43,7 +43,12 @@ add_action(
 							// them as they were written, so plays of files with Arabic names were never counted (22 Dec 2026).
 							$raw = rawurldecode( $src );
 							$as  = array_values( array_unique( array( $src, $raw, str_replace( ' ', '%20', $raw ) ) ) );
-							$id  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT post_id FROM {$wpdb->postmeta} WHERE meta_key = 'tawhed_media_url' AND meta_value IN (" . implode( ',', array_fill( 0, count( $as ), '%s' ) ) . ') LIMIT 1', $as ) ); // phpcs:ignore WordPress.DB
+							$id  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_status = 'publish' AND p.post_type IN ('tawhed_audio','tawhed_recitation') AND m.meta_key = 'tawhed_media_url' AND m.meta_value IN (" . implode( ',', array_fill( 0, count( $as ), '%s' ) ) . ') LIMIT 1', $as ) ); // phpcs:ignore WordPress.DB
+							// Two items may share one file: the one played, when it is really its file.
+							$own = (int) $req['id'];
+							if ( $own && $own !== $id && in_array( (string) get_post_meta( $own, 'tawhed_media_url', true ), $as, true ) ) {
+								$id = $own;
+							}
 						}
 						$ok = $id && in_array( get_post_type( $id ), array( 'tawhed_audio', 'tawhed_recitation' ), true );
 					}

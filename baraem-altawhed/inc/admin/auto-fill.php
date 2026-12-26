@@ -142,6 +142,7 @@ add_action(
 						$d = baraem_remote_mp4_duration( baraem_media_bytes_url( $x['url'] ) );
 						if ( $d > 0 ) {
 							update_post_meta( $x['id'], 'baraem_duration', $d );
+							baraem_front_invalidate();
 							++$done;
 						}
 						update_post_meta( $x['id'], '_baraem_dur_tried', $d > 0 ? 1 : time() );
@@ -168,6 +169,7 @@ add_action(
 					$d = max( 0, (int) $req['duration'] );
 					if ( $d > 0 ) {
 						update_post_meta( $id, 'baraem_duration', $d );
+						baraem_front_invalidate();
 					}
 					update_post_meta( $id, '_baraem_dur_tried', $d > 0 ? 1 : time() ); // unread: tried again a week later
 					return rest_ensure_response( array( 'ok' => true ) );
@@ -186,4 +188,35 @@ add_action(
 		}
 		wp_enqueue_script( 'baraem-auto-fill', BARAEM_URI . '/assets/admin/auto-fill.js', array( 'wp-api-fetch' ), baraem_asset_ver( 'assets/admin/auto-fill.js' ), true );
 	}
+);
+
+/*
+ * A picture chosen in the dashboard is the editor's: the filler took Drive's in its place when the same picture was used by
+ * another episode too (26 Dec 2026). Marked as tried «for ever»; taking the picture away gives the item back to the filler.
+ */
+add_filter(
+	'rest_request_before_callbacks',
+	function ( $res, $handler, $req ) {
+		$GLOBALS['baraem_by_hand'] = $req instanceof WP_REST_Request && 0 === strpos( $req->get_route(), '/wp/v2/baraem_' );
+		return $res;
+	},
+	10,
+	3
+);
+function baraem_hand_picture( $meta_id, $post_id, $key ) {
+	if ( '_thumbnail_id' === $key && ! empty( $GLOBALS['baraem_by_hand'] ) ) {
+		update_post_meta( $post_id, '_baraem_gd_img', '9999999999' );
+	}
+}
+add_action( 'added_post_meta', 'baraem_hand_picture', 10, 3 );
+add_action( 'updated_post_meta', 'baraem_hand_picture', 10, 3 );
+add_action(
+	'deleted_post_meta',
+	function ( $ids, $post_id, $key ) {
+		if ( '_thumbnail_id' === $key ) {
+			delete_post_meta( $post_id, '_baraem_gd_img', '9999999999' );
+		}
+	},
+	10,
+	3
 );

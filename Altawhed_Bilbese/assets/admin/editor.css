@@ -313,3 +313,44 @@ body.tawhed-screen .tve-toggle input[type=checkbox]:hover:not(:disabled){border:
 .tvf-ubar span{display:block;height:100%;width:0;background:#1F6B45;transition:width .2s}
 .tvf-row.tvf-up.ok .tvf-ubar,.tvf-row.tvf-up.bad .tvf-ubar{display:none}
 @media(max-width:600px){.tvf-ubar{width:64px}}
+
+/* Questions and messages in the dashboard's own look (common.js: ask, say) */
+.tva-modal{z-index:100050}
+.tva{width:min(440px,100%);padding:20px}
+.tva-h{display:flex;align-items:center;gap:12px}
+.tva-h i{flex:none;width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:#EEF6F1;color:var(--green,#1F6B45)}
+.tva-h.danger i{background:#FBEAE8;color:#B3261E}
+.tva-h h2{min-width:0;overflow-wrap:anywhere;line-height:1.6}
+.tva-t{margin:0;font-size:13.5px;line-height:1.9;color:var(--ink-2)}
+.tve .tva-danger{background:#B3261E;border-color:#B3261E;color:#fff}
+.tve .tva-danger:hover{background:#8E1D17;border-color:#8E1D17;color:#fff}
+.tva-say{position:fixed;bottom:22px;left:50%;z-index:100060;max-width:min(560px,calc(100vw - 32px));padding:11px 18px;border-radius:12px;background:#1F6B45;color:#fff;font:600 13.5px/1.8 Cairo,sans-serif;box-shadow:0 12px 34px rgba(0,0,0,.28);transform:translate(-50%,20px);opacity:0;pointer-events:none;transition:.2s}
+.tva-say.bad{background:#8E1D17}
+.tva-say.show{opacity:1;transform:translate(-50%,0)}
+
+/* The screens looked over one by one (26 Dec 2026). */
+/* Fields the browser drew its own way: a date with its hour, a phone number, a field with no type. */
+.tve input[type=datetime-local],.tve input[type=date],.tve input[type=time],.tve input[type=tel],.tve input[type=email],.tve label.f input:not([type]),.tvc-src input:not([type]){border:1px solid var(--line);border-radius:10px;padding:8px 11px;min-height:40px;box-sizing:border-box;background:#fff;color:var(--ink);font:14px Cairo,sans-serif;box-shadow:none}
+.tve label.f>input[type=datetime-local],.tve label.f>input[type=date],.tve label.f>input[type=time],.tve label.f>input[type=tel],.tve label.f>input[type=email],.tve label.f>input:not([type]),.tve input[type=datetime-local]{width:100%}
+/* One arrow for every list. */
+.tve select{-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%236B7280' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9l6 6 6-6'/%3E%3C/svg%3E") no-repeat left 9px center/16px 16px!important;color:var(--ink);cursor:pointer}
+.tve select:hover:not(:disabled){border-color:var(--gold);color:var(--ink)}
+.tve select:focus{border-color:var(--gold);box-shadow:0 0 0 1px var(--gold);outline:none}
+.tve select:disabled{opacity:.55;cursor:not-allowed}
+/* «*» beside its word, not on a line of its own. */
+.tve label.f:has(>.req){grid-template-columns:auto minmax(0,1fr);column-gap:4px}
+.tve label.f:has(>.req)>:not(.req){grid-column:1/-1}
+/* Room between a screen's words and its first card, and between the cards. */
+.tve>.hint+.tve-card,.tve>.hint+.tvi-drop,.tve>.hint+.tvw-drop,.tve>div>.hint+.tve-card,#tawhed-screen>.hint+*{margin-top:12px}
+#tawhed-screen>.tve-card+.tve-card{margin-top:14px}
+.tvn-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px 18px;align-items:end}
+.tvn-grid .wide{grid-column:1/-1}
+.tvn-grid input[type=number]{max-width:none}
+/* The sign of a picture-less row stands clear of its state. */
+.tvl-grid.as-list .tvl-th>i{margin-top:12px}
+/* Phones. */
+.tvm-identity .tid-col,.tvm-identity .tid-logoprev{grid-template-columns:minmax(0,1fr)}
+ol.tvi-steps{display:block;margin:0 0 6px;padding-inline-start:22px;line-height:2}
+@media(max-width:600px){
+.tvl-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}

@@ -12,7 +12,7 @@ window.TawhedManage = (function () {
 		const prev = document.activeElement;
 		document.body.appendChild(box);
 		const close = () => { box.remove(); document.removeEventListener('keydown', key); onClose && onClose(); prev && prev.focus && prev.focus(); };
-		const key = e => { if (e.key === 'Escape' && !box.querySelector('.tcb.open')) close(); };
+		const key = e => { if (e.key === 'Escape' && !box.querySelector('.tcb.open') && [...document.querySelectorAll('.tve-modal')].pop() === box) close(); };
 		document.addEventListener('keydown', key);
 		box.addEventListener('mousedown', e => { if (e.target === box) close(); });
 		box.querySelectorAll('[data-close]').forEach(b => b.addEventListener('click', close));
@@ -83,7 +83,7 @@ window.TawhedManage = (function () {
 	}
 
 	const move = (arr, from, to) => { const a = arr.slice(); const [x] = a.splice(from, 1); a.splice(to, 0, x); return a; };
-	const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n >= 3 && n <= 10 ? `${n} ${few}` : `${n} ${many}`;
+	const plural = (n, one, two, few, many) => n === 1 ? one : n === 2 ? two : n % 100 >= 3 && n % 100 <= 10 ? `${n} ${few}` : `${n} ${many}`;
 	const items = n => plural(n, 'مادة واحدة', 'مادتان', 'مواد', 'مادة');
 
 	return { esc, norm, modal, confirmBox, toast, sortable, runLimited, move, plural, items };

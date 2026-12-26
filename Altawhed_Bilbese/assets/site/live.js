@@ -158,7 +158,7 @@ html[data-scheme="dark"] .lv-main.wait .lv-tag{color:#E9C96A}`;
 	let shownKey = '', firstPaint = true;
 	// A capsule that wraps to two lines becomes a box with slightly rounded corners (owner's request, 11 Dec 2026).
 	const pills = () => box.querySelectorAll('.lv-row .pill').forEach(p => { p.classList.remove('multi'); if (p.getBoundingClientRect().height > parseFloat(getComputedStyle(p).lineHeight || '20') * 1.6 + 8) p.classList.add('multi'); });
-	if (!window.TawhedLivePills) { window.TawhedLivePills = true; addEventListener('resize', () => { const b = document.getElementById('liveBox'); if (b) b.querySelectorAll('.lv-row .pill').forEach(p => { p.classList.remove('multi'); if (p.getBoundingClientRect().height > parseFloat(getComputedStyle(p).lineHeight || '20') * 1.6 + 8) p.classList.add('multi'); }); }); }
+	addEventListener('resize', () => { const b = document.getElementById('liveBox'); if (b) b.querySelectorAll('.lv-row .pill').forEach(p => { p.classList.remove('multi'); if (p.getBoundingClientRect().height > parseFloat(getComputedStyle(p).lineHeight || '20') * 1.6 + 8) p.classList.add('multi'); }); }); // nav.js takes it away with the page
 	function render() {
 		row.classList.toggle('nohero', !document.getElementById('hero'));
 		const all = (L && Array.isArray(L.items) ? L.items : []).filter(x => x.end > now());

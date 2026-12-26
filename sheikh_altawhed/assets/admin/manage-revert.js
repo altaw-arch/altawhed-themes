@@ -34,16 +34,16 @@
 	$('#rvRun').onclick = async () => {
 		if (running) return; running = true; stop = false;
 		$('#rvRun').disabled = true; $('#rvStop').disabled = false;
-		let n = 0;
+		let n = 0, left = 0;
 		try {
 			for (;;) {
 				const r = await api({ path: '/tawhed/v1/revert/run', method: 'POST', data: { all: $('#rvAll').checked } });
-				counts = r.counts; paint();
-				r.done.forEach(d => { n++; $('#rvLog').insertAdjacentHTML('afterbegin', `<li><i class="ti ${d.error ? 'ti-alert-circle' : 'ti-circle-check'}"></i>${esc(d.title)}${d.error ? ' — ' + esc(d.error) : d.link ? ` <a href="${esc(d.link)}" target="_blank">المقالة</a>` : ''}</li>`); });
+				counts = r.counts; left = r.left; paint();
+				r.done.forEach(d => { if (!d.error) n++; $('#rvLog').insertAdjacentHTML('afterbegin', `<li><i class="ti ${d.error ? 'ti-alert-circle' : 'ti-circle-check'}"></i>${esc(d.title)}${d.error ? ' — ' + esc(d.error) : d.link ? ` <a href="${esc(d.link)}" target="_blank">المقالة</a>` : ''}</li>`); });
 				$('#rvProg').textContent = `نُسخت ${n} · بقي ${r.left}`;
 				if (!r.left || !r.done.length || stop || r.done.every(d => d.error)) break; // a batch where all fail: stop, never loop
 			}
-			$('#rvProg').textContent += stop ? ' — أُوقف.' : ' — انتهى. يمكنك الآن تغيير القالب، وستظهر المواد مقالاتٍ عادية.';
+			$('#rvProg').textContent += stop ? ' — أُوقف.' : left ? ` — توقف، وبقي ${left} لم تُنسخ (سببها في السجل). لا تغيّر القالب الآن.` : ' — انتهى. يمكنك الآن تغيير القالب، وستظهر المواد مقالاتٍ عادية.';
 		} catch (e) {
 			$('#tveNotice').innerHTML = `<div class="tve-notice bad"><i class="ti ti-alert-circle"></i>تعذّر: ${esc(e.message || '')}</div>`;
 		}

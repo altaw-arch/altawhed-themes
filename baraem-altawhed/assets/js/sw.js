@@ -34,7 +34,8 @@ self.addEventListener('fetch', function (event) {
 	if (req.mode === 'navigate') {
 		event.respondWith(
 			fetch(req).then(function (res) {
-				if (res.ok && res.type === 'basic') {
+				// A page made for someone logged in is not kept (WordPress marks it «no-store» or «private»).
+				if (res.ok && res.type === 'basic' && !/no-store|private/.test(res.headers.get('Cache-Control') || '') && /text\/html/.test(res.headers.get('Content-Type') || '')) {
 					var copy = res.clone();
 					caches.open(CACHE).then(function (c) { c.put(req, copy); });
 				}
@@ -48,7 +49,25 @@ self.addEventListener('fetch', function (event) {
 		return;
 	}
 
-	// Theme files and images: cache first.
+	// The site's pictures: the kept copy at once, and a fresh one for the next time (a replaced picture stayed old).
+	if (STATIC.test(url.pathname) && url.pathname.indexOf('/themes/') < 0 && url.pathname.indexOf('/wp-includes/') < 0) {
+		event.respondWith(
+			caches.match(req).then(function (hit) {
+				var net = fetch(req).then(function (res) {
+					if (res.ok && res.type === 'basic') {
+						var copy = res.clone();
+						caches.open(CACHE).then(function (c) { c.put(req, copy); });
+					}
+					return res;
+				});
+				if (!hit) { return net; }
+				event.waitUntil(net.catch(function () {}));
+				return hit;
+			})
+		);
+		return;
+	}
+	// Theme files (each with its version in its address): cache first.
 	if (STATIC.test(url.pathname)) {
 		event.respondWith(
 			caches.match(req).then(function (hit) {

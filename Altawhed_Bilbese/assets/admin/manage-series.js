@@ -50,7 +50,7 @@
 	function paintGrid() {
 		const nq = M.norm(q);
 		const shown = list.filter(s => !nq || M.norm(s.name + ' ' + s.topic).includes(nq));
-		$('#srCount').textContent = list.length ? list.length + ' سلسلة' : '';
+		$('#srCount').textContent = list.length ? M.plural(list.length, 'سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة') : '';
 		$('#srGrid').innerHTML = shown.length ? shown.map(s => {
 			const n = total(s);
 			const parts = D.sections.filter(x => s.counts[x.type]).map(x => `<span><i class="ti ${esc(x.ti)}"></i>${esc(x.plural)} ${s.counts[x.type]}</span>`).join('');
@@ -262,7 +262,7 @@
 					const clean = savedLessons === key();
 					lessons = lessons.filter(x => x !== l);
 					savedLessons = clean ? key() : savedLessons.split(',').filter(x => x !== l.type + l.id).join();
-					current.count = Math.max(0, (current.count || 1) - 1); paintLessons(); M.toast('خرج الدرس من السلسلة');
+					current.count = Math.max(0, (current.count || 1) - 1); if (current.counts && current.counts[l.type]) current.counts[l.type]--; paintLessons(); M.toast('خرج الدرس من السلسلة');
 				} catch (err) { o.disabled = false; M.toast('تعذّر: ' + (err.message || '')); }
 				return;
 			}
@@ -274,7 +274,7 @@
 		});
 	}
 	async function saveLessons() {
-		const jobs = [];
+		const jobs = [], sent = key(); // a lesson dragged while this is being saved is still to save
 		lessons.forEach((l, k) => {
 			if (l.order !== k + 1) jobs.push(() => api({ path: `/wp/v2/${l.type}/${l.id}?_fields=id`, method: 'POST', data: { meta: { tawhed_series_order: k + 1 } } }).then(() => { l.order = k + 1; }));
 		});
@@ -282,7 +282,7 @@
 		const r = await M.runLimited(jobs, 4, (n, t) => { btn.innerHTML = `<i class="ti ti-loader"></i>${n} / ${t}`; });
 		btn.innerHTML = '<i class="ti ti-device-floppy"></i>حفظ الترتيب';
 		if (r.failed) notice('bad', `تعذّر حفظ ترتيب ${lessonsWord(r.failed)}. أعد المحاولة.`);
-		else { savedLessons = key(); notice('', ''); M.toast('حُفظ ترتيب الدروس'); }
+		else { savedLessons = sent; notice('', ''); M.toast('حُفظ ترتيب الدروس'); }
 		paintLessons();
 	}
 	window.addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });

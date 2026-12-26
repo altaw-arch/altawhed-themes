@@ -548,6 +548,13 @@ add_action(
 						if ( ( ! $dir && ! baraem_account_ext_ok( basename( $path ) ) ) || ( $dir && $fs->holds_code( $path ) ) ) {
 							return new WP_Error( 'baraem_files', $dir ? 'هذا المجلد فيه ملفات برمجية، فلا يُغيَّر من هنا' : 'هذا النوع من الملفات لا يُغيَّر من هنا', array( 'status' => 403 ) );
 						}
+						// Used by an item: said first, and done only once confirmed (its link stops working).
+						if ( ! $req['force'] ) {
+							$url = (string) $fs->url( $path );
+							if ( '' !== $url && baraem_names_in_use( untrailingslashit( $url ) . ( $dir ? '/' : '' ) ) ) {
+								return new WP_Error( 'baraem_in_use', $dir ? 'ملفات هذا المجلد مستعملة في مواد الموقع' : 'هذا الملف مستعمل في مواد الموقع', array( 'status' => 409 ) );
+							}
+						}
 						return $fn( $fs, $path, $req );
 					},
 				)

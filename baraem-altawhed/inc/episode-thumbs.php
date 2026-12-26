@@ -64,8 +64,13 @@ function baraem_ep_refresh() {
 		}
 	}
 	$old = get_option( 'baraem_ep_thumbs' );
+	// Drive answers with an empty page at times: the pictures known are kept (another folder, or none, is a real change).
+	if ( ! $map && is_array( $old ) && ( $old['folder'] ?? '' ) === $folder && ! empty( $old['map'] ) ) {
+		return count( $old['map'] );
+	}
 	update_option( 'baraem_ep_thumbs', array( 'folder' => $folder, 'map' => $map, 'time' => time() ), false );
 	if ( ! is_array( $old ) || ( $old['map'] ?? null ) !== $map ) {
+		baraem_front_invalidate();
 		baraem_ep_flush_series_images(); // series cards use their first episode's picture (cached 12 h)
 	}
 	return count( $map );

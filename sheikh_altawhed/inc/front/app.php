@@ -120,7 +120,7 @@ self.addEventListener('fetch', e => {
       if (gap) { if (Date.now() - start > 20000) break; await pause(gap); }
       try {
         const res = await fetch(r);
-        e.waitUntil(keep(r, res.clone()));
+        if (/text\/html/.test(res.headers.get('Content-Type') || '')) e.waitUntil(keep(r, res.clone())); // a PDF opened as a page is not held in memory
         return res;
       } catch (_) {}
     }

@@ -88,6 +88,7 @@ const COLORS = ['#7A1F1F', '#1F6B45', '#5A2020', '#6B4E16', '#3B0F0F', '#174F34'
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 const dec = s => { const t = document.createElement('textarea'); t.innerHTML = String(s == null ? '' : s); return t.value; };
 const ex = s => dec(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); // «الايمان» finds «الإيمان»
 let who = 'all', q = '', sort = 'new';
 const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث الأعداد' }), pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_mag || 24);
 $('more').addEventListener('click', () => { pg.more(); render(); });
@@ -107,7 +108,7 @@ const PR = TawhedPeople.mount($('people'), { people: authors.filter(a => S.find(
   forms: ['عدد واحد', 'عددان', 'أعداد', 'عددًا'], total: BOOKS.length, all: 'كل المؤلفين', value: who, onPick: v => { who = v; fAu.set(v); pg.reset(); render(); } });
 
 function render() {
-  let list = BOOKS.filter(b => (who === 'all' || b.author === who) && (!q || b.title.includes(q)));
+  let list = BOOKS.filter(b => (who === 'all' || b.author === who) && (!q || norm(b.title).includes(norm(q))));
   list.sort((a, b) => sort === 'az' ? shortTitle(a.title).localeCompare(shortTitle(b.title), 'ar') : sort === 'old' ? a.k - b.k : b.k - a.k);
   if (sort === 'views') list = TawhedFilters.order(list, sort);
   const n = arCount(list.length, ['عدد واحد', 'عددان', 'أعداد', 'عددًا']);

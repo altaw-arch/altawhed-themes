@@ -77,7 +77,9 @@ window.TawhedMedia = (function () {
 			grid.innerHTML = st.items.length ? st.items.map(card).join('') : `<p class="tvx-none">${st.busy ? 'جارٍ التحميل…' : st.q ? 'لا نتائج لهذا البحث.' : 'لا ملفات في هذا القسم بعد.'}</p>`;
 			$('.tvx-more').hidden = !st.more;
 		}
+		let seq = 0;
 		async function load(reset) {
+			const my = ++seq; // two searches at once: the later one only
 			if (reset) { st.page = 1; st.items = []; }
 			st.busy = true; paintGrid();
 			const g = st.group, p = new URLSearchParams({ page: st.page });
@@ -85,9 +87,9 @@ window.TawhedMedia = (function () {
 			if (st.q) p.set('q', st.q);
 			try {
 				const r = await api({ path: '/tawhed/v1/media?' + p });
-				if (g !== st.group) return;
+				if (my !== seq) return;
 				st.items = st.items.concat(r.items); st.more = r.more;
-			} catch (e) { grid.innerHTML = `<p class="tvx-none err">${esc(e.message || 'تعذّر التحميل')}</p>`; st.busy = false; return; }
+			} catch (e) { if (my !== seq) return; grid.innerHTML = `<p class="tvx-none err">${esc(e.message || 'تعذّر التحميل')}</p>`; st.busy = false; return; }
 			st.busy = false; paintGrid();
 		}
 
@@ -228,9 +230,9 @@ window.TawhedMedia = (function () {
 			const box = document.createElement('div'); box.className = 'tve tve-modal tvx-modal'; box.dir = 'rtl';
 			box.innerHTML = `<div class="tve-dialog" role="dialog" aria-modal="true" aria-label="${esc(opts.title || 'الوسائط')}"><div class="tvx-head"><h2><i class="ti ti-photo"></i> ${esc(opts.title || 'الوسائط')}</h2><button type="button" class="tve-btn icon" data-x aria-label="إغلاق"><i class="ti ti-x"></i></button></div><div class="tvx-host"></div></div>`;
 			document.body.appendChild(box);
-			const done = v => { box.remove(); document.removeEventListener('keydown', esc_); res(v); };
-			const esc_ = e => { if (e.key === 'Escape' && !document.querySelector('.tve-modal:not(.tvx-modal)')) done(null); };
-			document.addEventListener('keydown', esc_);
+			const done = v => { box.remove(); document.removeEventListener('keydown', esc_, true); res(v); };
+			const esc_ = e => { if (e.key === 'Escape' && [...document.querySelectorAll('.tve-modal')].pop() === box) { e.stopImmediatePropagation(); done(null); } };
+			document.addEventListener('keydown', esc_, true);
 			box.querySelector('[data-x]').onclick = () => done(null);
 			box.addEventListener('click', e => { if (e.target === box) done(null); });
 			mount(box.querySelector('.tvx-host'), { pick: true, type: (opts.library || {}).type, group: opts.group, onPick: done });

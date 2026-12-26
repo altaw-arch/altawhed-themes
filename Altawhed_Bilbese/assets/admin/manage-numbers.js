@@ -12,9 +12,9 @@
 	<div class="tve-head"><h1><i class="ti ti-adjustments-horizontal"></i> أرقام العرض</h1>
 		<div class="acts"><button class="tve-btn" id="nmReset"><i class="ti ti-restore"></i>الأرقام المعتادة</button><button class="tve-btn pri" id="nmSave"><i class="ti ti-device-floppy"></i>حفظ</button></div></div>
 	<p class="hint"><i class="ti ti-info-circle"></i> كل رقم يبدأ بما كان الموقع يستعمله. «دفعة» هي ما يظهر في الصفحة قبل زر «عرض المزيد».</p>
-	${Object.entries(groups).map(([g, list]) => `<section class="tve-card"><h2>${esc(g)}</h2><div class="tve-body">
-		${list.map(([k, f]) => isBox(f) ? `<label style="display:flex;align-items:center;gap:8px"><input type="checkbox" data-k="${k}"${+vals[k] ? ' checked' : ''}>${esc(f[0])}</label>` : `<label class="f">${esc(f[0])} <small class="hint">(من ${f[2]} إلى ${f[3]}، المعتاد ${f[1]})</small>
-			<input type="number" data-k="${k}" min="${f[2]}" max="${f[3]}" step="1" value="${vals[k]}" style="max-width:140px"></label>`).join('')}
+	${Object.entries(groups).map(([g, list]) => `<section class="tve-card"><h2>${esc(g)}</h2><div class="tve-body tvn-grid">
+		${list.map(([k, f]) => isBox(f) ? `<label class="tve-toggle wide"><input type="checkbox" data-k="${k}"${+vals[k] ? ' checked' : ''}>${esc(f[0])}</label>` : `<label class="f">${esc(f[0])} <small class="hint">(من ${f[2]} إلى ${f[3]}، المعتاد ${f[1]})</small>
+			<input type="number" data-k="${k}" min="${f[2]}" max="${f[3]}" step="1" value="${vals[k]}"></label>`).join('')}
 	</div></section>`).join('')}`;
 	root.addEventListener('input', e => { const k = e.target.dataset.k; if (k) vals[k] = isBox(D.fields[k]) ? +e.target.checked : parseInt(e.target.value, 10) || D.fields[k][1]; });
 	root.querySelector('#nmReset').onclick = () => { Object.entries(D.fields).forEach(([k, f]) => { vals[k] = f[1]; show(k, root.querySelector(`[data-k="${k}"]`)); }); };

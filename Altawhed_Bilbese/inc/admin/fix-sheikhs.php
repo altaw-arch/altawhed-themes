@@ -69,6 +69,9 @@ function tawhed_fs_title_sheikh( $raw ) {
 function tawhed_fs_same( $a, $b ) {
 	$wa = tawhed_fs_words( $a );
 	$wb = tawhed_fs_words( $b );
+	if ( $wa && $wa === $wb ) {
+		return true; // one word, the same
+	}
 	if ( count( $wa ) < 2 || count( $wb ) < 2 ) {
 		return false;
 	}
@@ -552,7 +555,7 @@ add_action(
 		$('tfsApply').hidden = !all.length && !mapping;
 	}
 	$('tfsApply').onclick = async () => {
-		if (!confirm(`تصحيح شيخ ${all.length} مادة${mapping ? ' و' + mapping + ' تصنيفًا في الربط' : ''}؟ يُحفظ الشيخ السابق مع كل مادة.`)) return;
+		if (!(await TawhedAdmin.ask({ title: 'تأكيد التصحيح', text: `تصحيح شيخ ${all.length} مادة${mapping ? ' و' + mapping + ' تصنيفًا في الربط' : ''}؟ يُحفظ الشيخ السابق مع كل مادة.`, ok: 'تنفيذ' }))) return;
 		$('tfsApply').disabled = true;
 		let fixed = 0;
 		for (let i = 0; i < Math.max(all.length, 1); i += 50) {

@@ -462,7 +462,7 @@ add_action(
 add_action(
 	'admin_notices',
 	function () {
-		if ( ! get_option( 'tawhed_import_pending' ) || get_option( 'tawhed_import_done' ) || ! current_user_can( 'manage_options' ) || 'tools_page_tawhed-importer' === ( get_current_screen()->id ?? '' ) ) {
+		if ( ! get_option( 'tawhed_import_pending' ) || get_option( 'tawhed_import_done' ) || ! current_user_can( 'manage_options' ) || 'tools_page_tawhed-importer' === ( get_current_screen()->id ?? '' ) || 'tawhed-dashboard' === ( $_GET['page'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- the home screen says it itself
 			return;
 		}
 		echo '<div class="notice notice-info"><p>نقل مواد الموقع إلى الأقسام الجديدة لم يكتمل. <a href="' . esc_url( admin_url( 'tools.php?page=tawhed-importer' ) ) . '">متابعة النقل</a> (يعمل وحده، ولا يحذف شيئًا من الموقع القديم).</p></div>';

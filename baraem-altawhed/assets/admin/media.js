@@ -77,7 +77,9 @@ window.BaraemMedia = (function () {
 			grid.innerHTML = st.items.length ? st.items.map(card).join('') : `<p class="tvx-none">${st.busy ? 'جارٍ التحميل…' : st.q ? 'لا نتائج لهذا البحث.' : 'لا ملفات في هذا القسم بعد.'}</p>`;
 			$('.tvx-more').hidden = !st.more;
 		}
+		let seq = 0;
 		async function load(reset) {
+			const my = ++seq; // two searches at once: the later one only
 			if (reset) { st.page = 1; st.items = []; }
 			st.busy = true; paintGrid();
 			const g = st.group, p = new URLSearchParams({ page: st.page });
@@ -85,9 +87,9 @@ window.BaraemMedia = (function () {
 			if (st.q) p.set('q', st.q);
 			try {
 				const r = await api({ path: '/baraem/v1/media?' + p });
-				if (g !== st.group) return;
+				if (my !== seq) return;
 				st.items = st.items.concat(r.items); st.more = r.more;
-			} catch (e) { grid.innerHTML = `<p class="tvx-none err">${esc(e.message || 'تعذّر التحميل')}</p>`; st.busy = false; return; }
+			} catch (e) { if (my !== seq) return; grid.innerHTML = `<p class="tvx-none err">${esc(e.message || 'تعذّر التحميل')}</p>`; st.busy = false; return; }
 			st.busy = false; paintGrid();
 		}
 

@@ -70,12 +70,13 @@
 			}
 			html += '</div>';
 		}
-		html += `<div class="tvmi-go"><label><input type="checkbox" id="miImg" checked> جلب صور المواد</label>
+		html += `<div class="tvmi-go"><label><input type="checkbox" id="miImg"${withImg ? ' checked' : ''}> جلب صور المواد</label>
 			<button type="button" class="tve-btn pri" id="miGo"${chosen.size && !busy ? '' : ' disabled'}><i class="ti ti-download"></i>نشر المحدد هنا (${chosen.size})</button>
 			<div class="tvf-prog" id="miProg" hidden style="flex:1;min-width:200px"><div class="tvf-pbar"><span></span></div><small></small></div></div>`;
 		out.innerHTML = html;
 	}
 
+	let withImg = true; // kept when the list is drawn again
 	$('#miForm').addEventListener('submit', async e => {
 		e.preventDefault(); if (busy) return;
 		$('#miScan').disabled = true; $('#miOut').innerHTML = '<p class="tve-loading">جارٍ القراءة من موقع التوحيد والمقارنة…</p>';
@@ -96,7 +97,7 @@
 			if (!(await M.confirmBox({ title: `نشر ${ids.length} مادة هنا؟`, html: '<p>تُنشأ هنا بعناوينها وروابطها وسلاسلها وتصنيفاتها وتواريخها، وتُنسب إلى شيخ هذا الموقع. ما وُجد هنا في أثناء ذلك يُتخطّى.</p>', ok: 'نشر', icon: 'ti-download' }))) return;
 			busy = true; paint();
 			const prog = $('#miProg'), bar = prog.querySelector('span'), txt = prog.querySelector('small'); prog.hidden = false;
-			const img = $('#miImg').checked;
+			const img = withImg;
 			let done = 0, made = 0, skipped = 0, failed = 0;
 			for (let k = 0; k < ids.length; k += 5) {
 				const part = ids.slice(k, k + 5);
@@ -118,6 +119,7 @@
 		}
 	});
 	root.addEventListener('change', e => {
+		if (e.target.id === 'miImg') { withImg = e.target.checked; return; }
 		if (e.target.id === 'miAll') { list().filter(x => !here(x) && x.ok && !x.done).forEach(x => e.target.checked ? chosen.add(x.i) : chosen.delete(x.i)); return paint(); }
 		const c = e.target.closest('[data-i]'); if (c) { c.checked ? chosen.add(+c.dataset.i) : chosen.delete(+c.dataset.i); const g = $('#miGo'); if (g) { g.disabled = !chosen.size; g.innerHTML = `<i class="ti ti-download"></i>نشر المحدد هنا (${chosen.size})`; } }
 	});

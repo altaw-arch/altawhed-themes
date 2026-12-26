@@ -310,10 +310,16 @@ function build() {
   const scale = fitScale() * zoom;
   const w = Math.round(base.width * scale), h = Math.round(base.height * scale);
   observer?.disconnect(); visObserver?.disconnect();
-  observer = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) render(+e.target.dataset.n); }), { root: pagesEl, rootMargin: '600px 0px' });
+  // Drawn when near, and freed when far: a long book kept every page in memory and could empty the tab on a phone.
+  observer = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) { render(+e.target.dataset.n); return; }
+    delete e.target.dataset.done;
+    const c = e.target.querySelector('canvas'); if (c) { c.width = c.height = 0; c.remove(); }
+  }), { root: pagesEl, rootMargin: '1200px 0px' });
+  // The page at the middle of the reader (half of it in view never happened where a page is taller than the screen).
   visObserver = new IntersectionObserver(es => {
-    es.forEach(e => { if (e.isIntersecting && e.intersectionRatio > 0.5) setCurrent(+e.target.dataset.n); });
-  }, { root: pagesEl, threshold: [0.5] });
+    es.forEach(e => { if (e.isIntersecting) setCurrent(+e.target.dataset.n); });
+  }, { root: pagesEl, rootMargin: '-45% 0px -54% 0px', threshold: 0 });
   for (let n = 1; n <= doc.numPages; n++) {
     const el = document.createElement('div');
     el.className = 'page'; el.dataset.n = n;
@@ -335,6 +341,7 @@ async function render(n) {
   const canvas = document.createElement('canvas');
   canvas.width = vp.width; canvas.height = vp.height;
   await page.render({ canvasContext: canvas.getContext('2d'), viewport: vp }).promise;
+  if (!el.isConnected || el.dataset.done !== String(zoom)) { canvas.width = canvas.height = 0; return; } // gone far meanwhile
   el.querySelector('canvas')?.remove();
   el.prepend(canvas);
 }
@@ -342,6 +349,7 @@ async function render(n) {
 // Saving the reading position starts only after the reader has settled, so opening
 // the book (which shows page 1 first) does not overwrite the saved page.
 let trackPos = false;
+addEventListener('tawhed:leave', () => { if (doc) doc.destroy(); doc = null; }); // nav.js: the page is left without a reload
 function setCurrent(n) {
   current = n;
   $('rPage').value = n;

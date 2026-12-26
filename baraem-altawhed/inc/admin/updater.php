@@ -289,6 +289,12 @@ function baraem_update_waiting() {
 	);
 }
 
+/** Before the update: asked in the dashboard's own window, or the browser's where its scripts are not loaded. */
+function baraem_update_ask( $version ) {
+	$q = wp_json_encode( 'تحديث القالب إلى ' . $version . ' الآن؟', JSON_UNESCAPED_UNICODE | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_HEX_TAG );
+	return 'if(!window.BaraemAdmin||!BaraemAdmin.ask)return confirm(' . $q . ');var a=this;BaraemAdmin.ask({title:' . $q . ",icon:'ti-refresh',ok:'تحديث'}).then(function(y){if(y)location.href=a.href});return false";
+}
+
 /** The red button for a bar: '' when nothing waits. $class: the bar's own button class. */
 function baraem_update_button( $class ) {
 	$w = baraem_update_waiting();
@@ -307,5 +313,5 @@ function baraem_update_note() {
 	$news = $w[2] ? ' <a href="' . esc_url( $w[2] ) . '" target="_blank" rel="noopener">ما الجديد</a> ·' : '';
 	return '<div class="tdb-note" style="border-color:#C62828;background:#fdecea;color:#7f1d1d"><i class="ti ti-refresh-alert"></i><span><b>إصدار جديد من القالب: ' . esc_html( $w[0] ) . '</b> (المثبّت ' . esc_html( BARAEM_VER ) . '). '
 		. ( $w[3] ? 'سيُثبَّت تلقائيًا خلال ساعات.' : 'التحديث التلقائي غير مفعّل.' ) . $news
-		. ' <a href="' . esc_url( $w[1] ) . '" onclick="return confirm(\'تحديث القالب إلى ' . esc_js( $w[0] ) . ' الآن؟\')"><b>حدّث الآن</b></a></span></div>';
+		. ' <a href="' . esc_url( $w[1] ) . '" onclick="' . esc_attr( baraem_update_ask( $w[0] ) ) . '"><b>حدّث الآن</b></a></span></div>';
 }

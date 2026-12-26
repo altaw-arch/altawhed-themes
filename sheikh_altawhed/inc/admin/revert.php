@@ -144,7 +144,7 @@ function tawhed_revert_one( $id ) {
 		return new WP_Error( 'tawhed_revert', 'ليست مادة من مواد القالب' );
 	}
 	$new = wp_insert_post(
-		array(
+		wp_slash( array( // wp_insert_post takes its slashes off: a «\\» of the text was lost
 			'post_type'     => 'post',
 			'post_status'   => $p->post_status,
 			'post_title'    => $p->post_title,
@@ -155,7 +155,7 @@ function tawhed_revert_one( $id ) {
 			'post_author'   => $p->post_author,
 			'post_category' => tawhed_revert_categories( $id, $key, $s ),
 			'meta_input'    => array( 'tawhed_reverted_from' => $id ),
-		),
+		) ),
 		true
 	);
 	if ( is_wp_error( $new ) ) {

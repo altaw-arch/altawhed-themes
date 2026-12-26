@@ -61,8 +61,8 @@ $tawhed_rows = array_filter(
 		array( 'ti-file-type-pdf', 'الصيغة', $tawhed_pdf ? 'PDF' : '' ),
 		array( 'ti-weight', 'الحجم', $tawhed_pdf && $tawhed_sz ? esc_html( $tawhed_sz ) : '' ),
 		array( 'ti-calendar-plus', 'أُضيف للموقع', esc_html( get_the_date( "j/\u{200F}n/\u{200F}Y", $tawhed_id ) ) ),
-		array( 'ti-eye', 'مرات القراءة', tawhed_count_of( $tawhed_id, 'read' ) ? esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'read' ) ) ) : ( tawhed_num( 'view_on' ) && tawhed_num( 'view_min' ) <= 1 ? 'لا قراءات' : '' ) ), // as on the cards (views.js)
-		array( 'ti-download', 'مرات التحميل', tawhed_count_of( $tawhed_id, 'download' ) ? esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'download' ) ) ) : '' ),
+		array( 'ti-eye', 'مرات القراءة', tawhed_count_of( $tawhed_id, 'read' ) ? '<span data-n-read="' . (int) $tawhed_id . '">' . esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'read' ) ) ) . '</span>' : ( tawhed_num( 'view_on' ) && tawhed_num( 'view_min' ) <= 1 ? '<span data-n-read="' . (int) $tawhed_id . '">لا قراءات</span>' : '' ) ), // as on the cards (views.js)
+		array( 'ti-download', 'مرات التحميل', tawhed_count_of( $tawhed_id, 'download' ) ? '<span data-n-download="' . (int) $tawhed_id . '">' . esc_html( number_format_i18n( tawhed_count_of( $tawhed_id, 'download' ) ) ) . '</span>' : '' ),
 	),
 	fn( $r ) => '' !== $r[2]
 );
@@ -209,24 +209,5 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
   </div>
 </div>
 <?php endif; ?>
-<script>
-/* Reads and downloads are counted once a day per device (inc/front/counts.php), known only by a random number (views.js). */
-(function () {
-  window.TAWHED_COUNT_ID = <?php echo (int) $tawhed_id; ?>;
-  if (window.TAWHED_COUNT_ON) return; window.TAWHED_COUNT_ON = true;
-  var url = <?php echo wp_json_encode( rest_url( 'tawhed/v1/count' ), JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ); ?>;
-  function hit(kind) {
-    var id = window.TAWHED_COUNT_ID, k = 'tawhed-c-' + kind + '-' + id, day = new Date().toISOString().slice(0, 10);
-    if (!id) return;
-    try { if (localStorage.getItem(k) === day) return; localStorage.setItem(k, day); } catch (e) {}
-    var body = JSON.stringify({ id: id, kind: kind, v: window.TawhedViews ? TawhedViews.dev() : '' });
-    if (!(navigator.sendBeacon && navigator.sendBeacon(url, new Blob([body], { type: 'application/json' })))) fetch(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: body, keepalive: true });
-  }
-  document.addEventListener('click', function (e) {
-    if (!document.querySelector('.bk-page, [data-read]')) return;
-    if (e.target.closest('[data-read]')) hit('read');
-    else if (e.target.closest('a[download]')) hit('download');
-  });
-  addEventListener('tawhed:leave', function () { window.TAWHED_COUNT_ID = 0; });
-})();
-</script>
+<?php // Opening the book (5 seconds) or its reader is one reading; downloads too: counted by assets/site/views.js, however the page was reached (owner, 26 Dec 2026). ?>
+<span class="vw" data-hit="<?php echo (int) $tawhed_id; ?>" data-hit-k="read" data-book="<?php echo (int) $tawhed_id; ?>" hidden></span>

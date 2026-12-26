@@ -197,6 +197,7 @@ add_action(
 					if ( array_key_exists( 'baraem_drive_key', $v ) ) {
 						set_theme_mod( 'baraem_drive_key', preg_replace( '/[^A-Za-z0-9_\-]/', '', (string) $v['baraem_drive_key'] ) );
 					}
+					baraem_front_invalidate(); // the home page and the pictures' uses are kept by copy
 					return rest_ensure_response( array( 'saved' => true, 'epThumbs' => $ep ) );
 				},
 			)

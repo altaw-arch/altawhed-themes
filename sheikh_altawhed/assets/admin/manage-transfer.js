@@ -182,6 +182,7 @@
 		}
 	});
 	$('#xPick').addEventListener('click', async () => {
+		if (busy) return M.toast('انتظر حتى ينتهي النقل، أو أوقفه أولًا', true); // the files left would go elsewhere
 		const to = await F.dialog({ mode: 'folder', chooseLabel: 'النقل إلى هذا المجلد', title: 'اختر المجلد الذي تُنقل إليه الملفات' });
 		if (!to) return;
 		dest = { root: to.root || '', folder: to.folder || '' };
@@ -199,7 +200,7 @@
 		const list = chosen();
 		if (!list.length || !dest || busy) return;
 		busy = true; stop = false;
-		$('#xStart').disabled = true; $('#xStop').hidden = false; $('#xOpen').disabled = true;
+		$('#xStart').disabled = true; $('#xStop').hidden = false; $('#xOpen').disabled = true; $('#xSub').disabled = true;
 		root.querySelectorAll('.tvx-row input').forEach(inp => { inp.disabled = true; });
 		const prog = $('#xProg'), bar = prog.querySelector('span'), txt = prog.querySelector('small');
 		prog.hidden = false; $('#xSum').innerHTML = '';

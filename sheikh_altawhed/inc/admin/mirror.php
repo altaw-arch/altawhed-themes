@@ -204,7 +204,7 @@ function tawhed_mirror_create( $x, $with_image, $src_host = '' ) {
 			set_post_thumbnail( $id, $img );
 		}
 	}
-	wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) ); // published now, and the site's sheikh given
+	wp_update_post( array( 'ID' => $id, 'post_status' => 'publish', 'edit_date' => true ) ); // edit_date: its own date stays (a draft's is reset to now)
 	return $id;
 }
 

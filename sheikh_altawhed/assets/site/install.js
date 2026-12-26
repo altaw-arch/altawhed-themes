@@ -74,7 +74,9 @@
     const seenTrack = st => {
       if (!st.playing || !st.track || st.track.id === lastTrack) return;
       lastTrack = st.track.id;
-      if (st.track.src) count('play', { src: st.track.src });
+      // Its own number too (a123, r123): items that share one file are counted each for itself.
+      const own = /^[ar](\d+)$/.exec(st.track.id || '');
+      if (st.track.src) count('play', Object.assign({ src: st.track.src }, own && { id: +own[1] }));
       noteSheikh(st.track.sheikh);
       noteSeen('t:' + st.track.id);
       hide(false); // a suggestion never stays over something the visitor just started

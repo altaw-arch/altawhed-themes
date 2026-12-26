@@ -177,8 +177,8 @@ function baraem_manage_data_series() {
 	foreach ( $terms as $t ) {
 		$list[] = array(
 			'id'          => $t->term_id,
-			'name'        => $t->name,
-			'description' => $t->description,
+			'name'        => baraem_term_text( $t->name ),
+			'description' => baraem_term_text( $t->description ),
 			'image'       => (string) get_term_meta( $t->term_id, 'baraem_image', true ),
 			'thumb'       => baraem_series_image( $t->term_id ), // its own picture, else its first episode's (for the card)
 			'cat'         => (int) get_term_meta( $t->term_id, 'baraem_cat', true ),

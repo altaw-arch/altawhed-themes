@@ -399,6 +399,7 @@ function baraem_front_invalidate_now() {
 		wp_cache_flush_group( 'transient' );
 	}
 }
+add_action( 'deleted_post', fn( $id, $post = null ) => $post && in_array( $post->post_type, baraem_types(), true ) && baraem_front_invalidate(), 10, 2 );
 add_action( 'save_post', fn( $id ) => in_array( get_post_type( $id ), baraem_types(), true ) && baraem_front_invalidate() );
 foreach ( array( 'created_term', 'edited_term', 'delete_term' ) as $baraem_hook ) {
 	add_action(

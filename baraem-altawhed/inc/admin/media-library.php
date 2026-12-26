@@ -38,7 +38,7 @@ function baraem_media_groups() {
 
 /** Post type => picture section. */
 function baraem_media_type_groups() {
-	return array( 'baraem_video' => 'vid', 'baraem_audio' => 'aud', 'baraem_recitation' => 'rec', 'page' => 'site' );
+	return array( 'baraem_video' => 'vid', 'baraem_audio' => 'aud', 'baraem_recitation' => 'rec', 'page' => 'site', 'post' => 'site' );
 }
 
 /**
@@ -56,8 +56,9 @@ function baraem_media_usage() {
 	$use   = array();
 	$add   = function ( $id, $g, $t, $e ) use ( &$use ) {
 		$id = (int) $id;
-		if ( $id > 0 ) {
-			$use[ $id ][] = array( $g, (string) $t, (string) $e );
+		$row = array( $g, (string) $t, (string) $e );
+		if ( $id > 0 && ! in_array( $row, $use[ $id ] ?? array(), true ) ) { // once, though in the text by number and by address
+			$use[ $id ][] = $row;
 		}
 	};
 	$types = baraem_media_type_groups();
@@ -83,7 +84,21 @@ function baraem_media_usage() {
 	$add( (int) get_theme_mod( 'custom_logo' ), 'site', 'شعار الموقع', baraem_manage_url( 'options' ) );
 	$add( (int) get_theme_mod( 'baraem_share_image' ), 'site', 'صورة المشاركة', baraem_manage_url( 'options' ) );
 	// Pictures kept by address: series and reciters.
+	$add( get_option( 'site_icon' ), 'site', 'أيقونة الموقع', baraem_manage_url( 'options' ) );
 	$urls = array();
+	// Pictures inside the texts: without them a picture in use was offered as «غير مستعملة», and deleted (26 Dec 2026).
+	$rows = $wpdb->get_results( "SELECT ID, post_title, post_type, post_content FROM {$wpdb->posts} WHERE post_type IN ($in) AND post_status NOT IN ('trash','auto-draft','inherit') AND ( post_content LIKE '%<img%' OR post_content LIKE '%wp-image-%' )" ); // phpcs:ignore WordPress.DB
+	foreach ( (array) $rows as $r ) {
+		$edit = isset( $keyof[ $r->post_type ] ) && function_exists( 'baraem_screen_url' ) ? baraem_screen_url( $keyof[ $r->post_type ], 'editor', (int) $r->ID ) : get_edit_post_link( (int) $r->ID, 'raw' );
+		preg_match_all( '/wp-image-(\d+)/', $r->post_content, $m );
+		foreach ( array_unique( $m[1] ) as $a ) {
+			$add( $a, $types[ $r->post_type ], $r->post_title, $edit );
+		}
+		preg_match_all( '/<img[^>]+src=["\']([^"\']+)/i', $r->post_content, $m );
+		foreach ( array_unique( $m[1] ) as $u ) {
+			$urls[] = array( html_entity_decode( $u ), $types[ $r->post_type ], $r->post_title, $edit );
+		}
+	}
 	foreach ( array( 'baraem_series' => array( 'baraem_image', 'ser', 'series' ), 'baraem_sheikh' => array( 'baraem_photo', 'shk', 'sheikhs' ) ) as $tax => list( $meta, $g, $screen ) ) {
 		$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) );
 		if ( is_wp_error( $terms ) ) {
@@ -132,7 +147,7 @@ function baraem_media_rel_path( $url, $base ) {
 	return preg_replace( '#-(\d+x\d+|\d+w|scaled)(\.[a-z0-9]+)$#i', '$2', $p );
 }
 
-foreach ( array( 'save_post', 'deleted_post', 'add_attachment', 'delete_attachment', 'edited_term', 'created_term', 'delete_term', 'update_option_baraem_slides', 'update_option_baraem_about' ) as $baraem_h ) {
+foreach ( array( 'save_post', 'deleted_post', 'add_attachment', 'delete_attachment', 'edited_term', 'created_term', 'delete_term', 'update_option_baraem_slides', 'update_option_baraem_about', 'add_option_site_icon', 'update_option_site_icon' ) as $baraem_h ) {
 	add_action(
 		$baraem_h,
 		function () {
@@ -208,7 +223,8 @@ function baraem_media_item( $p ) {
 	}
 	$uses = array();
 	foreach ( baraem_media_usage()[ $id ] ?? array() as $u ) {
-		$uses[] = array( 'g' => $u[0], 't' => $u[1], 'e' => $u[2] );
+		// Titles only for those who may see others' items: an Author would read the titles of others' drafts.
+		$uses[] = current_user_can( 'edit_others_posts' ) ? array( 'g' => $u[0], 't' => $u[1], 'e' => $u[2] ) : array( 'g' => $u[0], 't' => 'مادة', 'e' => '' );
 	}
 	return array(
 		'id'       => $id,
