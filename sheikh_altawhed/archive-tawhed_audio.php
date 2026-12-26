@@ -114,7 +114,7 @@ function rowHTML(x, opts = {}) {
 // Rows play through the site-wide bottom player and show which one is playing.
 function wireRows(root, list) {
   root.addEventListener('click', e => {
-    const b = e.target.closest('.pb'); if (!b) return;
+    const b = e.target.closest('.pb, .tt b'); if (!b) return; // the name plays too
     const x = list().find(z => z.id === b.closest('.tr').dataset.id); if (!x) return;
     if (!x.mp3) { const w = b.closest('.tr').querySelector('[data-watch]'); if (w) w.click(); return; } // on YouTube only: it is watched
     const st = A.state();

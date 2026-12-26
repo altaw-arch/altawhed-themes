@@ -118,7 +118,7 @@ function render() {
     <div class="bc">
       <a href="${ex(b.page || 'book.html')}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(&quot;' + ex(b.img) + '&quot;)' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[BOOKS.indexOf(b) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'mag')}
         ${b.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${coverTitle(b.title)}</div>`}</div></a>
-      <h3>${ex(b.title)}</h3>${TawhedVw(b, 'r')}
+      <h3><a href="${ex(b.page || 'book.html')}">${ex(b.title)}</a></h3>${TawhedVw(b, 'r')}
       
       <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${ex(b.page || 'book.html')}"><i class="ti ti-book-2"></i></a>${b.pdf ? `<a class="ic" href="${ex(b.pdf)}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div>
     </div>`).join('') : (pg.take([]), '<div class="empty">لا توجد نتائج</div>');

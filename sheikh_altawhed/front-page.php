@@ -254,7 +254,7 @@ function rowHTML(x, opts = {}) {
 // Rows play through the site-wide bottom player and show which one is playing.
 function wireRows(root, list) {
   root.addEventListener('click', e => {
-    const b = e.target.closest('.pb'); if (!b) return;
+    const b = e.target.closest('.pb, .tt b'); if (!b) return; // the name plays too
     const x = list().find(z => z.id === b.closest('.tr').dataset.id); if (!x) return;
     if (!x.mp3) { const w = b.closest('.tr').querySelector('[data-watch]'); if (w) w.click(); return; } // on YouTube only: it is watched
     const st = A.state();
@@ -336,7 +336,7 @@ $('hArts').innerHTML = ARTS.map(x => `<a class="hq" href="${x.page || 'articles.
 D.SERIES.length ? $('hSeries').innerHTML = D.SERIES.slice(0, HN('series', 8)).map(s => seriesCard(s, true)).join('') : hide('hSeries');
 
 const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
-$('hBooks').innerHTML = T.BOOKS.slice(0, HN('books', 6)).map((b, k) => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,' + COLORS[k % COLORS.length] + ' 0%,var(--deep-2, #2A0A0A) 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3>${b.title}</h3>${TawhedVw(b, 'r')}
+$('hBooks').innerHTML = T.BOOKS.slice(0, HN('books', 6)).map((b, k) => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,' + COLORS[k % COLORS.length] + ' 0%,var(--deep-2, #2A0A0A) 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3><a href="${b.page || 'book.html'}">${b.title}</a></h3>${TawhedVw(b, 'r')}
   <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${b.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 
 // Narrow screens: the arrow on the outer edge moves to the next item; at the end it turns round and goes back to the start.

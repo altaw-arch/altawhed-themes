@@ -182,7 +182,7 @@ function rowHTML(x, opts = {}) {
 // Rows play through the site-wide bottom player and show which one is playing.
 function wireRows(root, list) {
   root.addEventListener('click', e => {
-    const b = e.target.closest('.pb'); if (!b) return;
+    const b = e.target.closest('.pb, .tt b'); if (!b) return; // the name plays too
     const x = list().find(z => z.id === b.closest('.tr').dataset.id);
     const st = A.state();
     st.track && st.track.id === x.id ? A.toggle() : A.play(trackOf(x));

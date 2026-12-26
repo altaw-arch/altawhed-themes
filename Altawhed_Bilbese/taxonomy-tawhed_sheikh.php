@@ -187,7 +187,7 @@ function rowHTML(x, opts = {}) {
 // Rows play through the site-wide bottom player and show which one is playing.
 function wireRows(root, list) {
   root.addEventListener('click', e => {
-    const b = e.target.closest('.pb'); if (!b) return;
+    const b = e.target.closest('.pb, .tt b'); if (!b) return; // the name plays too
     const x = list().find(z => z.id === b.closest('.tr').dataset.id); if (!x) return;
     if (!x.mp3) { const w = b.closest('.tr').querySelector('[data-watch]'); if (w) w.click(); return; } // on YouTube only: it is watched
     const st = A.state();
@@ -256,7 +256,7 @@ function render() {
     p.innerHTML = '<div class="tracks">' + singles.concat(lessons).slice(0, 12).map(x => rowHTML(x, { noSheikh: true })).join('') + '</div>' +
       `<a class="more" href="${sheikhUrl(sh)}">${MISC ? 'كل الصوتيات والسلاسل' : 'كل صوتيات الشيخ وسلاسله'} <i class="ti ti-chevron-left"></i></a>`; }
   if (tab === 'series') p.innerHTML = '<div class="sergrid">' + h.series.map(s => seriesCard(s)).join('') + '</div>';
-  if (tab === 'books') p.innerHTML = '<div class="bgrid">' + h.books.map(b => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,#7A1F1F 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3>${b.title}</h3>${TawhedVw(b, 'r')}
+  if (tab === 'books') p.innerHTML = '<div class="bgrid">' + h.books.map(b => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,#7A1F1F 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3><a href="${b.page || 'book.html'}">${b.title}</a></h3>${TawhedVw(b, 'r')}
     <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${b.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('') + '</div>';
   if (tab === 'qa') p.innerHTML = h.qa.slice().sort((a, b) => b.date.localeCompare(a.date)).map(x => `<article class="qcard"><h2><a href="${x.page || 'consultation.html'}">${x.t}</a>${TawhedNew.badge(x, 'qa')}</h2>${x.q ? `<p class="ex">${String(x.q).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))}</p>` : ''}
     <div class="meta"><a class="cat" href="consultations.html" style="text-decoration:none">${x.cat}</a><span><i class="ti ti-calendar" style="vertical-align:-2px"></i> ${fmtDate(x.date)}</span>${TawhedVw(x)}
