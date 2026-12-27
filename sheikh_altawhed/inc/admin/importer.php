@@ -677,6 +677,10 @@ add_action(
 						$prepared->post_excerpt = wp_kses( (string) $prepared->post_excerpt, array() );
 					}
 					$prepared->meta_input = array( 'tawhed_source_id' => $src, 'tawhed_source_url' => esc_url_raw( (string) ( $meta['tawhed_source_url'] ?? '' ) ) );
+					$note = is_string( $req['tawhed_note'] ) ? mb_substr( sanitize_text_field( $req['tawhed_note'] ), 0, 300 ) : '';
+					if ( '' !== $note ) {
+						$prepared->meta_input['_tawhed_import_note'] = $note; // what it lacks («مراجعة المسودات»)
+					}
 					return $prepared;
 				},
 				10,

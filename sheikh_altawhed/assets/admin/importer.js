@@ -1027,6 +1027,7 @@
 		if (!r.section) { addLog(it, '', 'failed', 'لا قسم له في الربط'); return; }
 		const S = SEC[r.section], notes = r.issues.filter(([k]) => k === 'bad' || k === 'warn' || k === 'fix').map(([, t]) => t);
 		const body = { title: r.title || it.title, content: r.body || '', status, date: it.date, meta: { tawhed_source_id: it.id, tawhed_source_url: it.link } };
+		if (status === 'draft') body.tawhed_note = r.issues.filter(([k]) => k === 'bad').map(([, x]) => x).join('، '); // why it waits, for «مراجعة المسودات»
 		if (r.media) Object.assign(body.meta, mediaMeta(r.media));
 		if (S.media === 'video') body.meta.tawhed_is_short = !!r.short;
 		if (S.attach && r.attachments.length) body.meta.tawhed_attachments = r.attachments.map(a => ({ title: a.title, url: a.url }));

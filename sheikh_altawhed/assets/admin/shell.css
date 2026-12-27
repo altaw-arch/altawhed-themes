@@ -9,6 +9,7 @@ body.tawhed-shell #wpbody{padding-top:0!important}
 body.tawhed-shell #wpwrap,body.tawhed-shell #wpcontent{margin-top:0!important;padding-top:0!important}
 body.tawhed-shell .wrap{margin:0}
 body.tawhed-shell .tve{margin-top:0}
+body.tawhed-shell .tawhed-auto-bar,body.tawhed-shell .tawhed-auto-done{margin:18px 28px 0!important}
 
 /* Menu */
 .tsb{position:fixed;top:0;right:0;bottom:0;width:var(--tsb-w);z-index:9990;display:flex;flex-direction:column;
@@ -117,6 +118,7 @@ body.tawhed-shell .notice{border-radius:10px}
 @media(max-width:960px){
   body.tawhed-shell #wpcontent{margin-right:0!important}
   body.tawhed-shell #wpbody-content{padding:16px 14px 50px}
+  body.tawhed-shell .tawhed-auto-bar,body.tawhed-shell .tawhed-auto-done{margin:14px 14px 0!important}
   .tsb{transform:translateX(100%);transition:transform .2s}
   .tsb-open:checked+.tsb{transform:none}
   .tsb-open:checked~.tsb-shade{display:block;position:fixed;inset:0;background:rgba(0,0,0,.4);z-index:9985}

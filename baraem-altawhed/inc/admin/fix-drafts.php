@@ -39,7 +39,7 @@ function baraem_fd_check( $post ) {
 	$src   = (int) get_post_meta( $post->ID, 'baraem_source_id', true );
 	$old   = $src ? get_post( $src ) : null;
 	$media = (string) get_post_meta( $post->ID, 'baraem_media_url', true );
-	$row   = array( 'id' => $post->ID, 'title' => get_the_title( $post ), 'type' => $post->post_type, 'edit' => get_edit_post_link( $post->ID, 'raw' ), 'fix' => false, 'do' => '', 'url' => '', 'publish' => false );
+	$row   = array( 'id' => $post->ID, 'title' => get_the_title( $post ), 'type' => $post->post_type, 'edit' => get_edit_post_link( $post->ID, 'raw' ), 'fix' => false, 'note' => (string) get_post_meta( $post->ID, '_baraem_import_note', true ), 'why' => array(), 'urls' => array(), 'do' => '', 'url' => '', 'publish' => false );
 	list( $key, $s ) = baraem_section_by_type( $post->post_type );
 	$has_cat = ! $s || ! $s['cat'] || has_term( '', $s['cat'][0], $post );
 	if ( 'baraem_video' === $post->post_type && '' === $media && $old && 'post' === $old->post_type ) {
@@ -64,7 +64,11 @@ function baraem_fd_check( $post ) {
 	if ( 'baraem_recitation' === $post->post_type && ! (int) get_post_meta( $post->ID, 'baraem_surah', true ) && '' === (string) get_post_meta( $post->ID, 'baraem_rec_kind', true ) ) {
 		$why[] = 'السورة غير معروفة';
 	}
-	$row['reason'] = $why ? implode( '، ', $why ) : 'لا نقص ظاهر: يمكن نشرها من محررها';
+	if ( $old && in_array( $old->post_status, array( 'draft', 'pending' ), true ) ) {
+		$why[] = 'كانت مسودة في الموقع القديم';
+	}
+	$row['reason'] = $why ? implode( '، ', $why ) : 'جاهزة للنشر';
+	$row['why']    = $why;
 	return $row;
 }
 
@@ -96,16 +100,62 @@ add_action(
 				array(
 					'methods'             => 'POST',
 					'permission_callback' => $admin,
-					'args'                => array( 'ids' => array( 'required' => true, 'type' => 'array', 'items' => array( 'type' => 'integer' ) ) ),
+					'args'                => array(
+						'ids' => array( 'required' => true, 'type' => 'array', 'items' => array( 'type' => 'integer' ) ),
+						'recs' => array( // recitations: what their titles say (recDetect)
+							'type'    => 'array',
+							'default' => array(),
+							'items'   => array(
+								'type'       => 'object',
+								'properties' => array(
+									'id'     => array( 'type' => 'integer' ),
+									'surahs' => array( 'type' => 'array', 'items' => array( 'type' => 'integer', 'minimum' => 1, 'maximum' => 114 ) ),
+									'kind'   => array( 'type' => 'string' ),
+									'riwaya' => array( 'type' => 'string' ),
+								),
+							),
+						),
+						'do'  => array( 'required' => true, 'type' => 'string', 'enum' => array( 'publish', 'draft' ) ), // draft: the last batch taken back
+					),
 					'callback'            => function ( WP_REST_Request $req ) {
-						$moved = 0;
+						$done = array();
+						$back = 'draft' === $req['do'];
+						$recs = array_column( (array) $req['recs'], null, 'id' );
 						foreach ( array_slice( array_map( 'absint', (array) $req['ids'] ), 0, 200 ) as $id ) {
 							$p = get_post( $id );
-							if ( ! $p || 'draft' !== $p->post_status ) {
+							// Only the import's own items of our sections.
+							if ( ! $p || ! baraem_section_by_type( $p->post_type )[0] || ! metadata_exists( 'post', $id, 'baraem_source_id' ) ) {
 								continue;
 							}
+							if ( $back ) {
+								if ( 'publish' === $p->post_status && get_post_meta( $id, '_baraem_fd_published', true ) ) {
+									delete_post_meta( $id, '_baraem_fd_published' );
+									wp_update_post( array( 'ID' => $id, 'post_status' => 'draft' ) );
+									$done[] = $id;
+								}
+								continue;
+							}
+							if ( 'draft' !== $p->post_status ) {
+								continue;
+							}
+							if ( isset( $recs[ $id ] ) && 'baraem_recitation' === $p->post_type ) {
+								$rec = $recs[ $id ];
+								$sur = array_values( array_map( 'absint', (array) ( $rec['surahs'] ?? array() ) ) );
+								update_post_meta( $id, 'baraem_surah', $sur[0] ?? 0 );
+								update_post_meta( $id, 'baraem_surahs', implode( ',', $sur ) );
+								update_post_meta( $id, 'baraem_rec_kind', sanitize_key( (string) ( $rec['kind'] ?? '' ) ) );
+								$rw = '' !== (string) ( $rec['riwaya'] ?? '' ) ? get_term_by( 'name', (string) $rec['riwaya'], 'baraem_riwaya' ) : false;
+								if ( $rw ) {
+									wp_set_object_terms( $id, array( (int) $rw->term_id ), 'baraem_riwaya' );
+								}
+							}
 							$r = baraem_fd_check( $p );
+							// With its own (old) date: a draft without one would be given today's and stand among the new.
+							$pub = array( 'ID' => $id, 'post_status' => 'publish', 'post_date' => $p->post_date, 'edit_date' => true );
 							if ( ! $r['fix'] ) {
+								update_post_meta( $id, '_baraem_fd_published', time() );
+								wp_update_post( $pub );
+								$done[] = $id;
 								continue;
 							}
 							if ( 'link' === $r['do'] ) {
@@ -126,14 +176,17 @@ add_action(
 								update_post_meta( $id, '_baraem_moved_from', 'baraem_video' );
 							}
 							if ( $r['publish'] ) {
-								wp_update_post( array( 'ID' => $id, 'post_status' => 'publish' ) );
+								update_post_meta( $id, '_baraem_fd_published', time() );
+								wp_update_post( $pub );
 							}
-							$moved++;
+							if ( $r['publish'] ) {
+								$done[] = $id;
+							}
 						}
-						if ( $moved && function_exists( 'baraem_front_invalidate' ) ) {
+						if ( function_exists( 'baraem_front_invalidate' ) ) {
 							baraem_front_invalidate();
 						}
-						return rest_ensure_response( array( 'moved' => $moved ) );
+						return rest_ensure_response( array( 'done' => $done ) );
 					},
 				),
 			)
@@ -153,11 +206,16 @@ function baraem_fix_drafts_render() {
 	?>
 	<div class="tve" dir="rtl" id="tfd">
 		<div class="tve-head"><h1><i class="ti ti-file-check"></i> مراجعة مسودات النقل</h1></div>
-		<p class="hint">ما له قاعدة واضحة يُصلَح ويُنشر، وما سواه يبقى مع سببه لتكمله من محرره.</p>
+		<p class="hint">ما حفظه الاستيراد مسودة، وما ينقص كل مادة. الجاهز محدد من نفسه: اضغط «نشر المحدد» لينشر كله مرة واحدة.</p>
 		<div class="tve-card"><div class="tve-body">
 			<p id="tfdMsg" class="tve-loading">جارٍ الفحص…</p>
-			<div class="tve-row"><button type="button" class="tve-btn pri" id="tfdApply" hidden><i class="ti ti-check"></i>إصلاح ما تحسمه القاعدة</button><button type="button" class="tve-btn pri" id="tfdRec" hidden><i class="ti ti-book"></i><span></span></button></div>
-			<div class="tvi-tablewrap"><table class="tvi-table"><thead><tr><th>المادة</th><th>القسم</th><th>ما يحدث لها</th></tr></thead><tbody id="tfdRows"></tbody></table></div>
+			<div class="tve-row tfd-bar" id="tfdBar" hidden>
+				<span class="tfd-tabs" role="group" aria-label="العرض"><button type="button" data-show="all">الكل <b></b></button><button type="button" data-show="ready">الجاهز <b></b></button><button type="button" data-show="gap">فيه نقص <b></b></button></span>
+				<button type="button" class="tve-btn" id="tfdStop" hidden><i class="ti ti-player-stop"></i>إيقاف الفحص</button>
+				<button type="button" class="tve-btn" id="tfdUndo" hidden><i class="ti ti-arrow-back-up"></i>إعادة آخر دفعة إلى المسودات</button>
+				<button type="button" class="tve-btn pri" id="tfdGo" disabled><i class="ti ti-check"></i><span>نشر المحدد</span></button>
+			</div>
+			<div class="tvi-tablewrap"><table class="tvi-table tfd-table"><thead><tr><th class="c"><input type="checkbox" id="tfdAll" aria-label="تحديد الكل"></th><th>المادة</th><th>القسم</th><th>حالها</th></tr></thead><tbody id="tfdRows"></tbody></table></div>
 		</div></div>
 	</div></div>
 	<?php
@@ -174,65 +232,17 @@ add_action(
 		foreach ( baraem_sections() as $s ) {
 			$labels[ $s['type'] ] = $s['plural'];
 		}
-		wp_add_inline_script(
-			'baraem-admin-common',
-			'window.BARAEM_FD=' . wp_json_encode( $labels, JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . ';' . <<<'JS'
-(function () {
-	const $ = id => document.getElementById(id), esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
-	let fixable = [], recs = [];
-	const SUR = (window.BaraemAdmin || {}).SURAHS || [];
-	// A recitation draft whose title says its surahs, its kind or its narration (BaraemAdmin.recDetect, as the import).
-	const recRead = x => {
-		if (x.type !== 'baraem_recitation' || !/السورة غير معروفة/.test(x.reason) || !window.BaraemAdmin || !BaraemAdmin.recDetect) return null;
-		const d = BaraemAdmin.recDetect(x.title);
-		return d.kind === null ? null : d;
-	};
-	const recText = d => (d.surahs.length ? 'سورة ' + d.surahs.map(n => SUR[n - 1]).join(' و') : d.kind === 'dua' ? 'دعاء' : 'تلاوة منوعة') + (d.riwaya ? ' · رواية ' + d.riwaya : '');
-	async function scan() {
-		const r = await wp.apiFetch({ path: '/baraem/v1/fix-drafts' });
-		fixable = r.items.filter(x => x.fix);
-		recs = r.items.map(x => ({ x, d: recRead(x) })).filter(y => y.d);
-		r.items.forEach(x => { const y = recs.find(z => z.x === x); if (y) { x.reason = 'من العنوان: ' + recText(y.d) + (x.reason.replace(/السورة غير معروفة(، )?/, '').trim() ? ' (ويبقى: ' + x.reason.replace(/السورة غير معروفة(، )?/, '').trim() + ')' : ''); x.fix = true; } });
-		$('tfdRows').innerHTML = r.items.map(x => `<tr><td class="t"><a href="${esc(x.edit)}" target="_blank">${esc(x.title)}</a></td><td>${esc(window.BARAEM_FD[x.type] || x.type)}</td><td>${x.fix ? '<b>' : ''}${esc(x.reason)}${x.fix ? '</b>' : ''}</td></tr>`).join('') || '<tr><td colspan="3" class="tvi-empty">لا مسودات من النقل.</td></tr>';
-		$('tfdMsg').className = 'hint';
-		$('tfdMsg').textContent = `مسودات النقل: ${r.total} · تحسمها القاعدة: ${fixable.length}`;
-		$('tfdApply').hidden = !fixable.length;
-		$('tfdRec').hidden = !recs.length; $('tfdRec').querySelector('span').textContent = 'إخراج ' + recs.length + ' تلاوة من المسودات';
-	}
-	$('tfdRec').onclick = async () => {
-		if (!(await BaraemAdmin.ask({ title: 'تأكيد الإصلاح', text: `تُكتب لكل تلاوة سورها ونوعها وروايتها كما في عنوانها، وتُنشر التي لا ينقصها غير ذلك (${recs.length}).`, ok: 'تنفيذ' }))) return;
-		$('tfdRec').disabled = true;
-		const rw = await wp.apiFetch({ path: '/wp/v2/baraem_riwaya?per_page=100&_fields=id,name' }).catch(() => []);
-		let done = 0, pub = 0;
-		for (const { x, d } of recs) {
-			const only = /^من العنوان: [^(]*$/.test(x.reason); // nothing else is missing
-			const data = { meta: { baraem_surah: d.surahs[0] || 0, baraem_surahs: d.surahs.join(','), baraem_rec_kind: d.kind || '' } };
-			const t = d.riwaya && rw.find(r => r.name === d.riwaya); if (t) data.baraem_riwaya = [t.id];
-			if (only) data.status = 'publish';
-			try { await wp.apiFetch({ path: '/wp/v2/baraem_recitation/' + x.id, method: 'POST', data }); done++; if (only) pub++; } catch (_) {}
-			$('tfdMsg').textContent = `التلاوات: ${done} من ${recs.length}…`;
-		}
-		$('tfdRec').disabled = false;
-		await scan();
-		$('tfdMsg').textContent = `تم: كُتبت سور ${done} تلاوة، ونُشر منها ${pub}. ` + $('tfdMsg').textContent;
-	};
-	$('tfdApply').onclick = async () => {
-		if (!(await BaraemAdmin.ask({ title: 'تأكيد الإصلاح', text: `إصلاح ${fixable.length} مسودة بالقاعدة الموضحة أمام كل منها؟`, ok: 'تنفيذ' }))) return;
-		$('tfdApply').disabled = true;
-		let moved = 0, failMsg = '';
-		for (let i = 0; i < fixable.length; i += 50) {
-			try {
-				const r = await wp.apiFetch({ path: '/baraem/v1/fix-drafts', method: 'POST', data: { ids: fixable.slice(i, i + 50).map(x => x.id) } });
-				moved += r.moved;
-			} catch (e) { failMsg = ' توقف: ' + (e.message || 'تعذّر الاتصال') + '.'; break; }
-		}
-		$('tfdApply').disabled = false;
-		await scan();
-		$('tfdMsg').textContent = `تم: أُصلحت ${moved} مسودة. ` + failMsg + $('tfdMsg').textContent;
-	};
-	scan().catch(e => { $('tfdMsg').textContent = 'تعذّر الفحص: ' + (e.message || ''); });
-})();
-JS
+		wp_add_inline_style(
+			'baraem-importer',
+			'.tfd-bar{align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:10px}.tfd-bar #tfdGo{margin-inline-start:auto}.tfd-tabs{display:inline-flex;border:1px solid var(--line);border-radius:12px;overflow:hidden}'
+			. '.tfd-tabs button{all:unset;box-sizing:border-box;cursor:pointer;padding:8px 14px;font:600 13px Cairo,sans-serif;color:var(--ink-2)}.tfd-tabs button+button{border-inline-start:1px solid var(--line)}.tfd-tabs button.on{background:var(--green);color:#fff}.tfd-tabs button:focus-visible{outline:2px solid var(--gold);outline-offset:-2px}.tfd-tabs b{font-weight:700;opacity:.8}'
+			. '.tfd-table .c{width:34px;text-align:center}.tfd-table .c input{margin:0}'
+			// Phones (owner, 27 Dec 2026: the table was cut at the edge): each item is a card, its state under its title.
+			. '@media(max-width:700px){.tfd-bar #tfdGo{margin-inline-start:0;flex:1 1 100%;justify-content:center}.tfd-tabs{flex:1 1 100%}.tfd-tabs button{flex:1;text-align:center;padding:8px 6px}'
+			. '.tfd-table,.tfd-table thead,.tfd-table tbody{display:block}.tfd-table tr{display:grid;grid-template-columns:42px minmax(0,1fr);align-items:start;padding:10px 6px;border-top:1px solid var(--sand,#EFE9DC)}.tfd-table thead{position:sticky;top:0;z-index:1;background:var(--sand,#F7F3EA)}.tfd-table thead tr{border:0;padding:6px}.tfd-table th{position:static;padding:4px}.tfd-table th:nth-child(n+3){display:none}'
+			. '.tfd-table td{display:block;grid-column:2;border:0;padding:2px 4px;min-width:0;max-width:none;overflow-wrap:anywhere}.tfd-table td.t{min-width:0;max-width:none}.tfd-table .c{grid-column:1;grid-row:1/4;width:auto}.tfd-table td[colspan]{grid-column:1/-1}.tfd-table td:nth-child(3){font-size:12px;color:var(--ink-2)}}'
 		);
+		wp_enqueue_script( 'baraem-fix-drafts', BARAEM_URI . '/assets/admin/fix-drafts.js', array( 'baraem-admin-common', 'wp-api-fetch' ), BARAEM_VERSION, true );
+		wp_add_inline_script( 'baraem-fix-drafts', 'window.BARAEM_FD=' . wp_json_encode( array( 'labels' => $labels, 'check' => false ), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG ) . ';', 'before' );
 	}
 );
