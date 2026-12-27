@@ -103,7 +103,7 @@ function baraem_text( $key ) {
 }
 
 /*
- * The options are set in the dashboard: «إعدادات الموقع ← خيارات الموقع» (inc/admin/site-options.php), not in the
+ * The options are set in the dashboard: «واجهة الموقع ← خيارات الموقع» (inc/admin/site-options.php), not in the
  * Customizer. WordPress's own «Site Identity» logo control is removed too: the logo is chosen there.
  */
 add_action(

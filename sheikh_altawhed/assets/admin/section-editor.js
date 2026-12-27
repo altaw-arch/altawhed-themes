@@ -16,7 +16,7 @@
 	const state = {
 		id: +D.postId || 0, status: 'draft', link: '', info: { kind: 'empty' }, title: '', content: '',
 		sheikhs: [], cats: [], series: 0, order: 1, isShort: false, image: 0, imageUrl: '', duration: 0,
-		autoThumb: '', autoBlob: null, suggested: null, dirty: false, linkUrl: '', alt: '', altOn: false, fields: {}, attachments: [],
+		autoThumb: '', autoBlob: null, suggested: null, dirty: false, linkUrl: '', alt: '', altOn: false, fields: {}, attachments: [], share: true,
 	};
 	Object.keys(D.fields).forEach(k => { state.fields[k] = D.fields[k][1] === 'surahs' ? [] : D.fields[k][1] === 'riwaya' ? 0 : ''; });
 	const SURAHS_MULTI = !!(D.fields.tawhed_surah && D.fields.tawhed_surah[1] === 'surahs');
@@ -113,7 +113,8 @@
 			</div></section>
 			${D.people ? `<section class="tve-card"><h2><i class="ti ti-users"></i>${esc(D.people)}${D.peopleReq ? ' <b class="req">*</b>' : ''}</h2><div class="tve-body">
 				<div class="tve-chips" id="tveSheikhChips"></div><div class="tve-pick"><div id="tveSheikh"></div>${D.canTerms ? '<button type="button" class="tve-btn icon" id="tveAddSheikh" title="إضافة اسم جديد" aria-label="إضافة اسم جديد"><i class="ti ti-plus"></i></button>' : ''}</div>
-				<span class="err" id="tveSheikhErr"></span><p class="hint" id="tveSheikhHint"></p></div></section>` : ''}
+				<span class="err" id="tveSheikhErr"></span><p class="hint" id="tveSheikhHint"></p>
+				<label id="tveShareRow" hidden style="gap:7px;align-items:center;margin-top:8px"><input type="checkbox" id="tveShare" checked> تُضاف إلى موقع الشيخ أيضًا</label></div></section>` : ''}
 			${D.catTax ? `<section class="tve-card"><h2><i class="ti ti-category"></i>التصنيفات</h2><div class="tve-body">
 				<div class="tve-chips" id="tveCatChips"></div><div class="tve-pick"><div id="tveCat"></div>${D.canTerms ? '<button type="button" class="tve-btn icon" id="tveAddCat" title="إضافة تصنيف جديد" aria-label="إضافة تصنيف جديد"><i class="ti ti-plus"></i></button>' : ''}</div></div></section>` : ''}
 			${D.series ? `<section class="tve-card"><h2><i class="ti ti-list-numbers"></i>السلسلة</h2><div class="tve-body">
@@ -171,6 +172,8 @@
 		if (D.people) {
 			$('#tveSheikhChips').innerHTML = state.sheikhs.map(id => { const s = sheikhById(id); return s ? `<span class="tve-chip">${s.photo ? `<img src="${esc(s.photo)}" alt="">` : ''}<span>${sheikhHTML(s)}</span><button type="button" data-rm="sheikhs" data-id="${id}" aria-label="إزالة"><i class="ti ti-x"></i></button></span>` : ''; }).join('');
 			sheikhCombo.set('0');
+			const row = $('#tveShareRow'), on = state.sheikhs.some(id => (D.sites || []).map(Number).includes(+id)); // only when he has a site of his own
+			row.hidden = !on; row.style.display = on ? 'flex' : ''; $('#tveShare').checked = state.share;
 		}
 		if (D.catTax) {
 			$('#tveCatChips').innerHTML = state.cats.map(id => { const c = catById(id); return c ? `<span class="tve-chip"><span>${esc(c.name)}</span><button type="button" data-rm="cats" data-id="${id}" aria-label="إزالة"><i class="ti ti-x"></i></button></span>` : ''; }).join('');
@@ -180,6 +183,7 @@
 	}
 	root.addEventListener('click', e => { const b = e.target.closest('[data-rm]'); if (!b) return; state[b.dataset.rm] = state[b.dataset.rm].filter(x => x !== +b.dataset.id); paintChips(); touch(); });
 	if (D.people) {
+		$('#tveShare').onchange = e => { state.share = e.target.checked; state.dirty = true; };
 		sheikhCombo = TawhedCombo.create($('#tveSheikh'), { placeholder: 'ابحث عن اسم', items: sheikhItems(),
 			onChange: v => { addTo('sheikhs', v); $('#tveSheikhErr').textContent = ''; $('#tveSheikhHint').textContent = ''; } });
 		$('#tveAddSheikh') && ($('#tveAddSheikh').onclick = () => addTermDialog('sheikh', 'tawhed_sheikh', s => { D.sheikhs.push(s); sheikhCombo.setItems(sheikhItems()); addTo('sheikhs', s.id); }));
@@ -708,6 +712,7 @@
 		const body = { title: state.title.trim(), content: getBody(), status, meta };
 		if (D.image) body.featured_media = state.image || 0;
 		if (D.people) body.tawhed_sheikh = state.sheikhs;
+		if (D.people && (D.sites || []).length) body.tawhed_share = state.share; // «تُضاف إلى موقع الشيخ» (inc/admin/sync.php)
 		if (D.catTax) body[D.catTax] = state.cats;
 		if (D.series) body.tawhed_series = state.series ? [state.series] : [];
 		if (riwayaTerms) body.tawhed_riwaya = riwayaTerms;
@@ -804,7 +809,7 @@
 				sheikhs: (p.tawhed_sheikh || []).slice(), cats: D.catTax ? (p[D.catTax] || []).slice() : [], series: (p.tawhed_series || [])[0] || 0,
 				order: +m.tawhed_series_order || 0, duration: +m.tawhed_duration || 0, image: p.featured_media || 0, linkUrl: p.link,
 				attachments: Array.isArray(m.tawhed_attachments) ? m.tawhed_attachments.slice() : [],
-				alt: m.tawhed_alt_url || '', altOn: !!m.tawhed_alt_on,
+				alt: m.tawhed_alt_url || '', altOn: !!m.tawhed_alt_on, share: p.tawhed_share !== false,
 			});
 			$('#tveTitle').value = state.title; setBody(p.content.raw); simLast = state.title; // opened as it is: no warning until the title changes
 			$('#tveWhen').value = state.when;

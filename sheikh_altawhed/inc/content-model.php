@@ -109,7 +109,7 @@ function tawhed_sections() {
 
 /**
  * Specialties of المنصة العلمية, in display order. Every series has one (term meta tawhed_topic); the list is managed on
- * «إعدادات الموقع ← السلاسل ← التخصصات» (option tawhed_topics). A series whose topic is not in the list shows under «أخرى».
+ * «تنظيم المحتوى ← السلاسل ← التخصصات» (option tawhed_topics). A series whose topic is not in the list shows under «أخرى».
  */
 function tawhed_default_topics() {
 	return array( 'تفسير', 'علوم القرآن', 'تجويد', 'عقيدة', 'حديث', 'فقه', 'سيرة', 'اللغة العربية', 'رقائق وأخلاق' );

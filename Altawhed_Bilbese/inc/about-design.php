@@ -149,7 +149,7 @@ function tawhed_about_html( $d ) {
 	return $out . '</div>';
 }
 
-/* ---------- The editor's screen («إعدادات الموقع ← عن الجمعية») ---------- */
+/* ---------- The editor's screen («واجهة الموقع ← عن الجمعية») ---------- */
 
 function tawhed_manage_data_about() {
 	return array(

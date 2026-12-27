@@ -31,8 +31,8 @@ function tawhed_import_tools() {
 /** The tools in three groups (0.6.8, the owner asked for more order): title, icon, slugs. */
 function tawhed_import_groups() {
 	return array(
-		array( 'جلب المواد', 'ti-download', array( 'tawhed-importer', 'tawhed-import-excel', 'tawhed-import-word', 'tawhed-safe-names', 'tawhed-import-folder', 'tawhed-mag-links' ) ),
-		array( 'مراجعة وتصحيح', 'ti-checklist', array( 'tawhed-fix-articles', 'tawhed-channels', 'tawhed-fix-drafts', 'tawhed-fix-sheikhs', 'tawhed-old-content', 'tawhed-duplicates' ) ),
+		array( 'جلب المواد', 'ti-download', array( 'tawhed-importer', 'tawhed-import-excel', 'tawhed-import-word', 'tawhed-safe-names', 'tawhed-import-folder', 'tawhed-channels', 'tawhed-mag-links' ) ),
+		array( 'مراجعة وتصحيح', 'ti-checklist', array( 'tawhed-fix-articles', 'tawhed-fix-drafts', 'tawhed-fix-sheikhs', 'tawhed-old-content', 'tawhed-duplicates' ) ),
 		array( 'إكمال وتحسين', 'ti-sparkles', array( 'tawhed-mag-covers', 'tawhed-durations', 'tawhed-images' ) ),
 	);
 }

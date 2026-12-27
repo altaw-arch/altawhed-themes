@@ -1,5 +1,5 @@
-/* «الرئيسية والقائمة»: home blocks (shown / order / how many items), the top menu (order, label, target),
-   social links (empty = hidden) and a link to the «عن الشيخ» editor. One option, tawhed_site, via tawhed/v1/settings/site. */
+/* «الرئيسية والقائمة»: home blocks (shown / order / how many items) and the top menu (order, label, target).
+   Its part of the option tawhed_site, via tawhed/v1/settings/site (the rest: manage-contact.js, manage-identity.js). */
 (function () {
 	const D = window.TAWHED_M, A = window.TawhedAdmin, M = window.TawhedManage, root = document.getElementById('tawhed-screen');
 	if (!root || !D || !A || !M) return;
@@ -34,34 +34,6 @@
 				<div class="tve-row"><button class="tve-btn" id="hmAddLink"><i class="ti ti-plus"></i>رابط آخر</button></div>
 			</div>
 		</section>
-		<section class="tve-card">
-			<h2><i class="ti ti-share"></i>روابط التواصل</h2>
-			<div class="tve-body">
-				<p class="hint">تظهر في الفوتر. الرابط الفارغ لا تظهر أيقونته.</p>
-				<div class="tvm-social" id="hmSocial"></div>
-			</div>
-		</section>
-		<section class="tve-card">
-			<h2><i class="ti ti-message-question"></i>«أرسل استشارتك»</h2>
-			<div class="tve-body">
-				<p class="hint">ما يفتحه الزر للزائر.</p>
-				<div class="tvm-seg" id="hmAskMode" role="radiogroup">
-					<label><input type="radio" name="hmAskMode" value="bot"> بوت تليجرام</label>
-					<label><input type="radio" name="hmAskMode" value="form"> نموذج الموقع</label>
-					<label><input type="radio" name="hmAskMode" value="link"> رابط آخر</label>
-				</div>
-				<label class="f" data-askf="bot" style="margin-top:10px">رابط بوت الاستشارات<input type="url" dir="ltr" id="hmAskBot" placeholder="https://t.me/...bot"></label>
-				<p class="hint" data-askf="form" style="margin-top:10px">تصل الأسئلة إلى لوحة التحكم، ويصلك بكل سؤال بريد.</p>
-				<label class="f" data-askf="link" style="margin-top:10px">الرابط (واتساب، نموذج خارجي…)<input type="url" dir="ltr" id="hmAsk" placeholder="https://..."></label>
-			</div>
-		</section>
-		<section class="tve-card">
-			<h2><i class="ti ti-user-circle"></i>«عن الشيخ»</h2>
-			<div class="tve-body">
-				<p class="hint">صفحة «عن الشيخ» (يفتحها زرها في الفوتر في نافذة داخلية) لها محررها الخاص: الافتتاح، والسيرة، والشيوخ، والمؤلفات، والإجازات، والتواصل.</p>
-				<div class="tve-row"><a class="tve-btn pri" href="${esc(D.aboutEditor)}"><i class="ti ti-pencil"></i>تحرير «عن الشيخ»</a></div>
-			</div>
-		</section>
 	</div>`;
 
 	const arrows = (k, n, what) => `<span class="tvm-arrows"><button type="button" class="tvm-ib" data-mv="-1" data-k="${k}" aria-label="تقديم ${esc(what)}" ${k === 0 ? 'disabled' : ''}><i class="ti ti-chevron-up"></i></button><button type="button" class="tvm-ib" data-mv="1" data-k="${k}" aria-label="تأخير ${esc(what)}" ${k === n - 1 ? 'disabled' : ''}><i class="ti ti-chevron-down"></i></button></span>`;
@@ -92,11 +64,6 @@
 				${custom ? `<button type="button" class="tvm-ib tvm-ib-del" data-rm="${k}" aria-label="حذف ${esc(m.label)}"><i class="ti ti-trash"></i></button>` : ''}
 			</li>`;
 		}).join('');
-	}
-	function paintSocial() {
-		$('#hmSocial').innerHTML = Object.entries(D.social).map(([key, [label, ti]]) => `
-			<label class="tvm-soc"><i class="ti ${esc(ti)}" aria-hidden="true"></i><span>${esc(label)}</span>
-			<input type="url" dir="ltr" data-soc="${key}" value="${esc(st.social[key] || '')}" placeholder="https://..."></label>`).join('');
 	}
 	function paintDirty() { const d = isDirty(); $('#hmDirty').textContent = d ? 'تعديلات غير محفوظة' : ''; $('#hmDirty').classList.toggle('tvm-warn', d); }
 	const touch = () => paintDirty();
@@ -137,39 +104,14 @@
 		});
 		M.sortable(el, { onEnd: ids => { st[which] = ids.map(id => st[which].find(x => x.key === id)); repaint(which); touch(); } });
 	});
-	// Social
-	$('#hmSocial').addEventListener('input', e => { const s = e.target.closest('[data-soc]'); if (s) { st.social[s.dataset.soc] = s.value.trim(); s.classList.remove('bad'); touch(); } });
-	// About
-	const pageItems = [{ value: '0', label: 'بدون (لا يظهر الزر)' }].concat(D.pages.map(p => ({ value: String(p.id), label: p.title || '(بلا عنوان)' })));
-	$('#hmAsk').addEventListener('input', e => { st.ask_url = e.target.value.trim(); e.target.classList.remove('bad'); touch(); });
-	// «أرسل استشارتك»: the bot, the site's form, or another link (the same choice as tawhed_ask_mode() on the server).
-	const askMode = () => { const m = st.ask_mode; if (m === 'form' || m === 'bot' || m === 'link') return m; const bot = st.ask_bot || '', url = st.ask_url || ''; return url && url !== bot ? 'link' : bot ? 'bot' : 'form'; };
-	const paintAsk = () => {
-		const m = askMode();
-		root.querySelectorAll('input[name="hmAskMode"]').forEach(r => { r.checked = r.value === m; });
-		root.querySelectorAll('[data-askf]').forEach(el => { el.style.display = el.dataset.askf === m ? '' : 'none'; });
-		$('#hmAskBot').value = st.ask_bot || ''; $('#hmAsk').value = st.ask_url || '';
-	};
-	root.querySelectorAll('input[name="hmAskMode"]').forEach(r => r.addEventListener('change', e => { st.ask_mode = e.target.value; paintAsk(); touch(); }));
-	$('#hmAskBot').addEventListener('input', e => { st.ask_bot = e.target.value.trim(); e.target.classList.remove('bad'); touch(); });
-	function paintAll() { paintBlocks(); paintMenu(); paintSocial(); paintAsk(); paintDirty(); }
+	function paintAll() { paintBlocks(); paintMenu(); paintDirty(); }
 
 	$('#hmSave').addEventListener('click', async () => {
-		// Social links must be full web addresses; menu links need a name.
-		const badSoc = Object.entries(st.social).filter(([, v]) => v && !/^https?:\/\/\S+\.\S+/i.test(v));
-		root.querySelectorAll('[data-soc]').forEach(i => i.classList.toggle('bad', badSoc.some(([k]) => k === i.dataset.soc)));
 		const badMenu = st.menu.findIndex(m => !D.menu[m.key] && (!m.label.trim() || !m.url));
-		const am = askMode();
-		const badAsk = am === 'link' && !/^(https?:\/\/\S+\.\S+|\/\S*)$/i.test(st.ask_url || ''), badBot = am === 'bot' && !/^https:\/\/\S+\.\S+/i.test(st.ask_bot || '');
-		$('#hmAsk').classList.toggle('bad', badAsk); $('#hmAskBot').classList.toggle('bad', badBot);
-		if (badAsk || badBot) { $('#tveNotice').innerHTML = `<div class="tve-notice bad"><i class="ti ti-alert-circle"></i>${badBot ? 'ضع رابط بوت الاستشارات، ويبدأ بـ https://t.me/' : 'رابط «أرسل استشارتك» يجب أن يبدأ بـ https://'}</div>`; return; }
-		if (badSoc.length || badMenu >= 0) {
-			$('#tveNotice').innerHTML = `<div class="tve-notice bad"><i class="ti ti-alert-circle"></i>${badSoc.length ? 'روابط التواصل يجب أن تبدأ بـ https://. ' : ''}${badMenu >= 0 ? 'الرابط الإضافي في القائمة يحتاج اسمًا ورابطًا.' : ''}</div>`;
-			return;
-		}
+		if (badMenu >= 0) { $('#tveNotice').innerHTML = '<div class="tve-notice bad"><i class="ti ti-alert-circle"></i>الرابط الإضافي في القائمة يحتاج اسمًا ورابطًا.</div>'; return; }
 		const btn = $('#hmSave'); btn.disabled = true;
 		try {
-			const r = await api({ path: '/tawhed/v1/settings/site', method: 'POST', data: st });
+			const r = await api({ path: '/tawhed/v1/settings/site', method: 'POST', data: { home: st.home, menu: st.menu } });
 			st = clone(r); saved = JSON.stringify(r);
 			paintAll(); $('#tveNotice').innerHTML = ''; M.toast('حُفظت الإعدادات');
 		} catch (err) {

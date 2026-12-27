@@ -268,7 +268,7 @@
 			set('ok', 'ti-brand-youtube', (d.short ? 'مقطع قصير من يوتيوب' : 'فيديو يوتيوب') + `<br><small>${MEDIA === 'audio' ? 'يُعرض في قسم الصوتيات، ويُشغَّل في مشغّل الموقع.' : OPTIONAL ? 'يُعرض في صفحة الاستشارة.' : 'يُعرض في مشغّل الموقع الموحّد.'}</small>`, 'جاهز');
 			prev.innerHTML = `<iframe src="https://www.youtube.com/embed/${d.youtube_id}?rel=0" allowfullscreen title="معاينة" loading="lazy"></iframe>`;
 		} else if (d.kind === 'drive') {
-			set('ok', 'ti-brand-google-drive', 'ملف على Google Drive<br><small>' + (D.driveKey ? 'يُعرض في مشغّل الموقع الموحّد.' : 'يُعرض في مشغّل Google Drive (أضف مفتاح Drive API في «إعدادات الموقع ← خيارات الموقع» ليُعرض في مشغّل الموقع).') + ' تأكد أن الملف مشارك «لأي شخص لديه الرابط».</small>', 'جاهز');
+			set('ok', 'ti-brand-google-drive', 'ملف على Google Drive<br><small>' + (D.driveKey ? 'يُعرض في مشغّل الموقع الموحّد.' : 'يُعرض في مشغّل Google Drive (أضف مفتاح Drive API في «واجهة الموقع ← خيارات الموقع» ليُعرض في مشغّل الموقع).') + ' تأكد أن الملف مشارك «لأي شخص لديه الرابط».</small>', 'جاهز');
 			prev.innerHTML = `<iframe src="https://drive.google.com/file/d/${esc(d.drive_id)}/preview" allow="autoplay" allowfullscreen title="معاينة" loading="lazy"></iframe>`;
 		} else if (d.kind === 'video') {
 			set('ok', 'ti-movie', 'ملف فيديو مرفوع<br><small>يُعرض في مشغّل الموقع الموحّد.</small>', 'جاهز');

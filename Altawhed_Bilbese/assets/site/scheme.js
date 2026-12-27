@@ -8,7 +8,7 @@ window.TawhedScheme = (function () {
 	const orig = new WeakMap();
 	const saved = () => { try { return localStorage.getItem(KEY); } catch (_) { return null; } };
 	const device = () => matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-	// The site's default (set in «الرئيسية والقائمة»): light or dark for everyone who has not chosen, or the device's.
+	// The site's default (set in «هوية الموقع»): light or dark for everyone who has not chosen, or the device's.
 	const DEF = window.TAWHED_SCHEME_DEFAULT;
 	const forced = () => (DEF === 'light' || DEF === 'dark' ? DEF : null);
 	const base = () => forced() || device();

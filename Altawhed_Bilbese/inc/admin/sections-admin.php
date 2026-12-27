@@ -145,6 +145,7 @@ function tawhed_screen_data( $key ) {
 		'image'      => (bool) $s['image'],
 		// «ملفات المواسم» (inc/seasons.php): the box of the files an item matches, for whoever manages the files.
 		'seasons'    => current_user_can( 'edit_theme_options' ) && function_exists( 'tawhed_season_files' ) && (bool) tawhed_season_files(),
+		'sites'      => tawhed_sync_is_one() ? array() : array_keys( tawhed_sync_sites() ), // the sheikhs who have a site of their own (inc/admin/sync.php)
 		'postId'     => (int) ( $_GET['post'] ?? 0 ), // phpcs:ignore WordPress.Security.NonceVerification
 		'post'       => '-editor' === substr( (string) ( $_GET['page'] ?? '' ), -7 ) ? tawhed_editor_preload( $s['type'] ) : null, // phpcs:ignore WordPress.Security.NonceVerification -- only reads
 		'libraryUrl' => tawhed_screen_url( $key, 'library' ),

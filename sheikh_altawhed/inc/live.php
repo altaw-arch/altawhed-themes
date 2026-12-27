@@ -1,7 +1,7 @@
 <?php
 /**
  * «جدول البث المباشر» (owner's idea, 11 Dec 2026): the times of the live broadcasts, entered by hand in
- * «إعدادات الموقع ← جدول البث», shown in a box beside the home page's slider (assets/site/live.js).
+ * «تنظيم المحتوى ← جدول البث», shown in a box beside the home page's slider (assets/site/live.js).
  *
  * One option, tawhed_live: a list of broadcasts. Each is weekly (one or more days, at a time) or on one day (a date
  * and a time), in the site's time zone (Settings ← General). The server works out the next times (two weeks ahead)

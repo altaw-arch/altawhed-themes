@@ -5,7 +5,8 @@
  *   الدعاة              tawhed-sheikhs   (manage_categories)  sheikh cards, add / edit / order / delete
  *   السلاسل             tawhed-series    (manage_categories)  series cards, add / edit / delete, lesson order
  *   السلايدر            tawhed-slider    (edit_theme_options) home slider, option tawhed_slides
- *   الرئيسية والقائمة   tawhed-home      (edit_theme_options) home blocks, top menu, social links, «عن الجمعية»; option tawhed_site
+ *   الرئيسية والقائمة   tawhed-home      (edit_theme_options) home blocks, top menu; option tawhed_site
+ *   التواصل والاستشارات tawhed-contact   (edit_theme_options) social links, «أرسل استشارتك»; the same option
  *   نسخ القالب          tawhed-versions  (update_themes)      see inc/admin/manage-versions.php
  *
  * Every screen is one root div filled by its script; data arrives as JSON, reads and writes go through REST.
@@ -26,6 +27,7 @@ function tawhed_manage_screens() {
 		'slider'   => array( 'السلايدر', 'edit_theme_options' ),
 		'live'     => array( 'جدول البث', 'edit_theme_options' ), // inc/live.php
 		'home'     => array( 'الرئيسية والقائمة', 'edit_theme_options' ),
+		'contact'  => array( 'التواصل والاستشارات', 'edit_theme_options' ), // the social links and «أرسل استشارتك» (option tawhed_site)
 		'numbers'  => array( 'أرقام العرض', 'edit_theme_options' ), // inc/numbers.php
 		'seasons'  => array( 'ملفات المواسم', 'edit_theme_options' ), // inc/seasons.php
 		'about'    => array( tawhed_about_label(), 'edit_theme_options' ),
@@ -35,7 +37,7 @@ function tawhed_manage_screens() {
 		'accounts' => array( 'إدارة FTP', 'manage_options' ),
 		'transfer' => array( 'نقل الملفات', 'manage_options' ), // inc/admin/transfer.php
 		'relink'   => array( 'تحديث الروابط', 'manage_options' ), // inc/admin/relink.php
-		'mirror'   => array( 'استيراد من موقع التوحيد', 'manage_options' ), // inc/admin/mirror.php
+		'mirror'   => array( 'المشاركة مع موقع التوحيد', 'manage_options' ), // inc/admin/sync.php, mirror.php
 		'revert'   => array( 'الرجوع إلى الشكل السابق', 'manage_options' ),
 	);
 }
@@ -126,6 +128,9 @@ add_action(
 		}
 		if ( in_array( $key, array( 'files', 'transfer', 'relink' ), true ) ) {
 			wp_enqueue_script( 'tawhed-files', TAWHED_URI . '/assets/admin/files.js', array( 'wp-api-fetch', 'tawhed-admin-common' ), TAWHED_VERSION, true );
+		}
+		if ( in_array( $key, array( 'mirror', 'sites' ), true ) ) { // inc/admin/sync.php
+			wp_enqueue_script( 'tawhed-mirror-list', TAWHED_URI . '/assets/admin/mirror-list.js', array( 'wp-api-fetch', 'tawhed-admin-common', 'tawhed-manage-common' ), TAWHED_VERSION, true );
 		}
 		$handle = 'tawhed-manage-' . $key;
 		wp_enqueue_script( $handle, TAWHED_URI . "/assets/admin/manage-{$key}.js", array_merge( array( 'wp-api-fetch', 'tawhed-combo', 'tawhed-admin-common', 'tawhed-manage-common' ), in_array( $key, array( 'files', 'transfer', 'relink' ), true ) ? array( 'tawhed-files' ) : array(), 'media' === $key ? array( 'tawhed-media' ) : array(), 'slider' === $key ? array( 'tawhed-slides' ) : array() ), function_exists( 'tawhed_asset_ver' ) ? tawhed_asset_ver( "assets/admin/manage-{$key}.js" ) : TAWHED_VERSION, true );
@@ -314,18 +319,18 @@ function tawhed_manage_data_slider() {
 }
 
 function tawhed_manage_data_home() {
-	$pages = array();
-	foreach ( get_pages( array( 'post_status' => 'publish', 'sort_column' => 'post_title' ) ) as $p ) {
-		$pages[] = array( 'id' => $p->ID, 'title' => $p->post_title, 'edit' => get_edit_post_link( $p->ID, 'raw' ) );
-	}
 	return array(
-		'site'     => tawhed_get_site_settings(),
-		'blocks'   => tawhed_home_blocks(),
-		'menu'     => tawhed_menu_defaults(),
-		'social'   => tawhed_social_networks(),
-		'pages'    => $pages,
-		'aboutEditor' => tawhed_manage_url( 'about' ),
-		'newPage'  => admin_url( 'post-new.php?post_type=page' ),
+		'site'   => tawhed_get_site_settings(),
+		'blocks' => tawhed_home_blocks(),
+		'menu'   => tawhed_menu_defaults(),
+	);
+}
+
+function tawhed_manage_data_contact() {
+	return array(
+		'site'   => tawhed_get_site_settings(),
+		'social' => tawhed_social_networks(),
+		'home'   => home_url( '/' ),
 	);
 }
 
@@ -725,7 +730,7 @@ function tawhed_sanitize_site( $value ) {
 	}
 
 	// sheikh_altawhed: no social accounts and no «أرسل استشارتك» link by default (موقع التوحيد's were here): each site
-	// fills in its own in «الرئيسية والقائمة»; an empty ask link means the site's own form.
+	// fills in its own in «التواصل والاستشارات»; an empty ask link means the site's own form.
 	$social = array();
 	foreach ( tawhed_social_networks() as $key => $n ) {
 		$social[ $key ] = esc_url_raw( trim( (string) ( $value['social'][ $key ] ?? '' ) ), array( 'http', 'https' ) );
@@ -873,7 +878,8 @@ add_action(
 					'methods'             => 'POST',
 					'permission_callback' => $can,
 					'callback'            => function ( WP_REST_Request $req ) {
-						$site = tawhed_sanitize_site( $req->get_json_params() );
+						// Each screen sends its own part; the rest stays as saved.
+						$site = tawhed_sanitize_site( array_merge( tawhed_get_site_settings(), (array) $req->get_json_params() ) );
 						update_option( 'tawhed_site', $site, true ); // read on every page (menu, footer)
 						return rest_ensure_response( $site );
 					},

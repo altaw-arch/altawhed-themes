@@ -10,7 +10,7 @@
  *   tawhed_palette           the colours (inc/palette.php)
  *   tawhed_identity_done     set on the first save: until then the dashboard opens this screen first (the wizard)
  *
- * The screen itself: «إعدادات الموقع ← هوية الموقع» (assets/admin/manage-identity.js).
+ * The screen itself: «واجهة الموقع ← هوية الموقع» (assets/admin/manage-identity.js).
  */
 
 defined( 'ABSPATH' ) || exit;

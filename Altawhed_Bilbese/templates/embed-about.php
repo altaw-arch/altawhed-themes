@@ -1,7 +1,7 @@
 <?php
 /**
  * «عن الجمعية» alone, without the site's header or footer, for the window the footer link opens.
- * Its content is made in its own editor, «إعدادات الموقع ← عن الجمعية» (inc/about-design.php, option tawhed_about).
+ * Its content is made in its own editor, «واجهة الموقع ← عن الجمعية» (inc/about-design.php, option tawhed_about).
  */
 defined( 'ABSPATH' ) || exit;
 $tawhed_about = function_exists( 'tawhed_about_get' ) ? tawhed_about_get() : null;

@@ -309,7 +309,7 @@ function seriesCard(s, withSheikh) {
 (Array.isArray(window.TAWHED_SLIDES) && TAWHED_SLIDES.length) ? TawhedSlides.mount($('hero'), TAWHED_SLIDES) : $('hero').remove();
 
 // Each block reuses its section's look and shows the latest items; an empty section is not shown.
-// The home blocks in order, shown or not, and how many items each: «إعدادات الموقع ← الرئيسية والقائمة» (these are its defaults).
+// The home blocks in order, shown or not, and how many items each: «واجهة الموقع ← الرئيسية والقائمة» (these are its defaults).
 const HOME = <?php echo wp_json_encode( function_exists( 'tawhed_get_site_settings' ) ? tawhed_get_site_settings()['home'] : array(), JSON_HEX_TAG | JSON_HEX_AMP ); ?>;
 const HN = (k, d) => { const b = HOME.find(x => x.key === k); return b ? b.count : d; };
 const hide = id => { const sec = $(id).closest('.hb'); if (sec) sec.hidden = true; };

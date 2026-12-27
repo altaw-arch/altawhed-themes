@@ -37,7 +37,7 @@
 		<div class="acts"><a class="tve-btn" id="idPreview" target="_blank" rel="noopener"><i class="ti ti-eye"></i>معاينة على الموقع</a>
 		<button class="tve-btn pri" id="idSave"><i class="ti ti-device-floppy"></i>${D.firstRun ? 'حفظ وابدأ' : 'حفظ'}</button></div></div>
 	${D.firstRun ? `<div class="tid-welcome"><i class="ti ti-sparkles"></i><div><b>أهلًا بك في قالب موقع الشيخ.</b>
-		<p>اكتب اسم الموقع واسم الشيخ، واختر الألوان، ثم «حفظ وابدأ». يمكن تغيير كل شيء هنا لاحقًا من «إعدادات الموقع ← هوية الموقع».</p></div></div>` : ''}
+		<p>اكتب اسم الموقع واسم الشيخ، واختر الألوان، ثم «حفظ وابدأ». يمكن تغيير كل شيء هنا لاحقًا من «واجهة الموقع ← هوية الموقع».</p></div></div>` : ''}
 	<div id="tveNotice"></div>
 	<div class="tid-grid">
 		<div class="tid-col">

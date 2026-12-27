@@ -16,7 +16,7 @@
  *     tawhed_excluded item ids taken out, never suggested again; tawhed_picks: items shown first («ابدأ من هنا»)
  * - The Hijri date: worked out by the tabular calendar, moved by tawhed_hijri_offset days (−2…+2) to match the moon.
  *
- * Screen: «إعدادات الموقع ← ملفات المواسم» (assets/admin/manage-seasons.js). Page: templates/season.php.
+ * Screen: «تنظيم المحتوى ← ملفات المواسم» (assets/admin/manage-seasons.js). Page: templates/season.php.
  */
 
 defined( 'ABSPATH' ) || exit;

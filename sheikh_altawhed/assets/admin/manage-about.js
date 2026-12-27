@@ -216,7 +216,7 @@
 			return o;
 		}
 		if (b.type === 'contact') {
-			o += `<label class="tve-toggle"><input type="checkbox" data-site${b.site ? ' checked' : ''}> إظهار روابط الموقع (من «الرئيسية والقائمة»)</label>
+			o += `<label class="tve-toggle"><input type="checkbox" data-site${b.site ? ' checked' : ''}> إظهار روابط الموقع (من «التواصل والاستشارات»)</label>
 				<div class="tsk-site${b.site ? '' : ' off'}">${SITE_LINKS.length ? SITE_LINKS.map(l => `<span class="tsk-chip"><i class="ti ${esc((NETS[l.net] || NETS.link)[1])}"></i>${esc((NETS[l.net] || NETS.link)[0])}</span>`).join('') : '<span class="hint">لا روابط محفوظة في إعدادات الموقع بعد.</span>'}
 				${D.socialUrl ? `<a class="tsk-edit" href="${esc(D.socialUrl)}">تعديلها <i class="ti ti-chevron-left"></i></a>` : ''}</div>
 				<p class="hint">روابط أخرى لهذه الصفحة وحدها (صفحة، قناة، رقم واتساب…):</p>`;

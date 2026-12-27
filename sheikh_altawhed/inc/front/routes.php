@@ -336,7 +336,7 @@ function tawhed_menu_items() {
 		array( 'series', 'السلاسل' ),
 	);
 	$items = array();
-	// The menu saved on «إعدادات الموقع ← الرئيسية والقائمة» (inc/admin/manage.php); its keys «library» and «consult» are
+	// The menu saved on «واجهة الموقع ← الرئيسية والقائمة» (inc/admin/manage.php); its keys «library» and «consult» are
 	// this file's «books» and «consultations».
 	$alias = array( 'consult' => 'consultations' );
 	$saved = function_exists( 'tawhed_get_menu_items' ) && get_option( 'tawhed_site' ) ? tawhed_get_menu_items() : array();

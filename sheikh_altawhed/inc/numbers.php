@@ -4,7 +4,7 @@
  * default is the number the site used before, so nothing changes until the owner saves another.
  *
  * Saved in the option tawhed_numbers. The public pages read them from window.TAWHED_NUM (printed in header.php).
- * Screen: «إعدادات الموقع ← أرقام العرض» (assets/admin/manage-numbers.js). REST: POST tawhed/v1/numbers.
+ * Screen: «واجهة الموقع ← أرقام العرض» (assets/admin/manage-numbers.js). REST: POST tawhed/v1/numbers.
  */
 
 defined( 'ABSPATH' ) || exit;

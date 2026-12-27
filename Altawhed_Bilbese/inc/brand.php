@@ -9,7 +9,7 @@
  *   tawhed_brand   { name, sub, logo_id, logo, logo_named, copy, org, app_name, app_short, app_color, app_bg,
  *                    desc, share_img }
  *
- * The screen itself: «إعدادات الموقع ← هوية الموقع» (assets/admin/manage-identity.js).
+ * The screen itself: «واجهة الموقع ← هوية الموقع» (assets/admin/manage-identity.js).
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -147,6 +147,7 @@ add_action(
 function tawhed_manage_data_identity() {
 	return array(
 		'brand'    => tawhed_brand(),
+		'scheme'   => tawhed_get_site_settings()['scheme'] ?? 'auto',
 		'defaults' => tawhed_brand_defaults(),
 		'icon_id'  => (int) tawhed_brand()['icon_id'],
 		'icon'     => tawhed_square_icon( 192 ),

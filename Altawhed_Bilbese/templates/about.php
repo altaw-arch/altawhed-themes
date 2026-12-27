@@ -2,7 +2,7 @@
 /**
  * «عن الجمعية»: a page of its own, with the site's header, menu and footer (owner, 12 Dec 2026: before, a window over the
  * page, templates/embed-about.php, which stays only for the editor's old links). Address: /about/ (inc/front/routes.php).
- * Its content is made in its own editor, «إعدادات الموقع ← عن الجمعية» (inc/about-design.php, option tawhed_about).
+ * Its content is made in its own editor, «واجهة الموقع ← عن الجمعية» (inc/about-design.php, option tawhed_about).
  */
 defined( 'ABSPATH' ) || exit;
 $tawhed_about = function_exists( 'tawhed_about_get' ) ? tawhed_about_get() : null;

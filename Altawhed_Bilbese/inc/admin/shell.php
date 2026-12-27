@@ -151,25 +151,38 @@ function tawhed_shell_menu() {
 	foreach ( tawhed_sections() as $key => $s ) {
 		$content[] = array( $s['plural'], tawhed_screen_url( $key, 'library' ), $s['ti'], 'edit_posts', 0 === strpos( $page, "tawhed-{$key}-" ), tawhed_screen_url( $key, 'editor' ) );
 	}
-	$settings = array();
-	$icons    = array( 'seasons' => 'ti-moon-stars', 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'sheikhs' => 'ti-users', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'about' => 'ti-info-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
-	$tools    = array( 'transfer', 'relink', 'versions', 'revert' );
+	// Each screen in its place (owner, 27 Dec 2026): what orders the content, what the visitor sees, the files, the system.
+	$groups = array(
+		'تنظيم المحتوى'    => array( 'sheikhs', 'series', 'seasons', 'live', 'import', 'sites', 'comments' ),
+		'واجهة الموقع'     => array( 'home', 'slider', 'identity', 'contact', 'about', 'pages', 'numbers' ),
+		'الملفات والوسائط' => array( 'media', 'files', 'transfer', 'relink', 'accounts' ),
+		'النظام'           => array( 'versions', 'revert' ), // then WordPress's own, below
+	);
+	$icons    = array( 'sites' => 'ti-affiliate', 'seasons' => 'ti-moon-stars', 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'sheikhs' => 'ti-users', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'contact' => 'ti-share', 'live' => 'ti-broadcast', 'about' => 'ti-info-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
 	// Every import tool behind one entry (inc/admin/import-hub.php): «تنظيم آلي» stays lit on each of them.
 	$imp_on   = $cur( 'tawhed-import' ) || in_array( sanitize_key( $_GET['page'] ?? '' ), array_keys( tawhed_import_tools() ), true ); // phpcs:ignore WordPress.Security.NonceVerification
-	$toolset  = array( array( 'تنظيم آلي', admin_url( 'tools.php?page=tawhed-import' ), 'ti-wand', 'manage_options', $imp_on ) );
+	$all      = array(
+		'import'   => array( array( 'تنظيم آلي', admin_url( 'tools.php?page=tawhed-import' ), 'ti-wand', 'manage_options', $imp_on ) ),
+		'comments' => array( array( 'التعليقات', admin_url( 'edit-comments.php' ), 'ti-messages', 'moderate_comments', $wp( 'edit-comments.php' ) ) ),
+		'pages'    => array( array( 'الصفحات', admin_url( 'edit.php?post_type=page' ), 'ti-file-text', 'edit_pages', $wp( 'edit.php' ) && 'page' === ( $_GET['post_type'] ?? '' ) ) ), // phpcs:ignore WordPress.Security.NonceVerification
+	);
 	foreach ( tawhed_manage_screens() as $key => list( $label, $cap ) ) {
-		$item = array( $label, tawhed_manage_url( $key ), $icons[ $key ] ?? 'ti-settings', $cap, $cur( 'tawhed-' . $key ) );
-		if ( in_array( $key, $tools, true ) ) {
-			$toolset[] = $item;
-		} else {
-			$settings[] = $item;
-		}
+		$all[ $key ] = array( array( $label, tawhed_manage_url( $key ), $icons[ $key ] ?? 'ti-settings', $cap, $cur( 'tawhed-' . $key ) ) );
+	}
+	$menu   = array(
+		''        => array( array( 'الرئيسية', tawhed_dashboard_url(), 'ti-home', 'edit_posts', $cur( 'tawhed-dashboard' ) ) ),
+		'المحتوى' => $content,
+	);
+	$placed = array();
+	foreach ( $groups as $name => $keys ) {
+		$menu[ $name ] = array_merge( array(), ...array_map( fn( $k ) => $all[ $k ] ?? array(), $keys ) );
+		$placed        = array_merge( $placed, $keys );
+	}
+	foreach ( array_diff_key( $all, array_flip( $placed ) ) as $items ) { // a screen added later and given no place: seen all the same
+		$menu['واجهة الموقع'] = array_merge( $menu['واجهة الموقع'], $items );
 	}
 	$wordpress = array(
-		array( 'الصفحات', admin_url( 'edit.php?post_type=page' ), 'ti-file-text', 'edit_pages', $wp( 'edit.php' ) && 'page' === ( $_GET['post_type'] ?? '' ) ), // phpcs:ignore WordPress.Security.NonceVerification
-		array( 'التعليقات', admin_url( 'edit-comments.php' ), 'ti-messages', 'moderate_comments', $wp( 'edit-comments.php' ) ),
 		array( 'المستخدمون', admin_url( 'users.php' ), 'ti-user-cog', 'list_users', $wp( 'users.php' ) || $wp( 'user-new.php' ) || $wp( 'user-edit.php' ) ),
-		array( 'ملفي الشخصي', admin_url( 'profile.php' ), 'ti-user-circle', 'read', $wp( 'profile.php' ) ),
 		array( 'الإضافات', admin_url( 'plugins.php' ), 'ti-plug', 'activate_plugins', $wp( 'plugins.php' ) || $wp( 'plugin-install.php' ) ),
 		array( 'القوالب', admin_url( 'themes.php' ), 'ti-palette', 'switch_themes', $wp( 'themes.php' ) ),
 		array( 'إعدادات ووردبريس', admin_url( 'options-general.php' ), 'ti-adjustments', 'manage_options', 0 === strpos( (string) $pagenow, 'options-' ) && empty( $_GET['page'] ) && 'options-general.php' === $pagenow ), // phpcs:ignore WordPress.Security.NonceVerification
@@ -203,13 +216,8 @@ function tawhed_shell_menu() {
 		);
 	}
 	$wordpress[] = array( 'التحديثات', admin_url( 'update-core.php' ), 'ti-refresh', 'update_core', $wp( 'update-core.php' ) );
-	return array(
-		''               => array( array( 'الرئيسية', tawhed_dashboard_url(), 'ti-home', 'edit_posts', $cur( 'tawhed-dashboard' ) ) ),
-		'المحتوى'        => $content,
-		'إعدادات الموقع' => $settings,
-		'أدوات'          => $toolset,
-		'ووردبريس'       => $wordpress,
-	);
+	$menu['النظام'] = array_merge( $menu['النظام'], $wordpress );
+	return $menu;
 }
 
 // Our menu and top bar, at the top of every dashboard screen in our frame.
@@ -230,8 +238,9 @@ add_action(
 			if ( ! $items ) {
 				continue;
 			}
-			if ( $group ) {
-				echo '<div class="tsb-g">' . esc_html( $group ) . '</div>';
+			if ( $group ) { // «النظام» starts folded; what is opened or folded is remembered in this browser
+				$on = (bool) array_filter( $items, fn( $i ) => $i[4] );
+				echo '<details class="tsb-gr" data-g="' . esc_attr( $group ) . '"' . ( $on ? ' data-on' : '' ) . ( $on || 'النظام' !== $group ? ' open' : '' ) . '><summary class="tsb-g">' . esc_html( $group ) . '<i class="ti ti-chevron-down"></i></summary>';
 			}
 			foreach ( $items as $i ) {
 				echo '<div class="tsb-i' . ( $i[4] ? ' on' : '' ) . ( ! empty( $i[6] ) ? ' sub' : '' ) . '"><a href="' . esc_url( $i[1] ) . '"' . ( $i[4] ? ' aria-current="page"' : '' ) . '><i class="ti ' . esc_attr( $i[2] ) . '"></i><span>' . esc_html( $i[0] ) . '</span></a>';
@@ -240,8 +249,14 @@ add_action(
 				}
 				echo '</div>';
 			}
+			if ( $group ) {
+				echo '</details>';
+			}
 		}
-		echo '</nav><a class="tsb-wp" href="' . esc_url( tawhed_panel_switch_url( 'wp' ) ) . '"><i class="ti ti-brand-wordpress"></i>لوحة ووردبريس الافتراضية</a></aside>';
+		echo '</nav>';
+		// The group of the open screen is always open. Right after the menu, so nothing moves on the screen; the open item is in view.
+		echo "<script>(function(){var K='tsbGroups',s={};try{s=JSON.parse(localStorage.getItem(K))||{}}catch(e){}document.querySelectorAll('.tsb-gr').forEach(function(d){var g=d.dataset.g;if(g in s&&!d.hasAttribute('data-on'))d.open=!!s[g];d.querySelector('summary').addEventListener('click',function(){s[g]=d.open?0:1;try{localStorage.setItem(K,JSON.stringify(s))}catch(e){}});});var o=document.querySelector('.tsb-i.on'),n=document.querySelector('.tsb-nav');if(o&&n){var r=o.getBoundingClientRect(),b=n.getBoundingClientRect();if(r.bottom>b.bottom-8)n.scrollTop+=r.bottom-b.bottom+60;}})();</script>";
+		echo '<a class="tsb-wp" href="' . esc_url( tawhed_panel_switch_url( 'wp' ) ) . '"><i class="ti ti-brand-wordpress"></i>لوحة ووردبريس الافتراضية</a></aside>';
 		echo '<label for="tsbOpen" class="tsb-shade" aria-hidden="true"></label>';
 
 		// Top bar.

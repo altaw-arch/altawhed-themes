@@ -14,7 +14,7 @@ $tawhed_site_css = esc_url( TAWHED_URI . '/assets/site' );
 <link rel="stylesheet" href="<?php echo $tawhed_site_css; ?>/ui.css?ver=<?php echo rawurlencode( tawhed_asset_ver( 'assets/site/ui.css' ) ); ?>"><?php // phpcs:ignore ?>
 <link rel="stylesheet" href="<?php echo $tawhed_site_css; ?>/theme-dark.css?ver=<?php echo rawurlencode( tawhed_asset_ver( 'assets/site/theme-dark.css' ) ); ?>" onload="window.TawhedScheme&&TawhedScheme.apply()"><?php // phpcs:ignore ?>
 <div class="ft">
-  <?php if ( function_exists( 'tawhed_about_get' ) ) : // its content comes from «إعدادات الموقع ← عن الجمعية» (the association's own data until then) ?>
+  <?php if ( function_exists( 'tawhed_about_get' ) ) : // its content comes from «واجهة الموقع ← عن الجمعية» (the association's own data until then) ?>
   <a class="ft-about" href="<?php echo esc_url( tawhed_url( 'about' ) ); ?>"><i class="ti ti-info-circle"></i><?php echo esc_html( tawhed_about_label() ); ?></a>
   <?php endif; ?>
   <?php foreach ( tawhed_social_links() as $tawhed_i => list( $icon, $label, $url ) ) : // the first one is pushed to the left edge ?>

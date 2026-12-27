@@ -298,7 +298,7 @@ function tawhed_about_html( $d ) {
 	return $out . '</div>';
 }
 
-/* ---------- The editor's screen («إعدادات الموقع ← عن الشيخ») ---------- */
+/* ---------- The editor's screen («واجهة الموقع ← عن الشيخ») ---------- */
 
 function tawhed_manage_data_about() {
 	$books = array();
@@ -324,7 +324,7 @@ function tawhed_manage_data_about() {
 		'types'     => tawhed_about_types(),
 		'nets'      => tawhed_about_nets(),
 		'siteLinks' => tawhed_about_site_links(),
-		'socialUrl' => function_exists( 'tawhed_manage_url' ) ? tawhed_manage_url( 'home' ) : '',
+		'socialUrl' => function_exists( 'tawhed_manage_url' ) ? tawhed_manage_url( 'contact' ) : '',
 		'books'     => $books,
 		'import'    => tawhed_about_import(),
 		'view'      => tawhed_url( 'about' ),

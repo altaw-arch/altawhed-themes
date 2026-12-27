@@ -58,9 +58,19 @@
 				<p class="hint">الأساسي مكان العنابي، والثانوي مكان الأخضر. رأس الصفحة وأسفلها يتبعانهما. اختر لونين داكنين يُقرأ عليهما النص الأبيض.</p>
 				<button type="button" class="tve-btn" id="idSiteColorsReset"><i class="ti ti-restore"></i>ألوان الموقع المعتادة</button>
 			</div></section>
+			<section class="tve-card"><h2><i class="ti ti-sun-moon"></i>الوضع الافتراضي للموقع</h2><div class="tve-body">
+				<p class="hint">ما يراه الزائر أول مرة. زر الوضع في أعلى الموقع يبقى لكل زائر ليختار لنفسه، ويُحفظ اختياره في جهازه.</p>
+				<div class="tvm-seg" role="radiogroup" aria-label="الوضع الافتراضي للموقع">
+					<label><input type="radio" name="idScheme" value="light"> فاتح</label>
+					<label><input type="radio" name="idScheme" value="dark"> داكن</label>
+					<label><input type="radio" name="idScheme" value="auto"> حسب جهاز الزائر</label>
+				</div>
+			</div></section>
 		</div>
 	</div>`;
 
+	let scheme = D.scheme || 'auto', schemeSaved = scheme; // kept with the home's settings (option tawhed_site)
+	root.querySelectorAll('[name=idScheme]').forEach(r => { r.checked = r.value === scheme; r.addEventListener('change', () => { scheme = r.value; touch(); }); });
 	const fields = { idName: 'name', idSub: 'sub', idCopy: 'copy', idOrg: 'org', idAppName: 'app_name', idAppShort: 'app_short', idDesc: 'desc', idAppDesc: 'app_desc' };
 	Object.entries(fields).forEach(([id, k]) => {
 		const el = $('#' + id);
@@ -110,6 +120,7 @@
 			await api({ path: '/tawhed/v1/brand', method: 'POST', data: {
 				name: v('name') || F.name, sub: v('sub'), copy: v('copy'), org: v('org'), app_name: v('app_name'), app_short: v('app_short'), desc: v('desc'), app_desc: v('app_desc'),
 				logo: st.logo, logo_id: st.logo_id, logo_named: !!st.logo_named, share_img: st.share_img, app_color: st.app_color, app_bg: st.app_bg, c_main: st.c_main, c_second: st.c_second, c_gold: st.c_gold, icon_id: st.icon_id } });
+			if (scheme !== schemeSaved) { await api({ path: '/tawhed/v1/settings/site', method: 'POST', data: { scheme } }); schemeSaved = scheme; }
 			dirty = false;
 			M.toast('حُفظت هوية الموقع');
 		} catch (e) {
