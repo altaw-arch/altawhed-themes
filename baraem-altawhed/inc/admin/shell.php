@@ -108,6 +108,9 @@ add_action(
 		wp_enqueue_style( 'baraem-fonts', BARAEM_URI . '/assets/fonts/fonts.css', array(), BARAEM_VERSION );
 		wp_enqueue_style( 'baraem-icons', BARAEM_URI . '/assets/vendor/tabler/tabler-icons.min.css', array(), '3.19.0' );
 		wp_enqueue_style( 'baraem-shell', BARAEM_URI . '/assets/admin/shell.css', array(), BARAEM_VERSION );
+		// WordPress's own blue (owner, 27 Dec 2026: a card's title turned blue under the pointer) is the site's colour here. Added
+		// straight after its colour file, so it stands exactly where the blue stood and every rule of ours still wins over it.
+		wp_add_inline_style( 'colors', 'body.baraem-shell{--wp-admin-theme-color:#2B2A6E;--wp-admin-theme-color--rgb:43,42,110;--wp-admin-theme-color-darker-10:#24235D;--wp-admin-theme-color-darker-20:#1E1D4D}a,a:hover,a:active,a:focus{color:var(--burgundy,#2B2A6E)}a:focus{box-shadow:0 0 0 1.5px var(--gold)}' );
 	}
 );
 

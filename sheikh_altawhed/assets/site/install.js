@@ -61,11 +61,9 @@
   // Counts (one per visit and item; the server allows one per device in 12 hours): sent by views.js.
   function count(kind, data) {
     if (!window.TAWHED_COUNTM || !window.TawhedViews) return;
-    if (kind === 'view') { TawhedViews.hit(data.id); return; } // after a few seconds on the page
+    if (kind === 'view') { TawhedViews.hit(data.id); return; }
     const mark = 'tawhed-cnt-' + kind + '-' + (data.id || data.src);
-    if (get(S, mark)) return;
-    put(S, mark, '1');
-    TawhedViews.send(Object.assign({ kind }, data));
+    TawhedViews.send(Object.assign({ kind }, data), mark);
   }
   // Audio: a track that starts playing counts as a play, and its sheikh as an interest.
   let lastTrack = '';

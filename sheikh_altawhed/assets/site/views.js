@@ -2,8 +2,9 @@
 
    TawhedVw(item, kind, { long, cls }) → the tag a card prints: empty and hidden until its number comes, and it stays
    hidden while the number is under the least one («أرقام العرض»; when that is 1, an item without any says «لا مشاهدات»). kind: v (watched, opened) · p (played) · r (read).
-   TawhedViews.hit(id) → counts a visit to an item once it has been in view for 5 seconds (once a session; the server
-     allows one per device in 12 hours). TawhedViews.send(data) → counts, and shows the number the server answers with.
+   TawhedViews.hit(id) → counts a visit to an item as soon as it is opened in front of the visitor (the server allows one
+     per device in 12 hours). TawhedViews.send(data, mark) → counts, and shows the number the server answers with; the mark
+     («counted») is kept only once the server has answered.
      TawhedViews.dev() → this device's random number.
    TawhedViews.load(section) → Promise; then TawhedViews.of(item) gives any item's count, for «الأكثر مشاهدة».
 
@@ -69,7 +70,7 @@ window.TawhedViews = (() => {
     part.forEach(i => asked.add(i));
     fetch(C.url + (C.url.includes('?') ? '&' : '?') + 'ids=' + part.join(','))
       .then(r => r.ok ? r.json() : Promise.reject())
-      .then(got => { part.forEach(i => { n[i] = +got[i] || 0; }); keep(); later(); })
+      .then(got => { part.forEach(i => { n[i] = Math.max(n[i] || 0, +got[i] || 0); }); keep(); later(); })
       .catch(() => { if (++fails < 3) part.forEach(i => asked.delete(i)); }); // not shown; asked again with the next change
   }
   function keep() {
@@ -77,29 +78,24 @@ window.TawhedViews = (() => {
     put(KEEP, JSON.stringify({ at: had.at, n: k.length > 3000 ? {} : n }));
   }
 
-  // now: at once, not after the 5 seconds (a book's reader opened).
-  function hit(id, kind = 'view', at = false) {
+  // Opened is counted, at once (owner, 27 Dec 2026: it waited for five seconds in one go, so a book opened and left, or
+  // refreshed, was never counted). Only a page in a tab behind waits until the visitor comes to it.
+  function hit(id, kind = 'view') {
     if (!C.count || !id) return;
-    const mark = 'tawhed-cnt-view-' + id;
-    if (now && now.id === id && !at) return;
-    leave(); // the item before is not in view any more, whether this one is counted or was
-    if (get(mark)) return;
-    const count = () => { leave(); put(mark, '1'); send({ kind, id }); };
-    if (at) { count(); return; }
-    // Five seconds with the page in front of the visitor: opened and left at once, or in a tab behind, is not a view.
-    let s = 0;
-    now = { id, t: setInterval(() => { if (document.hidden || ++s < 5) return; count(); }, 1000) };
+    leave(); // the item before is not in view any more
+    const count = () => send({ kind, id }, 'tawhed-cnt-view-' + id);
+    if (!document.hidden) { count(); return; }
+    now = () => { if (!document.hidden) { leave(); count(); } };
+    document.addEventListener('visibilitychange', now);
   }
   let now = null;
-  const leave = () => { if (now) clearInterval(now.t); now = null; };
+  const leave = () => { if (now) document.removeEventListener('visibilitychange', now); now = null; };
   // A book's page: its reader opened is a reading, its file downloaded a download (once a visit; the server: once in 12 hours).
   document.addEventListener('click', e => {
     const b = document.querySelector('[data-book]'), id = b ? +b.dataset.book : 0;
     if (!id || !e.target.closest) return;
-    if (e.target.closest('[data-read]')) { hit(id, 'read', true); return; }
-    const mark = 'tawhed-cnt-download-' + id;
-    if (!e.target.closest('a[download]') || get(mark)) return;
-    put(mark, '1'); send({ kind: 'download', id });
+    if (e.target.closest('[data-read]')) { hit(id, 'read'); return; }
+    if (e.target.closest('a[download]')) send({ kind: 'download', id }, 'tawhed-cnt-download-' + id);
   });
   addEventListener('tawhed:leave', leave);
 
@@ -113,17 +109,26 @@ window.TawhedViews = (() => {
     }
     return own;
   }
-  // A request that failed is sent again after 4 and 12 seconds; the server never counts it twice.
-  function send(data, tries = 0) {
+  // A request that failed is sent again after 4 and 12 seconds, and one whose answer never came (the page was left or
+  // refreshed first) when the item is next opened; the server never counts it twice. A mark holds for the server's 12 hours.
+  const busy = new Set();
+  function send(data, mark = '', tries = 0) {
     if (!C.count) return;
+    if (mark && !tries) {
+      if (busy.has(mark) || +get(mark) > Date.now() - 43200000) return;
+      busy.add(mark);
+      if (data.id && n[data.id] === 0) { delete n[data.id]; asked.delete(String(data.id)); keep(); } // «none» is not true from now on
+    }
     fetch(data.kind === 'read' || data.kind === 'download' ? C.book : C.count, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(Object.assign({ v: dev() }, data)), keepalive: true })
       .then(r => r.ok ? r.json() : r.status < 500 ? null : Promise.reject()).then(d => {
+        busy.delete(mark);
+        if (d && mark) put(mark, String(Date.now()));
         if (!d || !d.id || !d.n) return;
         document.querySelectorAll(`[data-n-${data.kind}="${+d.id}"]`).forEach(el => { el.textContent = num(+d.n); }); // the book's own figures
         if (!on || data.kind === 'download') return;
         n[d.id] = d.n; keep();
         document.querySelectorAll('.vw[data-ok]').forEach(el => { if (el.dataset.vw.split(',').includes(String(d.id))) paint(el); });
-      }).catch(() => { if (tries < 2) setTimeout(() => send(data, tries + 1), tries ? 12000 : 4000); });
+      }).catch(() => { if (tries < 2) setTimeout(() => send(data, mark, tries + 1), tries ? 12000 : 4000); else busy.delete(mark); });
   }
 
   const loads = {};

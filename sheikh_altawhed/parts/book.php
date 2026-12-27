@@ -208,5 +208,5 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
   </div>
 </div>
 <?php endif; ?>
-<?php // Opening the book (5 seconds) or its reader is one reading; downloads too: counted by assets/site/views.js, however the page was reached (owner, 26 Dec 2026). ?>
+<?php // Opening the book or its reader is one reading; downloads too: counted by assets/site/views.js, however the page was reached (owner, 26 Dec 2026). ?>
 <span class="vw" data-hit="<?php echo (int) $tawhed_id; ?>" data-hit-k="read" data-book="<?php echo (int) $tawhed_id; ?>" hidden></span>

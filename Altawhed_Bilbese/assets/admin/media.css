@@ -1,7 +1,7 @@
 /* «الوسائط» (assets/admin/media.js): sections | files | the chosen file's information. Light colours only: the
    dashboard has no dark mode. */
 .tvx{display:grid;grid-template-columns:210px minmax(0,1fr) 270px;gap:16px;align-items:start;direction:rtl}
-.tvx-side{display:grid;gap:2px;position:sticky;top:44px}
+.tvx-side{display:grid;gap:2px;position:sticky;top:76px}
 .tvx-side h4{margin:12px 10px 4px;font:700 11.5px Cairo,sans-serif;color:#8A6D2B}
 .tvx-side h4:first-child{margin-top:0}
 .tvx-s{all:unset;box-sizing:border-box;cursor:pointer;display:flex;align-items:center;gap:8px;padding:7px 10px;border-radius:10px;font:600 13px Cairo,sans-serif;color:#4B5563}
@@ -37,7 +37,7 @@
 .tvx-none{grid-column:1/-1;color:#6B6B6B;font:400 13px Cairo,sans-serif;margin:8px 0}
 .tvx-none.err{color:#B3261E}
 .tvx-more{text-align:center}
-.tvx-info{position:sticky;top:44px;display:grid;gap:10px;background:#fff;border:.5px solid #E7E0D0;border-radius:14px;padding:12px;min-width:0}
+.tvx-info{position:sticky;top:76px;display:grid;gap:10px;background:#fff;border:.5px solid #E7E0D0;border-radius:14px;padding:12px;min-width:0}
 .tvx-empty{margin:20px 0;text-align:center;color:#6B6B6B;font:400 13px Cairo,sans-serif}
 .tvx-empty i{display:block;font-size:26px;color:#C9A24A;margin-bottom:6px}
 .tvx-pv{border-radius:10px;overflow:hidden;background:#F7F3EA;display:flex;align-items:center;justify-content:center;min-height:120px}

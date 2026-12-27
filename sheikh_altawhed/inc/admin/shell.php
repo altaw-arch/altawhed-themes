@@ -108,6 +108,9 @@ add_action(
 		wp_enqueue_style( 'tawhed-fonts', 'https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap', array(), null );
 		wp_enqueue_style( 'tawhed-icons', tawhed_icons_css(), array(), TAWHED_VERSION );
 		wp_enqueue_style( 'tawhed-shell', TAWHED_URI . '/assets/admin/shell.css', array(), TAWHED_VERSION );
+		// WordPress's own blue (owner, 27 Dec 2026: a card's title turned blue under the pointer) is the site's colour here. Added
+		// straight after its colour file, so it stands exactly where the blue stood and every rule of ours still wins over it.
+		wp_add_inline_style( 'colors', 'body.tawhed-shell{--wp-admin-theme-color:#7A1F1F;--wp-admin-theme-color--rgb:122,31,31;--wp-admin-theme-color-darker-10:#691A1A;--wp-admin-theme-color-darker-20:#581616}a,a:hover,a:active,a:focus{color:var(--burgundy,#7A1F1F)}a:focus{box-shadow:0 0 0 1.5px var(--gold)}' );
 	}
 );
 
