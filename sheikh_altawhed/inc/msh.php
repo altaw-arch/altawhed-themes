@@ -37,8 +37,8 @@ add_action(
 	'init',
 	function () {
 		if ( get_option( 'tawhed_msh_flush' ) ) {
-			delete_option( 'tawhed_msh_flush' );
 			flush_rewrite_rules( false );
+			add_action( 'wp_loaded', fn() => delete_option( 'tawhed_msh_flush' ), 20 ); // when done (see inc/front/routes.php)
 		}
 	},
 	99

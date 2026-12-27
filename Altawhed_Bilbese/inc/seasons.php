@@ -63,7 +63,7 @@ add_action(
 		add_rewrite_rule( '^mlf/([^/]+)/?$', 'index.php?tawhed_page=season&tawhed_mlf=$matches[1]', 'top' );
 		if ( get_option( 'tawhed_seasons_rules' ) !== TAWHED_VERSION ) {
 			flush_rewrite_rules( false );
-			update_option( 'tawhed_seasons_rules', TAWHED_VERSION );
+			add_action( 'wp_loaded', fn() => update_option( 'tawhed_seasons_rules', TAWHED_VERSION ), 20 ); // when done (see routes.php)
 		}
 	},
 	12

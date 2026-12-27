@@ -421,7 +421,8 @@ add_action(
 	function () {
 		if ( get_option( 'baraem_rewrite_ver' ) !== BARAEM_VERSION ) {
 			flush_rewrite_rules( false );
-			update_option( 'baraem_rewrite_ver', BARAEM_VERSION, true );
+			// Marked when done: WordPress writes the rules on wp_loaded (10), so a request that stops before it leaves them to the next.
+			add_action( 'wp_loaded', function () { update_option( 'baraem_rewrite_ver', BARAEM_VERSION, true ); }, 20 );
 		}
 	},
 	99

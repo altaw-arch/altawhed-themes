@@ -36,7 +36,8 @@ add_action(
 		// Rewrite rules change with the theme version (and with this list): flushed once, never on every request.
 		if ( $flush ) {
 			flush_rewrite_rules( false );
-			update_option( 'tawhed_rewrite_version', TAWHED_VERSION . '-links5' );
+			// Marked when done: WordPress writes the rules on wp_loaded (10), so a request that stops before it leaves them to the next.
+			add_action( 'wp_loaded', fn() => update_option( 'tawhed_rewrite_version', TAWHED_VERSION . '-links5' ), 20 );
 		}
 	},
 	20
