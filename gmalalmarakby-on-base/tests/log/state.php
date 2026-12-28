@@ -1,0 +1,10 @@
+global $wpdb; $o = array();
+$o['theme'] = array( get_option( 'stylesheet' ), get_option( 'template' ) );
+$o['types'] = $wpdb->get_results( "SELECT post_type, post_status, COUNT(*) n FROM {$wpdb->posts} GROUP BY 1,2 ORDER BY 1,2", ARRAY_A );
+$o['tax'] = $wpdb->get_results( "SELECT taxonomy, COUNT(*) n, SUM(count) c FROM {$wpdb->term_taxonomy} GROUP BY 1 ORDER BY 1", ARRAY_A );
+$o['meta'] = $wpdb->get_results( "SELECT meta_key, COUNT(*) n, MD5(GROUP_CONCAT(meta_value)) h FROM {$wpdb->postmeta} GROUP BY 1 ORDER BY 1", ARRAY_A );
+$o['options'] = $wpdb->get_col( "SELECT option_name FROM {$wpdb->options} WHERE option_name LIKE 'gm\_%' OR option_name LIKE 'tawhed%' OR option_name LIKE 'theme_mods%' ORDER BY 1" );
+$c = array(); foreach ( (array) _get_cron_array() as $ts => $hs ) foreach ( $hs as $h => $x ) $c[ $h ] = ( $c[ $h ] ?? 0 ) + count( $x ); ksort( $c ); $o['cron'] = $c;
+$o['rules'] = array_filter( array_keys( (array) get_option( 'rewrite_rules' ) ), fn( $r ) => preg_match( '#^\^?(tpc|plt|mlf|lbr|about)#', $r ) );
+$o['palette'] = array( $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name='tawhed_palette'" ), $wpdb->get_var( "SELECT option_value FROM {$wpdb->options} WHERE option_name='tawhed_identity'" ) );
+return $o;

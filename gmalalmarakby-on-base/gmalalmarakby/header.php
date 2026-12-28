@@ -8,7 +8,7 @@ defined( 'ABSPATH' ) || exit;
 <meta charset="<?php bloginfo( 'charset' ); ?>">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <?php wp_head(); ?>
-<script><?php echo gm_head_values(); // phpcs:ignore WordPress.Security.EscapeOutput -- JSON made safe for a script (inc/front/assets.php) ?></script>
+<script><?php echo gm_head_values(); // phpcs:ignore WordPress.Security.EscapeOutput -- JSON made safe for a script (inc/gm/front.php) ?></script>
 <script>/* While the page's data loads, its empty lists show soft placeholder cards (ui.css .tw-ld), so it never looks empty. */document.documentElement.classList.add('tw-ld');document.addEventListener('DOMContentLoaded',function(){document.documentElement.classList.remove('tw-ld');});</script>
 </head>
 <body <?php body_class(); ?>>
@@ -51,7 +51,7 @@ defined( 'ABSPATH' ) || exit;
 			if ( 'wp' === gm_menu_src() ) {
 				wp_nav_menu( array( 'theme_location' => 'primary', 'container' => false, 'menu_class' => 'menu', 'fallback_cb' => false, 'depth' => 2 ) );
 			} else {
-				$gm_now = tawhed_current_key();
+				$gm_now = gm_current_key();
 				echo '<ul class="menu">';
 				foreach ( tawhed_get_menu_items() as $gm_m ) {
 					$gm_on = $gm_m['key'] === $gm_now;

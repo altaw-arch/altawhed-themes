@@ -38,6 +38,10 @@ function gm_term_target( $old ) {
 	if ( ! $t || is_wp_error( $t ) ) {
 		return '';
 	}
+	$was = get_term( (int) $old );
+	if ( ! $t->count && $was instanceof WP_Term && $was->count ) {
+		return ''; // the move was undone: its items are at the original's again, and the new one is empty
+	}
 	$url = 'topic' === gm_term_links()[ (int) $old ]['tax'] ? gm_topic_url( $t->name ) : get_term_link( $t );
 	return is_wp_error( $url ) ? '' : (string) $url;
 }

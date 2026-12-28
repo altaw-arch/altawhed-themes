@@ -1,13 +1,14 @@
 /*
 Theme Name: gmalalmarakby
-Description: قالب موقع فضيلة الشيخ الدكتور جمال المراكبي: دروس صوتية ومرئية، وتلاوات، وكتب، ومقالات، واستشارات، وسلاسل علمية، وبحث حي، وتحكم بحجم الخط، بلوحة تحكم قوالب التوحيد ومحرر لكل قسم، ونقل للمحتوى القديم.
-Version: 1.2.0
+Template: sheikh_altawhed
+Description: قالب موقع فضيلة الشيخ الدكتور جمال المراكبي: دروس صوتية ومرئية، وتلاوات، وكتب، ومقالات، واستشارات، وسلاسل علمية، وبحث حي، وتحكم بحجم الخط، بلوحة تحكم قوالب التوحيد ومحرر لكل قسم، ونقل للمحتوى القديم. قالب ابن لقالب sheikh_altawhed: لا يعمل إلا وهو مثبّت معه.
+Version: 2.0.0
 Requires at least: 6.4
 Requires PHP: 8.0
 Text Domain: gmalalmarakby
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
-Update URI: https://github.com/altaw-arch/altawhed-themes
+Update URI: false
 */
 
 /* ───────── المتغيرات ───────── */
@@ -277,6 +278,7 @@ body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; }
 /* ───────── التذييل ───────── */
 .gm-site-footer { background: #131c16; color: #cfc9b6; padding: 36px 0 24px; margin-top: 0; }
 .gm-site-footer a { color: #e5efeb; }
+.gm-site-footer .widget a, .gm-footer-nav a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } /* some inner pages take it off every link */
 .gm-footer-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; padding-bottom: 24px; border-bottom: 1px solid rgba(255, 255, 255, .12); margin-bottom: 20px; }
 .widget-title { color: #fff; font-size: 1.15rem; }
 .gm-footer-bottom { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
@@ -349,3 +351,10 @@ body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; }
 .has-tab .gm-site-header { top: 36px; }
 @media (max-width: 980px) { .gm-live-list { grid-template-columns: repeat(2, 1fr); } }
 @media (max-width: 640px) { .gm-live-list { grid-template-columns: 1fr; } }
+
+/* One link for the whole card (its title's, spread over it), as in the parent's cards; a link in its line stays above it. */
+.gm-card { position: relative; }
+.gm-card .gm-card-title a::after { content: ""; position: absolute; inset: 0; z-index: 1; border-radius: inherit; }
+.gm-card .gm-meta a { position: relative; z-index: 2; }
+.gm-card .gm-card-title a:focus-visible { outline: 0; }
+.gm-card:has(.gm-card-title a:focus-visible) { outline: 3px solid var(--gold); outline-offset: 2px; }

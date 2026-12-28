@@ -1,0 +1,12 @@
+out/
+tmp.txt
+start.log
+urls2.txt
+urls3.*
+shots/
+bp.json
+pid.txt
+server.log
+fetch.log
+log/php.log
+mu/tawhed-recover.php

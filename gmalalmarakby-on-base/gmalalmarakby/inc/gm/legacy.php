@@ -86,7 +86,7 @@ add_action( 'after_switch_theme', 'gm_legacy_forget' );
 add_action( 'import_end', 'gm_legacy_forget' );
 
 // The original's types and taxonomies. Their list pages (/audio/ …) lead to the new ones, which show both
-// (inc/front/permalinks.php); an item's own page stays at its old address until it is moved.
+// (inc/gm/front.php); an item's own page stays at its old address until it is moved.
 add_action(
 	'init',
 	function () {
@@ -123,7 +123,7 @@ add_action(
 		$sig = md5( implode( ',', array_filter( array_keys( $names ), 'post_type_exists' ) ) . '|' . ( taxonomy_exists( 'topic' ) ? 1 : 0 ) );
 		if ( get_option( 'gm_legacy_sig' ) !== $sig ) {
 			update_option( 'gm_legacy_sig', $sig, true );
-			delete_option( 'tawhed_rewrite_version' ); // inc/front/routes.php writes them later in this same request
+			delete_option( 'tawhed_rewrite_version' ); // the parent (inc/front/routes.php) writes them later in this same request
 		}
 	},
 	9 // before the content model (10): the registering order of the rules does not matter, the old slugs are other words
@@ -184,7 +184,7 @@ add_filter(
 add_filter(
 	'nav_menu_css_class',
 	function ( $classes, $item ) {
-		if ( 'page' === $item->object && (int) $item->object_id === (int) get_option( 'page_for_posts' ) && 'articles' === tawhed_current_key() ) {
+		if ( 'page' === $item->object && (int) $item->object_id === (int) get_option( 'page_for_posts' ) && 'articles' === gm_current_key() ) {
 			$classes[] = 'current-menu-item';
 		}
 		// One of the original's series or topics, now a page of the new model.

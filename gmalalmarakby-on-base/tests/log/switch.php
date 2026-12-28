@@ -1,0 +1,1 @@
+switch_theme( sanitize_key( $_GET['th'] ) ); return array( get_stylesheet(), get_template() );

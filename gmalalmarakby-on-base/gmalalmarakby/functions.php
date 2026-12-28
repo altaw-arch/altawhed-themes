@@ -1,111 +1,63 @@
 <?php
 /**
- * Theme bootstrap for gmalalmarakby, the site of Sheikh Gamal Al-Marakby: the public pages of the original theme
- * («بوابة» 1.0.0), on the engine and dashboard of sheikh_altawhed 0.2.95. What is this theme's own is in inc/gm/.
+ * gmalalmarakby, the site of Sheikh Gamal Al-Marakby: a child theme of sheikh_altawhed. The parent is the engine (the
+ * sections, the inner pages, the dashboard, imports, updates); what is here is this site's own only:
+ *
+ *   inc/gm/look.php         «شكل الواجهة»: the header's words, the hero, the numbers' strip
+ *   inc/gm/engine.php       what the parent is told (its filters): sections' words, colours, menu, settings, data
+ *   inc/gm/front.php        the public pages: styles and scripts, /tpc/ (topics), former addresses, titles
+ *   inc/gm/home.php         the home page's parts that need more than a loop
+ *   inc/gm/admin.php        the dashboard: this site's screens and menu
+ *   inc/gm/items.php        what the home page and the lists print of an item
+ *   inc/gm/legacy*.php, migrate.php   the original theme's content, shown and moved («نقل المحتوى القديم»)
+ *   inc/gm/live-search.php, seo.php   the header's live search; what search engines and shared links read
+ *
+ * WordPress loads this file before the parent's functions.php: nothing here calls the parent while loading.
  */
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAWHED_VERSION', '1.2.0' ); // raise with every release so browsers fetch the new files
-define( 'TAWHED_DIR', get_template_directory() );
-define( 'TAWHED_URI', get_template_directory_uri() );
-
-require TAWHED_DIR . '/inc/msh.php';
-require TAWHED_DIR . '/inc/content-model.php';
-require TAWHED_DIR . '/inc/video-backup.php'; // a YouTube video's copy on the storage
-require TAWHED_DIR . '/inc/numbers.php'; // «أرقام العرض»
-require TAWHED_DIR . '/inc/seasons.php'; // «ملفات المواسم»
-require TAWHED_DIR . '/inc/hardening.php';
-require TAWHED_DIR . '/inc/sheikhs.php';
-require TAWHED_DIR . '/inc/live.php'; // «جدول البث المباشر»
-require TAWHED_DIR . '/inc/site-sheikh.php';
-require TAWHED_DIR . '/inc/palette.php';
-require TAWHED_DIR . '/inc/identity.php';
-require TAWHED_DIR . '/inc/about-design.php';
-require TAWHED_DIR . '/inc/images.php';
-require TAWHED_DIR . '/inc/links.php';
-require TAWHED_DIR . '/inc/rest.php';
-require TAWHED_DIR . '/inc/title-clean.php';
-require TAWHED_DIR . '/inc/gm/look.php'; // «شكل الواجهة»
-require TAWHED_DIR . '/inc/gm/legacy.php'; // the original theme's post types, while content of theirs is left
-require TAWHED_DIR . '/inc/gm/items.php'; // what the pages print
-require TAWHED_DIR . '/inc/gm/live-search.php';
-require TAWHED_DIR . '/inc/gm/migrate.php'; // «نقل المحتوى القديم»
-require TAWHED_DIR . '/inc/gm/legacy-view.php'; // the original's items on the pages before they are moved
-require TAWHED_DIR . '/inc/front/data.php';
-require TAWHED_DIR . '/inc/front/routes.php';
-require TAWHED_DIR . '/inc/front/permalinks.php';
-require TAWHED_DIR . '/inc/front/download.php';
-require TAWHED_DIR . '/inc/front/assets.php';
-require TAWHED_DIR . '/inc/front/share-meta.php';
-require TAWHED_DIR . '/inc/front/counts.php';
-require TAWHED_DIR . '/inc/front/picks.php'; // suggestions while listening
-require TAWHED_DIR . '/inc/front/views.php';
-require TAWHED_DIR . '/inc/front/durations.php';
-require TAWHED_DIR . '/inc/front/ask.php';
-require TAWHED_DIR . '/inc/speed.php';
-require TAWHED_DIR . '/inc/front/app.php';
-require TAWHED_DIR . '/inc/admin/base.php';
-require TAWHED_DIR . '/inc/admin/sections-admin.php';
-require TAWHED_DIR . '/inc/admin/title-index.php';
-require TAWHED_DIR . '/inc/admin/import-hub.php';
-require TAWHED_DIR . '/inc/admin/import-tools.php';
-require TAWHED_DIR . '/inc/admin/channels.php';
-require TAWHED_DIR . '/inc/admin/fix-drafts.php';
-require TAWHED_DIR . '/inc/admin/importer.php';
-require TAWHED_DIR . '/inc/admin/manage.php';
-require TAWHED_DIR . '/inc/admin/manage-versions.php';
-require TAWHED_DIR . '/inc/admin/updater.php'; // updates from GitHub (altaw-arch/altawhed-themes)
-require TAWHED_DIR . '/inc/admin/upload.php';
-require TAWHED_DIR . '/inc/admin/media-library.php';
-require TAWHED_DIR . '/inc/admin/safe-names.php';
-require TAWHED_DIR . '/inc/admin/file-accounts.php';
-require TAWHED_DIR . '/inc/admin/transfer.php'; // «نقل الملفات» from share links, server to server
-require TAWHED_DIR . '/inc/admin/relink.php';
-require TAWHED_DIR . '/inc/admin/sync.php'; // «مواقع المشايخ»: what is published here reaches the sheikh's own site by itself
-require TAWHED_DIR . '/inc/admin/mirror.php'; // «استيراد من موقع التوحيد»: the export (altawhed.net) and the import (a sheikh's site) // «تحديث الروابط»: items follow their moved files
-require TAWHED_DIR . '/inc/admin/shell.php';
-
-/**
- * The version of one of the theme's files: the theme version and the file's last change. Browsers keep the theme's
- * files; with this they fetch a file again as soon as it changes (before, an edited file kept its old address within
- * the same theme version, and browsers went on showing the old one).
- */
-function tawhed_asset_ver( $rel ) {
-	$path = TAWHED_DIR . '/' . ltrim( (string) $rel, '/' );
-	return TAWHED_VERSION . ( is_file( $path ) ? '.' . filemtime( $path ) : '' );
-}
-// The same for every theme file loaded through WordPress (wp_enqueue_style / wp_enqueue_script).
-foreach ( array( 'style_loader_src', 'script_loader_src' ) as $tawhed_f ) {
-	add_filter(
-		$tawhed_f,
-		function ( $src ) {
-			$base = TAWHED_URI . '/';
-			if ( 0 !== strpos( (string) $src, $base ) || false === strpos( $src, 'ver=' . TAWHED_VERSION ) ) {
-				return $src;
-			}
-			$rel = strtok( substr( $src, strlen( $base ) ), '?' );
-			return add_query_arg( 'ver', tawhed_asset_ver( $rel ), $src );
+// 1.2.0 stood alone: when this version is put over its files, WordPress still has it written as its own parent, and the
+// parent is not loaded. The name is corrected and the page asked for again; it happens once.
+if ( get_template() === get_stylesheet() ) {
+	if ( is_file( get_theme_root() . '/sheikh_altawhed/functions.php' ) ) {
+		update_option( 'template', 'sheikh_altawhed' );
+		delete_option( 'gm_rewrite_version' ); // the addresses are written again with the parent's
+		if ( 'GET' === ( $_SERVER['REQUEST_METHOD'] ?? '' ) && ! wp_doing_ajax() && ! wp_doing_cron() && ! headers_sent() ) {
+			nocache_headers();
+			header( 'Location: ' . esc_url_raw( '/' . ltrim( (string) wp_unslash( $_SERVER['REQUEST_URI'] ?? '' ), '/\\' ) ), true, 302 );
+			exit;
 		}
-	);
+	} elseif ( ! is_admin() && ! wp_doing_cron() && 'wp-login.php' !== ( $GLOBALS['pagenow'] ?? '' ) ) {
+		wp_die( 'الموقع تحت التحديث، ويعود قريبًا.', 'تحديث', array( 'response' => 503 ) );
+	} else {
+		add_action(
+			'admin_notices',
+			function () {
+				echo '<div class="notice notice-error"><p>' . esc_html( 'هذا القالب يعمل مع القالب الأصل sheikh_altawhed، وهو غير موجود. ثبّته ثم أعد فتح الموقع.' ) . '</p></div>';
+			}
+		);
+	}
+	return;
 }
 
-// Every uploaded or imported picture made WordPress write 7–8 copies of it. The site never shows the two largest
-// (1536 and 2048 px): they are no longer made, which saves time and disk on every upload and in the import.
-add_filter(
-	'intermediate_image_sizes_advanced',
-	function ( $sizes ) {
-		unset( $sizes['1536x1536'], $sizes['2048x2048'] );
-		return $sizes;
-	}
-);
+define( 'GM_VERSION', '2.0.0' ); // the same as style.css
+define( 'GM_DIR', get_stylesheet_directory() );
+define( 'GM_URI', get_stylesheet_directory_uri() );
+
+/** The version of one of this theme's files: browsers fetch it again as soon as it changes. */
+function gm_asset_ver( $rel ) {
+	$path = GM_DIR . '/' . ltrim( (string) $rel, '/' );
+	return GM_VERSION . ( is_file( $path ) ? '.' . filemtime( $path ) : '' );
+}
+
+foreach ( array( 'look', 'legacy', 'items', 'live-search', 'migrate', 'legacy-view', 'engine', 'front', 'home', 'seo', 'admin' ) as $gm_f ) {
+	require GM_DIR . '/inc/gm/' . $gm_f . '.php';
+}
 
 add_action(
 	'after_setup_theme',
 	function () {
-		add_theme_support( 'title-tag' );
-		add_theme_support( 'post-thumbnails' );
-		add_theme_support( 'html5', array( 'search-form', 'gallery', 'caption', 'style', 'script' ) );
 		add_theme_support( 'automatic-feed-links' );
 		add_theme_support( 'responsive-embeds' );
 		add_theme_support( 'custom-logo', array( 'height' => 120, 'width' => 120, 'flex-height' => true, 'flex-width' => true ) );
@@ -130,17 +82,5 @@ add_action(
 				)
 			);
 		}
-	}
-);
-
-/*
- * 0.6.8: on altawhed.net WordPress did not write files itself (its «filesystem method» was not «direct», with no FTP
- * details), so uploading the theme and switching versions both failed («تعذّر الوصول إلى ملفات الموقع»), although
- * Site Health showed wp-content and themes writable. Where they are, WordPress writes directly.
- */
-add_filter(
-	'filesystem_method',
-	function ( $method ) {
-		return ( 'direct' !== $method && wp_is_writable( WP_CONTENT_DIR ) && wp_is_writable( get_theme_root() ) ) ? 'direct' : $method;
 	}
 );

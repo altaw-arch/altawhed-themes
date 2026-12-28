@@ -82,26 +82,24 @@ function gm_old_real_link( $url, $post ) {
 }
 
 /**
- * Its own page: the new section's page for it. After WordPress and inc/front/permalinks.php have settled the address
- * (template_redirect 10 and before), and before the engine sends a lesson to where it is listened to (routes.php, 20).
+ * Its own page: the new section's page for it. After WordPress and the parent (inc/front/permalinks.php) have settled the address
+ * (template_redirect 5), and before it sends a lesson to where it is listened to (routes.php, 10).
  */
-add_action(
-	'template_redirect',
-	function () {
-		global $wp_query, $post;
-		$p = is_singular() ? get_queried_object() : null;
-		if ( ! $p instanceof WP_Post || ! gm_is_old( $p ) ) {
-			return;
-		}
-		$new                         = gm_as_new( $p );
-		$wp_query->queried_object    = $new;
-		$wp_query->post              = $new;
-		$wp_query->posts             = array( $new );
-		$post                        = $new; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- the same item, as its new type
-		$GLOBALS['gm_old_as_new_on'] = $new->post_type;
-	},
-	15
-);
+function gm_old_page( $posts_too ) {
+	global $wp_query, $post;
+	$p = is_singular() ? get_queried_object() : null;
+	if ( ! $p instanceof WP_Post || ! gm_is_old( $p ) || ( ! $posts_too && 'post' === $p->post_type ) ) {
+		return;
+	}
+	$new                         = gm_as_new( $p );
+	$wp_query->queried_object    = $new;
+	$wp_query->post              = $new;
+	$wp_query->posts             = array( $new );
+	$post                        = $new; // phpcs:ignore WordPress.WP.GlobalVariablesOverride -- the same item, as its new type
+	$GLOBALS['gm_old_as_new_on'] = $new->post_type;
+}
+add_action( 'template_redirect', fn() => gm_old_page( false ), 7 );
+add_action( 'template_redirect', fn() => gm_old_page( true ), 11 ); // WordPress's posts: after the parent looked for an imported copy of it
 add_filter(
 	'template_include',
 	function ( $template ) {
@@ -124,5 +122,5 @@ add_action(
 			exit;
 		}
 	},
-	15
+	7
 );

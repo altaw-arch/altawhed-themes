@@ -1,0 +1,38 @@
+/* The inner pages in this site's look: what its colours (gm_pages_palette_css()), letters and sizes (fit.js) do not reach.
+   Between the parent's styles and style.css, whose rules are all under .gm. */
+:root{--fz:1.06;--grad:linear-gradient(232deg,var(--burgundy) 0%,var(--burgundy-d,#14392E) 100%)}
+body{font-family:var(--font-body)}
+#tawhed-page{font-family:var(--font-body);color:var(--ink);font-size:calc(16px*var(--fz,1));line-height:1.6}
+#tawhed-page:focus{outline:none}
+/* The pages' headings are in the site's heading type. */
+#tawhed-page :is(.lhead h1,.sec-h,.crumbs + h1,main.watch h1#title,.stage .info h1,.bhead .btitle,.head h1,.art-head h1,h1.pt){font-family:var(--font-head)}
+
+/* The parent's rules for plain links and headings do not reach the header, the footer and the home page. */
+:where(.gm) a{color:var(--accent);text-decoration:underline}
+.gm :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+
+/* Reading sizes: the visitor's «أ+» in a page, times the header's. */
+.box p{font-size:calc(var(--fs)*var(--fz,1))}
+.ans .body{font-size:calc(var(--fs)*1.3*var(--fz,1))}
+.quote{font-size:calc((var(--fs) + 2px)*var(--fz,1));background:linear-gradient(270deg,var(--cream-l,#FBF6EA) 0%,var(--surface,#fff) 100%)}
+.refs summary{background:linear-gradient(90deg,var(--surface,#fff),var(--sand,#F6F1E6))}
+@media(max-width:620px){.ans .body{font-size:calc(var(--fs)*1.12*var(--fz,1))}}
+
+/* An item whose sheikh is not written: no empty circle for him. */
+.mini[data-sheikh=""],.listen .ph[data-sheikh=""],.tap[data-nobody] .tap-av{display:none!important}
+.tw-about-page .about-body :where(img:not(.tw-sk-photo img)){max-width:100%;height:auto}
+main.watch #desc{white-space:pre-line}
+
+/* The consultations' page: on phones «أرسل استشارتك» comes first; without it the list takes the whole width. */
+@media(max-width:920px){.post-type-archive-tawhed_consult .cons aside{display:grid;position:static;order:-1}}
+.cons.no-ask{grid-template-columns:minmax(0,1fr)}
+
+/* The parts of a book in its series' page (gm: tawhed_after_series). */
+.gm-sbooks{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px}
+.gm-sbooks a{background:var(--surface);border:.5px solid var(--line);border-radius:14px;padding:10px;color:var(--ink);transition:border-color .15s,transform .15s}
+.gm-sbooks a:hover{border-color:var(--gold);transform:translateY(-2px)}
+.gm-sbooks .im{display:flex;align-items:center;justify-content:center;aspect-ratio:3/4;border-radius:9px;overflow:hidden;background:var(--sand);color:var(--burgundy);font-size:40px}
+.gm-sbooks .im img{width:100%;height:100%;object-fit:cover}
+.gm-sbooks b{display:block;margin-top:8px;font-size:calc(14px*var(--fz,1));line-height:1.6}
+/* The count after a series' name, or alone, does not climb over what is before it. */
+:is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>:not(span)+.vw:not([hidden]),:is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>.vw:first-child:not([hidden]){margin-right:0}

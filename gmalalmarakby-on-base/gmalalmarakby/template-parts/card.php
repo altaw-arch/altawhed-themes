@@ -20,12 +20,12 @@ $gm_tag  = '<span class="gm-badge">' . gm_icon( $gm_key ) . esc_html( gm_single_
 		</div>
 
 	<?php else : ?>
-		<a class="gm-card-media <?php echo 'book' === $gm_key ? 'gm-is-book' : ''; ?>" href="<?php the_permalink(); ?>" tabindex="-1" aria-hidden="true">
+		<span class="gm-card-media <?php echo 'book' === $gm_key ? 'gm-is-book' : ''; ?>" aria-hidden="true">
 			<?php echo gm_card_picture( null, $gm_key ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?>
 			<?php if ( in_array( $gm_key, array( 'audio', 'video', 'recitation' ), true ) ) : ?>
 				<span class="gm-play" aria-hidden="true"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>
 			<?php endif; ?>
-		</a>
+		</span>
 		<div class="gm-card-body">
 			<?php echo $gm_part ? '<span class="gm-card-badges">' . $gm_tag . '<span class="gm-badge gm-warn">غير كاملة</span></span>' : $gm_tag; // phpcs:ignore WordPress.Security.EscapeOutput ?>
 			<h3 class="gm-card-title"><a href="<?php the_permalink(); ?>"><?php echo esc_html( wp_strip_all_tags( get_the_title() ) ); ?></a></h3>

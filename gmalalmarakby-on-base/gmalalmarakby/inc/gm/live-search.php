@@ -10,9 +10,16 @@ defined( 'ABSPATH' ) || exit;
 const GM_SEARCH_MIN   = 2; // letters before it starts
 const GM_SEARCH_ITEMS = 6;
 
-/** The section asked for: a key («audio»), its post type, or the original's name for it («audio_lesson»); '' = all. */
+/** Section key => its word in the results page's address (?t=, the parent's assets/site/search.js). */
+const GM_SEARCH_WORDS = array( 'video' => 'vid', 'audio' => 'aud', 'recitation' => 'qur', 'book' => 'bok', 'article' => 'art', 'msh' => 'msh', 'consult' => 'ask' );
+function gm_search_word( $key ) {
+	return GM_SEARCH_WORDS[ $key ] ?? '';
+}
+
+/** The section asked for: its word («aud»), its key («audio»), its post type, or the original's name for it («audio_lesson»); '' = all. */
 function gm_search_key( $v ) {
 	$v = sanitize_key( is_scalar( $v ) ? (string) $v : '' );
+	$v = array_search( $v, GM_SEARCH_WORDS, true ) ?: $v;
 	return isset( tawhed_sections()[ $v ] ) ? $v : gm_key( $v ?: '-' );
 }
 
@@ -77,6 +84,20 @@ function gm_live_search( WP_REST_Request $r ) {
 	return $res;
 }
 
+// The original's address of a section's results (?s=…&post_type=audio_lesson): the same results under the parent's word.
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! is_search() || empty( $_GET['post_type'] ) || ! is_string( $_GET['post_type'] ) ) { // phpcs:ignore WordPress.Security.NonceVerification
+			return;
+		}
+		$word = gm_search_word( gm_search_key( wp_unslash( $_GET['post_type'] ) ) ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- cleaned there
+		wp_safe_redirect( add_query_arg( array_filter( array( 's' => rawurlencode( get_search_query( false ) ), 't' => $word ) ), home_url( '/' ) ), 302 );
+		exit;
+	},
+	1
+);
+
 /* ---------- the lists that read the main query ---------- */
 
 add_action(
@@ -86,12 +107,12 @@ add_action(
 			return;
 		}
 		if ( $q->is_search() ) { // seen without JavaScript only: assets/site/search.js shows its own list
-			$key = gm_search_key( wp_unslash( $_GET['post_type'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- cleaned there
+			$key = gm_search_key( wp_unslash( $_GET['t'] ?? '' ) ); // phpcs:ignore WordPress.Security.NonceVerification, WordPress.Security.ValidatedSanitizedInput -- cleaned there
 			$q->set( 'post_type', $key ? gm_types( $key ) : array_merge( gm_all_types(), array( 'page' ) ) );
 			$q->set( 'posts_per_page', 20 );
 			return;
 		}
-		if ( 'topic' === tawhed_known_page() ) {
+		if ( 'topic' === tawhed_known_page() && gm_topic_current() ) {
 			$tax = array( 'relation' => 'OR' );
 			foreach ( gm_topic_current()->terms as $t ) {
 				$tax[] = array( 'taxonomy' => $t->taxonomy, 'terms' => $t->term_id );
@@ -106,5 +127,6 @@ add_action(
 			$q->set( 'post_type', gm_types( 'article' ) );
 			$q->set( 'posts_per_page', 20 );
 		}
-	}
+	},
+	11 // after the parent's own (routes.php), whose search asks for its sections' types only
 );

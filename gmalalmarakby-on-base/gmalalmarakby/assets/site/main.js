@@ -41,7 +41,7 @@
     });
   }
 
-  /* حجم الخط (بين ١٥ و٢٦ بكسل): --gfs للرئيسية والرأس والتذييل، و--fz للصفحات الداخلية (gmFont في inc/front/assets.php) */
+  /* حجم الخط (بين ١٥ و٢٦ بكسل): --gfs للرئيسية والرأس والتذييل، و--fz للصفحات الداخلية (gmFont في inc/gm/front.php) */
   function curFont() {
     var v = parseFloat(getComputedStyle(doc).getPropertyValue('--gfs'));
     return isNaN(v) ? 18 : v;
@@ -203,7 +203,7 @@
     function allUrl(q, type) {
       var u = new URL(cfg.home, location.href);
       u.searchParams.set('s', q);
-      if (type) u.searchParams.set('post_type', type);
+      if (type) u.searchParams.set('t', type);
       return u.toString();
     }
 
@@ -365,6 +365,22 @@
     initForms();
     window.addEventListener('tawhed:enter', initForms);
   }
+
+  /* The next page before it is put in (the parent's nav.js): the header stays, so its current item and its search words
+     are taken from the header the new page came with. */
+  window.addEventListener('tawhed:page', function (e) {
+    var next = e.detail, fresh = $$('#nav a', next);
+    $$('#nav a').forEach(function (a, i) {
+      var href = a.getAttribute('href');
+      var n = fresh[i] && fresh[i].getAttribute('href') === href ? fresh[i] : fresh.filter(function (x) { return x.getAttribute('href') === href; })[0];
+      if (n && n.parentElement && a.parentElement) a.parentElement.className = n.parentElement.className;
+      if (n && n.hasAttribute('aria-current')) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current');
+    });
+    ['input[name="s"]', 'select'].forEach(function (s) {
+      var q = $('.gm-search-panel ' + s), nq = $('.gm-search-panel ' + s, next);
+      if (q && nq) q.value = nq.value;
+    });
+  });
 
   /* A page opened without a reload: the menu and the search panel close, the page's own parts start. */
   window.addEventListener('tawhed:enter', function () {

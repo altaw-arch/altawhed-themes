@@ -133,7 +133,7 @@ function gm_media( $post ) {
 		}
 	}
 	if ( '' === $out['yt'] && '' === $out['file'] && '' !== $out['url'] ) {
-		$out['vimeo'] = tawhed_vimeo_id( $out['url'] );
+		$out['vimeo'] = gm_vimeo_id( $out['url'] );
 		if ( ! $out['vimeo'] ) {
 			$out['file'] = $out['url'];
 		}
@@ -337,7 +337,7 @@ function gm_topic_url( $name, $terms = null ) {
 /** The site's accounts as the original printed them. Escaped. */
 function gm_socials() {
 	$html = '';
-	foreach ( tawhed_social_links() as list( $label, $url ) ) {
+	foreach ( gm_social_links() as list( $label, $url ) ) {
 		$html .= '<a class="gm-social" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $label ) . '</a>';
 	}
 	return $html;

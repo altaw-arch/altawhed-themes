@@ -57,7 +57,7 @@ foreach ( tawhed_get_site_settings()['home'] as $gm_b ) {
 		continue;
 	}
 	if ( 'seasons' === $gm_b['key'] ) {
-		tawhed_season_home_band( $gm_b['count'] ); // in its season
+		gm_season_band( $gm_b['count'] ); // in its season
 		continue;
 	}
 	if ( 'about' === $gm_b['key'] ) {

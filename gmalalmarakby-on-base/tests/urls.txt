@@ -1,0 +1,17 @@
+home /
+video /?post_type=tawhed_video
+audio /?post_type=tawhed_audio
+recitation /?post_type=tawhed_recitation
+book /?post_type=tawhed_book
+consult /?post_type=tawhed_consult
+article /?post_type=tawhed_article
+msh /?post_type=tawhed_msh
+library /?tawhed_page=library
+series /?tawhed_page=series-index
+season /?tawhed_page=season
+about /?tawhed_page=about
+s404 /nothing-here-x/
+search /?s=%D8%AF%D8%B1%D8%B3
+manifest /?tawhed_manifest=1
+sw /?tawhed_sw=1
+feed /?feed=rss2

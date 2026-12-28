@@ -60,7 +60,7 @@ function gm_look( $key ) {
 
 /** One of the theme's own pictures (assets/images). */
 function gm_img( $name ) {
-	return TAWHED_URI . '/assets/images/' . $name;
+	return GM_URI . '/assets/images/' . $name;
 }
 
 /**
