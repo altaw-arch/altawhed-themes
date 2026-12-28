@@ -627,6 +627,21 @@ add_action(
 				return new WP_Error( 'tawhed_relink', 'هذا التغيير غير موجود أو تُراجع عنه من قبل', array( 'status' => 404 ) );
 			}
 		);
+		// A change made sure of leaves the log (the links stay as they are; it can no longer be undone).
+		$route(
+			'/relink/forget',
+			'POST',
+			function ( WP_REST_Request $req ) {
+				$id   = (string) $req['id'];
+				$log  = array_values( (array) get_option( 'tawhed_relink_log', array() ) );
+				$left = array_values( array_filter( $log, fn( $e ) => '' === $id || (string) ( $e['id'] ?? '' ) !== $id ) );
+				if ( count( $left ) === count( $log ) ) {
+					return new WP_Error( 'tawhed_relink', 'هذا التغيير ليس في السجل', array( 'status' => 404 ) );
+				}
+				update_option( 'tawhed_relink_log', $left, false );
+				return rest_ensure_response( array( 'log' => tawhed_relink_log_public() ) );
+			}
+		);
 
 		// The check: the items' links page by page, then some links at a time.
 		$route(

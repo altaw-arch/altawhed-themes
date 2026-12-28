@@ -28,9 +28,12 @@
 .tvr-tbl code{direction:ltr;display:block;text-align:left;word-break:break-all;font-size:11.5px;background:none;padding:0}
 .tvr-tbl .was{color:#B3261E}.tvr-tbl .now{color:#1F6B45}
 .tvr-box{max-height:420px;overflow:auto;border:1px solid #ECE4D3;border-radius:10px}
-.tvr-log li{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #ECE4D3;font-size:13px}
-.tvr-log li code{direction:ltr;word-break:break-all;font-size:11.5px}
-.tvr-log li .x{margin-inline-start:auto;flex:none}
+.tvr-log li{display:flex;flex-wrap:wrap;gap:10px;align-items:flex-start;padding:8px 0;border-bottom:1px dashed #ECE4D3;font-size:13px}
+.tvr-log .t{flex:1 1 300px;min-width:0}
+.tvr-log dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 8px;margin:6px 0 0;align-items:baseline}
+.tvr-log dt{color:#7A7363}.tvr-log dd{margin:0}
+.tvr-log dd code{word-break:break-all;font-size:11.5px}
+.tvr-log .x{display:flex;gap:6px;flex:none;margin-inline-start:auto}
 .tvr-sug{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
 .tvr-sug button{font-size:11.5px;direction:ltr}
 .tvm-ok{display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:10px;background:#EAF5EE;color:#1F6B45;margin:10px 0 0}`;
@@ -79,11 +82,22 @@
 
 	function paintLog() {
 		$('#rLog').innerHTML = log.length ? log.map(e => `<li>
-			<span><b>${esc(e.time)}</b> · ${esc(e.why || '')} · <b>${+e.n}</b> مادة${e.undone ? ` · <span style="color:#7A7363">تُراجع عنه ${esc(e.undone)}</span>` : ''}<br><code>${esc(e.old)}</code> ← <code>${esc(e.new)}</code></span>
-			${e.undone || e.why === 'تراجع' ? '' : `<button type="button" class="tve-btn x" data-undo="${esc(e.id)}"><i class="ti ti-arrow-back-up"></i>تراجع</button>`}</li>`).join('') : '<li class="hint">لا تغييرات بعد.</li>';
+			<div class="t"><b>${esc(e.time)}</b> · ${esc(e.why || '')} · <b>${+e.n}</b> مادة${e.undone ? ` · <span style="color:#7A7363">تُراجع عنه ${esc(e.undone)}</span>` : ''}
+			<dl><dt>من</dt><dd><code dir="ltr">${esc(e.old)}</code></dd><dt>إلى</dt><dd><code dir="ltr">${esc(e.new)}</code></dd></dl></div>
+			<div class="x">${e.undone || e.why === 'تراجع' ? '' : `<button type="button" class="tve-btn" data-undo="${esc(e.id)}"><i class="ti ti-arrow-back-up"></i>تراجع</button>`}${e.id ? `<button type="button" class="tve-btn" data-forget="${esc(e.id)}"><i class="ti ti-eye-off"></i>إخفاء من السجل</button>` : ''}</div></li>`).join('') : '<li class="hint">لا تغييرات بعد.</li>';
 	}
 	const reloadLog = async () => { try { log = (await api({ path: '/tawhed/v1/relink/log' })).log || []; } catch (_) {} paintLog(); };
 	$('#rLog').addEventListener('click', async e => {
+		const h = e.target.closest('[data-forget]');
+		if (h) {
+			const en = log.find(x => x.id === h.dataset.forget); if (!en) return reloadLog();
+			const gone = en.undone || en.why === 'تراجع';
+			if (!(await M.confirmBox({ title: 'إخفاء هذا التغيير من السجل؟', html: `<p>تبقى روابط المواد كما هي الآن.${gone ? '' : ' <b>ولن يمكنك التراجع عن هذا التغيير بعدها.</b>'}</p>`, ok: 'إخفاء', icon: 'ti-eye-off' }))) return;
+			h.disabled = true;
+			try { log = (await api({ path: '/tawhed/v1/relink/forget', method: 'POST', data: { id: en.id } })).log || []; paintLog(); M.toast('أُخفي من السجل'); }
+			catch (err) { M.toast(err.message || 'تعذّر', true); reloadLog(); }
+			return;
+		}
 		const b = e.target.closest('[data-undo]'); if (!b) return;
 		const en = log.find(x => x.id === b.dataset.undo); if (!en) return reloadLog();
 		if (!(await M.confirmBox({ title: 'التراجع عن هذا التغيير؟', html: `<p>تعود روابط <b>${+en.n}</b> مادة إلى <code dir="ltr">${esc(en.old)}</code>.</p>`, ok: 'تراجع', icon: 'ti-arrow-back-up' }))) return;
