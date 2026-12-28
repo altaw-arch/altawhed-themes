@@ -11,6 +11,8 @@
 	const accName = id => (D.accounts.find(a => a.id === id) || {}).name || 'حساب';
 	const WHERE = { media: 'رابط المادة', alt: 'النسخة الاحتياطية', attach: 'ملف مرفق', content: 'نص المادة', image: 'صورة' };
 	const base = n => { const s = String(n).split(/[?#]/)[0].split('/').pop() || ''; try { return decodeURIComponent(s).toLowerCase(); } catch (_) { return s.toLowerCase(); } }; // a bare «%» in a name
+	// «01.mp3» is in every series: the same name is not the same lesson, so it is only suggested, never taken by itself.
+	const sure = b => !b.fixed && b.sug && b.sug.length === 1 && /[^\d\s._()-]/.test(base(b.url).replace(/\.[a-z0-9]+$/, ''));
 	let log = D.log || [];
 
 	if (!document.getElementById('tvr-css')) {
@@ -86,8 +88,14 @@
 		const en = log.find(x => x.id === b.dataset.undo); if (!en) return reloadLog();
 		if (!(await M.confirmBox({ title: 'التراجع عن هذا التغيير؟', html: `<p>تعود روابط <b>${+en.n}</b> مادة إلى <code dir="ltr">${esc(en.old)}</code>.</p>`, ok: 'تراجع', icon: 'ti-arrow-back-up' }))) return;
 		try {
-			const q = { path: '/tawhed/v1/relink/undo', method: 'POST', data: { id: en.id } };
-			const r = en.root != null ? await F.callAt(en.root, q, accName(en.root)) : await api(q);
+			const undo = force => { const q = { path: '/tawhed/v1/relink/undo', method: 'POST', data: { id: en.id, force } }; return en.root != null ? F.callAt(en.root, q, accName(en.root)) : api(q); };
+			let r;
+			try { r = await undo(false); } catch (err) {
+				// Not at its old place (always so for a broken link that was repaired): the former links only if they are wanted all the same.
+				if (err.code !== 'tawhed_relink_gone') throw err;
+				if (!(await M.confirmBox({ title: 'الملف ليس في مكانه القديم', html: `<p>${esc(err.message)}</p>`, ok: 'أعد الروابط على أي حال', icon: 'ti-alert-triangle' }))) return;
+				r = await undo(true);
+			}
 			M.toast(r.changed ? `أُعيدت روابط ${r.changed} مادة` + (r.changed < r.places ? ' (وبقي ما عُدّل بعدها كما هو)' : '') : 'لم يتغير شيء: الروابط عُدّلت بعد ذلك', !r.changed);
 		} catch (err) { M.toast(err.message || 'تعذّر', true); }
 		reloadLog();
@@ -101,20 +109,22 @@
 		let r;
 		try { r = await call(d, '/tawhed/v1/relink/preview'); } catch (e) { $('#rMsg').textContent = ''; $('#rOut').innerHTML = `<p class="tvm-warn"><i class="ti ti-alert-triangle"></i> ${esc(e.message || 'تعذّر')}</p>`; return; }
 		$('#rMsg').textContent = '';
-		const missing = r.exists === false, items = new Set(r.rows.map(x => x.kind + x.id)).size;
+		const pr = r.probe || {}, dead = pr.missing || [], silent = pr.error || 0;
+		const missing = r.exists === false || dead.length > 0, items = new Set(r.rows.map(x => x.kind + x.id)).size;
 		$('#rOut').innerHTML = `<p style="margin:10px 0 4px"><code dir="ltr">${esc(r.old)}</code> ← <code dir="ltr">${esc(r.new)}</code></p>
-			${missing ? `<p class="tvm-warn"><i class="ti ti-alert-triangle"></i> المسار الجديد <b dir="ltr">${esc(d.to)}</b> غير موجود على الخادم. انقل الملفات أولًا، ثم حدّث الروابط؛ وإلا صارت الروابط إلى مكان فارغ.</p>` : ''}
+			${r.exists === false ? `<p class="tvm-warn"><i class="ti ti-alert-triangle"></i> المسار الجديد <b dir="ltr" style="word-break:break-all">${esc(d.to || r.new)}</b> غير موجود على الخادم. انقل الملفات أولًا، ثم حدّث الروابط؛ وإلا صارت الروابط إلى مكان فارغ.</p>` : dead.length ? `<div class="tvm-warn"><i class="ti ti-alert-triangle"></i> جُرّب <b>${pr.asked}</b> من الروابط الجديدة (وهي ${pr.total})، فلم يُفتح منها <b>${dead.length}</b>${silent ? `، وتعذّر فحص <b>${silent}</b>` : ''}. الملفات ليست في العنوان الجديد${pr.folders && pr.folders.length ? `، وهي من هذه المجلدات: ${pr.folders.map(x => `<b dir="ltr">${esc(x)}</b>`).join('، ')}. انقل ملفاتها أولًا، أو حدّث كل مجلد وحده واترك هذه` : ': راجعه، أو انقل الملفات أولًا'}.${dead.slice(0, 3).map(u => `<code dir="ltr" style="display:block;word-break:break-all;margin-top:4px">${esc(u)}</code>`).join('')}</div>`
+				: silent ? `<p class="hint">تعذّر فحص <b>${silent}</b> من ${pr.asked} من الروابط الجديدة المجرَّبة (لم يرد خادمها)، فلا يُعرف هل تعمل: افتح واحدًا منها قبل التحديث.</p>` : pr.ok ? `<p class="hint">جُرّب <b>${pr.ok}</b> من الروابط الجديدة، وكلها تُفتح.</p>` : ''}
 			${r.count ? `<p><b>${items}</b> مادة ستتغير روابطها (${r.count} رابطًا)${r.count > r.rows.length ? ` (تظهر أول ${r.rows.length})` : ''}:</p>
 			<div class="tvr-box"><table class="tvr-tbl"><thead><tr><th>المادة</th><th>المكان</th><th>قبل ← بعد</th></tr></thead><tbody>
 			${r.rows.map(x => `<tr><td>${x.edit ? `<a href="${esc(x.edit)}" target="_blank" rel="noopener">${esc(x.title)}</a>` : esc(x.title)}</td><td>${esc(WHERE[x.where] || x.where)}</td><td><code class="was">${esc(x.before)}</code><code class="now">${esc(x.after)}</code></td></tr>`).join('')}
 			</tbody></table></div>
 			<div class="tvr-row">${missing ? '<label><input type="checkbox" id="rForce"> أعرف، حدّث الروابط على أي حال</label>' : ''}<button type="button" class="tve-btn pri" id="rApply"${missing ? ' disabled' : ''}><i class="ti ti-check"></i>تحديث روابط ${items} مادة</button></div>`
-			: '<p class="hint">لا مادة تستعمل هذا الرابط. تأكد من المسار القديم ومن نوعه (مجلد أو ملف).</p>'}`;
+			: `<p class="hint">لا مادة تستعمل هذا الرابط. تأكد من المسار القديم ومن نوعه (مجلد أو ملف).</p>${r.other ? `<p class="tvm-warn"><i class="ti ti-info-circle"></i> في المواد رابط فيه الاسم نفسه: <b dir="ltr" style="word-break:break-all">${esc(r.other)}</b> فإن كان هو المقصود فاختر «برابطين»، واكتب الرابط القديم كما يبدأ هنا.</p>` : ''}`}`;
 		const force = $('#rForce'); if (force) force.onchange = () => { $('#rApply').disabled = !force.checked; };
 		const ap = $('#rApply');
 		if (ap) ap.onclick = async () => {
 			ap.disabled = true;
-			try { const x = await api({ path: '/tawhed/v1/relink/apply', method: 'POST', data: Object.assign({}, d, { oldUrl: r.old, newUrl: r.new }) }); M.toast(`حُدّثت روابط ${x.changed} مادة`); $('#rOut').innerHTML = `<p class="tvm-ok"><i class="ti ti-circle-check"></i> حُدّثت روابط <b>${x.changed}</b> مادة. يمكنك التراجع من السجل أدناه.</p>`; }
+			try { const x = await api({ path: '/tawhed/v1/relink/apply', method: 'POST', data: Object.assign({}, d, { oldUrl: r.old, newUrl: r.new, force: missing }) }); if (!x.changed) { ap.disabled = false; M.toast('لم يتغير شيء: أعد عرض المواد ثم حاول', true); return; } M.toast(`حُدّثت روابط ${x.changed} مادة`); $('#rOut').innerHTML = `<p class="tvm-ok"><i class="ti ti-circle-check"></i> حُدّثت روابط <b>${x.changed}</b> مادة. يمكنك التراجع من السجل أدناه.</p>`; }
 			catch (e) { ap.disabled = false; M.toast(e.message || 'تعذّر', true); }
 			reloadLog();
 		};
@@ -130,7 +140,7 @@
 		return index[rootId];
 	}
 	function paintBroken() {
-		const fixable = broken.filter(b => !b.fixed && b.sug && b.sug.length === 1);
+		const fixable = broken.filter(sure);
 		$('#cFixAll').hidden = !fixable.length;
 		$('#cFixAll').innerHTML = `<i class="ti ti-wand"></i>إصلاح كل ما له اقتراح واحد (${fixable.length})`;
 		$('#cOut').innerHTML = broken.length ? `<div class="tvr-box" style="margin-top:10px"><table class="tvr-tbl"><thead><tr><th>المادة</th><th>الرابط المكسور واقتراحات</th></tr></thead><tbody>
@@ -146,7 +156,7 @@
 	}
 	$('#cOut').addEventListener('click', async e => { const b = e.target.closest('[data-fix]'); if (!b) return; b.disabled = true; await fix(+b.dataset.fix, +b.dataset.s); paintBroken(); reloadLog(); });
 	$('#cFixAll').addEventListener('click', async () => {
-		const list = broken.map((b, k) => [b, k]).filter(([b]) => !b.fixed && b.sug && b.sug.length === 1);
+		const list = broken.map((b, k) => [b, k]).filter(([b]) => sure(b));
 		if (!(await M.confirmBox({ title: `إصلاح ${list.length} رابطًا؟`, html: '<p>كل رابط مكسور له ملف واحد بالاسم نفسه في حسابه يصير إليه. يمكنك التراجع عن كل إصلاح من السجل.</p>', ok: 'إصلاح', icon: 'ti-wand' }))) return;
 		for (const [, k] of list) await fix(k, 0);
 		paintBroken(); reloadLog();

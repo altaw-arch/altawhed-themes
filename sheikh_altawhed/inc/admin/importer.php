@@ -571,6 +571,14 @@ function tawhed_importer_probe_ok( $p ) {
 }
 
 /**
+ * A file that is not there: 404, 410, or a web page in its place. Any other answer (403 to a server's question, 429, 503…)
+ * says nothing about the file: a link that works for visitors was replaced, or its item kept as a draft, for a day.
+ */
+function tawhed_importer_probe_dead( $p ) {
+	return is_array( $p ) && ( in_array( (int) $p[0], array( 404, 410 ), true ) || ( in_array( (int) $p[0], array( 200, 206 ), true ) && false !== strpos( (string) $p[1], 'text/html' ) ) );
+}
+
+/**
  * A media link checked: { ok: true|false|null (could not check), code, type, fixed: the archive's copy that works, or '' }.
  * A link that fails and whose path holds /media/ is tried at TAWHED_IMPORT_ARCHIVE + the rest of the path.
  */
@@ -585,7 +593,7 @@ function tawhed_importer_check_link( $url ) {
 		return $out;
 	}
 	$cache = get_transient( 'tawhed_chk_' . md5( $url ) );
-	if ( is_array( $cache ) ) {
+	if ( is_array( $cache ) && ( ! empty( $cache['ok'] ) || tawhed_importer_probe_dead( array( $cache['code'], $cache['type'] ) ) ) ) {
 		return $cache;
 	}
 	$p = tawhed_importer_probe( $url );
@@ -595,6 +603,11 @@ function tawhed_importer_check_link( $url ) {
 	}
 	list( $out['code'], $out['type'] ) = $p;
 	$out['ok'] = tawhed_importer_probe_ok( $p );
+	if ( ! $out['ok'] && ! tawhed_importer_probe_dead( $p ) ) {
+		$out['ok']  = null; // not kept either
+		$out['err'] = 'HTTP ' . $out['code'];
+		return $out;
+	}
 	$path      = (string) wp_parse_url( $url, PHP_URL_PATH );
 	$at        = strpos( $path, '/media/' );
 	if ( ! $out['ok'] && false !== $at ) {
@@ -680,6 +693,10 @@ add_action(
 					$note = is_string( $req['tawhed_note'] ) ? mb_substr( sanitize_text_field( $req['tawhed_note'] ), 0, 300 ) : '';
 					if ( '' !== $note ) {
 						$prepared->meta_input['_tawhed_import_note'] = $note; // what it lacks («مراجعة المسودات»)
+					}
+					$was = is_string( $req['tawhed_was'] ) ? esc_url_raw( $req['tawhed_was'] ) : '';
+					if ( '' !== $was ) {
+						$prepared->meta_input['_tawhed_media_was'] = $was; // its own link, where the archive's copy took its place
 					}
 					return $prepared;
 				},

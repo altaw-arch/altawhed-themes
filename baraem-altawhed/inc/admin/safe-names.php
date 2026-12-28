@@ -136,24 +136,36 @@ function baraem_names_remember( $root, $new_rel, $old_name ) {
 	update_option( 'baraem_safe_names', array_slice( $maps, 0, 30 ), false );
 }
 
-/** Whether a link (a file's, or a folder's as the start of links) is used by an item or a term of the site. */
-function baraem_names_in_use( $url ) {
+/**
+ * Whether a link (a file's, or a folder's as the start of links, with its last «/») is used by an item or a term of the
+ * site. Compared with the letters plain on both sides: a link is often written half encoded («الدرس%20الأول.mp3»), and such
+ * a file was taken for unused and renamed. $name: the file's or folder's name, for an account without a public link: its
+ * files may still be in items by links typed by hand, so any link holding that name keeps it.
+ */
+function baraem_names_in_use( $url, $name = '' ) {
+	static $links = null;
 	global $wpdb;
-	$url = (string) $url; // a folder keeps its last «/», so that «/a/1/» is not found in «/a/10/»
-	if ( '' === trim( $url, '/' ) ) {
-		return false; // an account without a public link: no item can point at it
-	}
-	foreach ( array_unique( array( $url, rawurldecode( $url ) ) ) as $form ) {
-		$like = '%' . $wpdb->esc_like( $form ) . '%';
+	$flat = fn( $u ) => '|' . preg_replace( '#/{2,}#', '/', (string) preg_replace( '#^(?:https?:)?//(?:www\.)?#i', '', rawurldecode( html_entity_decode( $u, ENT_QUOTES, 'UTF-8' ) ) ) );
+	if ( null === $links ) { // read once for a whole folder
+		$links = '';
 		// phpcs:disable WordPress.DB.DirectDatabaseQuery
-		if ( $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'baraem\\_%%' AND p.post_status NOT IN ( 'trash', 'auto-draft' ) AND m.meta_value LIKE %s LIMIT 1", $like ) )
-			|| $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->posts} WHERE post_type LIKE 'baraem\\_%%' AND post_status NOT IN ( 'trash', 'auto-draft' ) AND post_content LIKE %s LIMIT 1", $like ) )
-			|| $wpdb->get_var( $wpdb->prepare( "SELECT 1 FROM {$wpdb->termmeta} WHERE meta_key LIKE 'baraem\\_%%' AND meta_value LIKE %s LIMIT 1", $like ) ) ) {
-			return true;
+		foreach ( array(
+			"SELECT m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'baraem\\_%' AND p.post_status NOT IN ( 'trash', 'auto-draft' ) AND m.meta_value LIKE '%//%'",
+			"SELECT post_content FROM {$wpdb->posts} WHERE post_type LIKE 'baraem\\_%' AND post_status NOT IN ( 'trash', 'auto-draft' ) AND post_content LIKE '%//%'",
+			"SELECT meta_value FROM {$wpdb->termmeta} WHERE meta_key LIKE 'baraem\\_%' AND meta_value LIKE '%//%'",
+		) as $sql ) {
+			foreach ( $wpdb->get_col( $sql ) as $v ) { // phpcs:ignore WordPress.DB.PreparedSQL
+				if ( preg_match_all( '#(?:https?:)?//[^"<>]+#i', $v, $m ) ) {
+					foreach ( $m[0] as $run ) { // cut at each link after the match: one pattern for both gives up on a long text
+						$links .= implode( "\n", array_map( $flat, preg_split( '#(?=https?://)#i', $run, -1, PREG_SPLIT_NO_EMPTY ) ) ) . "\n";
+					}
+				}
+			}
 		}
 		// phpcs:enable
 	}
-	return false;
+	$want = '' === (string) $url ? '/' . $name : $flat( $url );
+	return '' !== trim( $want, '|/' ) && false !== strpos( $links, $want );
 }
 
 /** After a folder is renamed: the Arabic names recorded under its old path move to the new one. */
@@ -204,7 +216,7 @@ function baraem_names_fix_folder( $fs, $root, $rel ) {
 			continue;
 		}
 		$path = ( '' !== $rel ? $rel . '/' : '' ) . $name;
-		if ( baraem_names_in_use( $fs->url( $path ) . ( $dir ? '/' : '' ) ) ) {
+		if ( baraem_names_in_use( '' === (string) $fs->url( $path ) ? '' : $fs->url( $path ) . ( $dir ? '/' : '' ), $name . ( $dir ? '/' : '' ) ) ) {
 			$out['kept'][] = $path;
 			continue;
 		}

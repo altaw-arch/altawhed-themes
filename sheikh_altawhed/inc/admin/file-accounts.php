@@ -675,6 +675,8 @@ function tawhed_files_moved( $fs, $path, $to, WP_REST_Request $req, $fail ) {
 		$new  = tawhed_relink_account_url( $root, $to );
 		if ( '' !== $old && '' !== $new ) {
 			list( $n ) = tawhed_relink_all( $old, $new, $dir, 'نقل أو إعادة تسمية في «الملفات»' );
+		} else {
+			$n = -1; // no public link: which items use it is not known, and the screen says so
 		}
 	}
 	tawhed_files_library( (string) $req['root'], $path, $to, $dir );

@@ -202,6 +202,7 @@ window.TawhedFiles = (function () {
 				}
 				load(path);
 				if (res && res.relinked > 0 && window.TawhedManage) TawhedManage.toast(`حُدّثت روابط ${res.relinked} مادة`);
+				if (res && res.relinked < 0) TawhedAdmin.say('تم، لكن هذا الحساب بلا «رابط عام» في «إدارة FTP»، فلم تُحدَّث روابط المواد. إن كانت مادة تستعمل ' + (isDir ? 'ملفات هذا المجلد' : 'هذا الملف') + ' فحدّث رابطها من «تحديث الروابط» ← «برابطين».');
 			} catch (err) { TawhedAdmin.say(err.message || 'تعذّر'); }
 		}
 		$('[data-replace]').addEventListener('change', async e => {

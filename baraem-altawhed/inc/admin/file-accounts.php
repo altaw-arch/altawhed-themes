@@ -551,7 +551,7 @@ add_action(
 						// Used by an item: said first, and done only once confirmed (its link stops working).
 						if ( ! $req['force'] ) {
 							$url = (string) $fs->url( $path );
-							if ( '' !== $url && baraem_names_in_use( untrailingslashit( $url ) . ( $dir ? '/' : '' ) ) ) {
+							if ( baraem_names_in_use( '' === $url ? '' : untrailingslashit( $url ) . ( $dir ? '/' : '' ), basename( $path ) . ( $dir ? '/' : '' ) ) ) {
 								return new WP_Error( 'baraem_in_use', $dir ? 'ملفات هذا المجلد مستعملة في مواد الموقع' : 'هذا الملف مستعمل في مواد الموقع', array( 'status' => 409 ) );
 							}
 						}

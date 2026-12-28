@@ -13,10 +13,10 @@
  *
  * Where links live: the item's main link (meta tawhed_media_url), its attached files (meta tawhed_attachments), the text
  * of the item (post_content) and the image of a series or sheikh (term meta tawhed_image). A link is matched as written:
- * with its letters encoded (%D8%…) or not, over http or https. In the meta (a whole value is one link) it must be the
+ * with its letters encoded (%D8%…) or not or in part, over http or https, with www or without. In the meta (a whole value is one link) it must be the
  * whole link or a path under the folder; in a text it must end where a link ends (a quote, a bracket, a space …).
  *
- * The log (option tawhed_relink_log, newest first, 30 kept): { id, time, old, new, dir, why, n, root, places: { "post:12:media" =>
+ * The log (option tawhed_relink_log, newest first, 30 kept, and more of those of one item): { id, time, old, new, dir, why, n, root, places: { "post:12:media" =>
  * fingerprint of the value written } }. Written BEFORE the changes (a request cut by a time limit still leaves its
  * record). An undo changes back only the places that still hold what was written (a later edit is never overwritten),
  * and only when the file or folder is back at its old place.
@@ -28,77 +28,105 @@ const TAWHED_RELINK_MAX = 5000;
 
 /* ------------------------------------------------------------------ matching and replacing */
 
-/** A link with each part of its path encoded (%D8%…); the host and its port as they are. */
-function tawhed_relink_enc( $u ) {
-	if ( ! preg_match( '#^(https?://[^/]+)(.*)$#i', (string) $u, $m ) ) {
-		return (string) $u;
-	}
-	return $m[1] . (string) preg_replace_callback( '~(?<=/)([^/?#]+)~', fn( $x ) => rawurlencode( rawurldecode( $x[1] ) ), $m[2] );
+/** A link in its parts: [ scheme, host (and port), path with its letters plain, the rest (?… or #…) ] or null. */
+function tawhed_relink_parts( $u ) {
+	return preg_match( '~^(https?)://([^/?#]+)([^?#]*)(.*)$~is', trim( (string) $u ), $m ) ? array( strtolower( $m[1] ), strtolower( $m[2] ), preg_replace( '#/{2,}#', '/', rawurldecode( $m[3] ) ), $m[4] ) : null;
 }
 
 /**
- * The forms a link may be written in: [ old form => [ new form in the same writing, encoded? ] ]. The plain (decoded)
- * forms first, the encoded ones after them, so that for a link of plain letters the encoded writing is the one kept.
- * A new link never carries a quote or < > as such (it could close an attribute in a text).
+ * How the old link is found and what it becomes: [ re: its pattern without its end, host: a word every form of it holds,
+ * to: what a match becomes ], or null when one of the two is not a link.
+ *
+ * A real link is often written half encoded («…/الدرس%20الأول.mp3» as WordPress saves it, «…%D8%AF (2).mp3» as browsers
+ * copy it): each letter is matched plain or encoded. http or https, and with www or without, are the same file; they stay
+ * as they are written when only the path changes, and become the new link's own otherwise. A match written plain becomes plain, any
+ * other encoded; a new link never carries a quote or < > as such (it could close an attribute in a text).
  */
-function tawhed_relink_pairs( $old, $new ) {
-	$safe  = fn( $u ) => strtr( $u, array( '"' => '%22', "'" => '%27', '<' => '%3C', '>' => '%3E' ) );
-	$pairs = array();
-	foreach ( array( false => 'rawurldecode', true => 'tawhed_relink_enc' ) as $enc => $form ) {
-		$o = call_user_func( $form, $old );
-		$n = $safe( call_user_func( $form, $new ) );
-		foreach ( array( 'https://', 'http://' ) as $scheme ) {
-			$oo = (string) preg_replace( '#^https?://#i', $scheme, $o );
-			if ( strlen( $oo ) > 10 ) { // never an empty form (it would match everything)
-				$pairs[ $oo ] = array( (string) preg_replace( '#^https?://#i', $scheme, $n ), (bool) $enc );
-			}
-		}
+function tawhed_relink_rule( $old, $new ) {
+	$o = tawhed_relink_parts( $old );
+	$n = tawhed_relink_parts( $new );
+	if ( ! $o || ! $n ) {
+		return null;
 	}
-	return $pairs;
+	$bare = fn( $h ) => (string) preg_replace( '/^www\./', '', $h );
+	$path = '';
+	// (Old servers' names in Windows letters, %C7%E1…, are not UTF-8: byte by byte then, and only encoded.)
+	$utf = (bool) preg_match( '//u', $o[2] );
+	foreach ( $utf ? preg_split( '//u', $o[2], -1, PREG_SPLIT_NO_EMPTY ) : str_split( $o[2] ) as $c ) {
+		if ( '/' === $c || preg_match( '/[A-Za-z0-9]/', $c ) ) {
+			$path .= '/' === $c ? '/+' : $c; // («/media//series/…», typed by mistake in old sites, opens the same file)
+			continue;
+		}
+		if ( ! $utf && ord( $c ) > 127 ) {
+			$path .= '(?i:' . rawurlencode( $c ) . ')';
+			continue;
+		}
+		$path .= '(?:' . preg_quote( $c ) . ( '&' === $c ? '(?:amp;|\#0?38;)?' : '' ) . '|(?i:' . ( preg_match( '/[._~-]/', $c ) ? '%' . bin2hex( $c ) : rawurlencode( $c ) ) . '))';
+	}
+	$safe  = fn( $u ) => strtr( $u, array( '"' => '%22', "'" => '%27', '<' => '%3C', '>' => '%3E' ) );
+	$plain = $safe( $n[2] . $n[3] );
+	$coded = implode( '/', array_map( 'rawurlencode', explode( '/', $n[2] ) ) ) . $safe( $n[3] );
+	return array(
+		're'   => '(?i:(https?)://(www\.|)' . preg_quote( $bare( $o[1] ) ) . ')' . $path . str_replace( '&', '&(?:amp;|\#0?38;)?', preg_quote( $o[3] ) ),
+		'host' => $bare( $o[1] ),
+		'to'   => function ( $m ) use ( $o, $n, $bare, $plain, $coded ) {
+			$as_is = ! preg_match( '/%[0-9A-F]{2}/i', $m[0] ) && preg_match( '/[^\x21-\x7E]/', $m[0] ) && preg_match( '/^[^%?#]*$/u', $n[2] );
+			return ( $o[0] === $n[0] && $o[1] === $n[1] ? $m[1] : $n[0] ) . '://' . ( $o[1] === $n[1] ? $m[2] . $bare( $n[1] ) : $n[1] ) . ( $as_is ? $plain : $coded );
+		},
+	);
 }
 
 /**
  * $s with the link (a file) or the links under it (a folder) changed. $whole: $s is one link (meta), so the link must
  * start it; otherwise $s is a text, and the link must end where links end.
  */
-function tawhed_relink_str( $s, $pairs, $dir, $whole ) {
-	foreach ( $pairs as $o => list( $n, $enc ) ) {
-		if ( $whole ) {
-			$pat = '{^' . preg_quote( $o ) . ( $dir ? '(?=/|$|[?#])' : '(?=$|[?#])' ) . '}u';
-		} else {
-			// A folder: a space never ends it («دروس قديمة/…» is not «دروس», «a (2)/» is not «a»). A file: a space ends
-			// it (a link written in a sentence), but not one followed by a bracket («x.mp3 (2).mp3» is not «x.mp3»).
-			$end = $dir ? '[?#"\'<>\])]' : '[?#"\'<>\])]|\s(?!\()';
-			$pat = '{' . preg_quote( $o ) . ( $dir ? '(?=/|$|' . $end . ')' : '(?=$|' . $end . ')' ) . '}u';
-		}
-		$r = preg_replace( $pat, addcslashes( $n, '\\$' ), (string) $s );
-		$s = null === $r ? $s : $r; // a pattern that fails changes nothing
+function tawhed_relink_str( $s, $rule, $dir, $whole ) {
+	if ( $whole ) {
+		$pat = '{^' . $rule['re'] . ( $dir ? '(?=/|$|[?#])' : '(?=$|[?#])' ) . '}u';
+	} else {
+		// A folder: a space never ends it («دروس قديمة/…» is not «دروس», «a (2)/» is not «a»). A file: a space ends
+		// it (a link written in a sentence), but not one followed by a bracket («x.mp3 (2).mp3» is not «x.mp3»).
+		$end = $dir ? '[?#"\'<>\])]' : '[?#"\'<>\])]|\s(?!\()';
+		$pat = '{' . $rule['re'] . ( $dir ? '(?=/|$|' . $end . ')' : '(?=$|' . $end . ')' ) . '}u';
 	}
-	return (string) $s;
+	$r = preg_replace_callback( $pat, $rule['to'], (string) $s );
+	return null === $r ? (string) $s : $r; // a pattern that fails changes nothing
 }
 
-/** The places that may hold a link (LIKE finds them; the exact rule decides later): [ [ kind, id, where, key ] ]. */
-function tawhed_relink_places( $old ) {
+/**
+ * The places that may hold a link (its host, in SQL; the exact rule decides later, on the values read here, since a link
+ * is written in too many ways for LIKE): [ [ kind, id, where, key ] ].
+ */
+function tawhed_relink_places( $rule, $dir ) {
 	global $wpdb;
 	$found = array();
-	$likes = array();
-	foreach ( array_keys( tawhed_relink_pairs( $old, $old ) ) as $o ) {
-		$likes[] = '%' . $wpdb->esc_like( $o ) . '%';
-	}
-	$any = fn( $col ) => '(' . implode( ' OR ', array_fill( 0, count( $likes ), $col . ' LIKE %s' ) ) . ')';
-	// phpcs:disable WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.DirectDatabaseQuery
-	$meta = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_key FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%%' AND p.post_status <> 'auto-draft' AND m.meta_key IN ('tawhed_media_url','tawhed_alt_url','tawhed_attachments') AND " . $any( 'm.meta_value' ) . ' LIMIT ' . TAWHED_RELINK_MAX, $likes ) );
+	$like  = '%' . $wpdb->esc_like( $rule['host'] ) . '%';
+	$has   = fn( $v ) => preg_match( '{' . $rule['re'] . '}u', (string) $v );
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery
+	$meta = $wpdb->get_results( $wpdb->prepare( "SELECT m.post_id, m.meta_key, m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%%' AND p.post_status <> 'auto-draft' AND m.meta_key IN ('tawhed_media_url','tawhed_alt_url','tawhed_attachments') AND m.meta_value LIKE %s", $like ) );
 	foreach ( (array) $meta as $r ) {
-		$found[] = array( 'post', (int) $r->post_id, array( 'tawhed_media_url' => 'media', 'tawhed_alt_url' => 'alt' )[ $r->meta_key ] ?? 'attach', $r->meta_key );
+		if ( count( $found ) >= TAWHED_RELINK_MAX ) {
+			break;
+		}
+		// A main link is one link: judged whole here, so that those already changed leave room for the rest.
+		if ( 'tawhed_attachments' === $r->meta_key ? $has( $r->meta_value ) : tawhed_relink_str( $r->meta_value, $rule, $dir, true ) !== $r->meta_value ) {
+			$found[] = array( 'post', (int) $r->post_id, array( 'tawhed_media_url' => 'media', 'tawhed_alt_url' => 'alt' )[ $r->meta_key ] ?? 'attach', $r->meta_key );
+		}
 	}
-	$text = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type LIKE 'tawhed\\_%%' AND post_status <> 'auto-draft' AND " . $any( 'post_content' ) . ' LIMIT ' . TAWHED_RELINK_MAX, $likes ) );
-	foreach ( (array) $text as $id ) {
-		$found[] = array( 'post', (int) $id, 'content', 'post_content' );
+	$text = $wpdb->get_col( $wpdb->prepare( "SELECT ID FROM {$wpdb->posts} WHERE post_type LIKE 'tawhed\\_%%' AND post_status <> 'auto-draft' AND post_content LIKE %s", $like ) );
+	foreach ( array_chunk( array_map( 'intval', (array) $text ), 100 ) as $ids ) { // the texts are long: a few in memory at a time
+		foreach ( (array) $wpdb->get_results( "SELECT ID, post_content FROM {$wpdb->posts} WHERE ID IN (" . implode( ',', $ids ) . ')' ) as $r ) { // phpcs:ignore WordPress.DB.PreparedSQL
+			if ( $has( $r->post_content ) ) {
+				$found[] = array( 'post', (int) $r->ID, 'content', 'post_content' );
+			}
+		}
 	}
-	$terms = $wpdb->get_results( $wpdb->prepare( "SELECT term_id, meta_key FROM {$wpdb->termmeta} WHERE meta_key IN ('tawhed_image','tawhed_photo','tawhed_cover') AND " . $any( 'meta_value' ) . ' LIMIT 500', $likes ) );
+	$terms = $wpdb->get_results( $wpdb->prepare( "SELECT term_id, meta_key, meta_value FROM {$wpdb->termmeta} WHERE meta_key IN ('tawhed_image','tawhed_photo','tawhed_cover') AND meta_value LIKE %s", $like ) );
 	// phpcs:enable
 	foreach ( (array) $terms as $r ) { // a series' picture, a sheikh's photo, a season's cover
-		$found[] = array( 'term', (int) $r->term_id, substr( $r->meta_key, 7 ), $r->meta_key );
+		if ( $has( $r->meta_value ) ) {
+			$found[] = array( 'term', (int) $r->term_id, substr( $r->meta_key, 7 ), $r->meta_key );
+		}
 	}
 	return $found;
 }
@@ -124,7 +152,7 @@ function tawhed_relink_value( $f ) {
 /**
  * What a place becomes: [ value to store, its fingerprint, before (shown), after (shown) ] or null (no change).
  */
-function tawhed_relink_change( $f, $pairs, $dir ) {
+function tawhed_relink_change( $f, $rule, $dir ) {
 	list( , $id, $where, $key ) = $f;
 	if ( 'attach' === $where ) {
 		$list = get_post_meta( $id, $key, true );
@@ -135,7 +163,7 @@ function tawhed_relink_change( $f, $pairs, $dir ) {
 		$now = array();
 		foreach ( $list as &$a ) {
 			if ( is_array( $a ) && isset( $a['url'] ) ) {
-				$u = tawhed_relink_str( (string) $a['url'], $pairs, $dir, true );
+				$u = tawhed_relink_str( (string) $a['url'], $rule, $dir, true );
 				if ( $u !== $a['url'] ) {
 					$was[]    = $a['url'];
 					$now[]    = $u;
@@ -147,7 +175,7 @@ function tawhed_relink_change( $f, $pairs, $dir ) {
 		return $now ? array( $list, md5( (string) wp_json_encode( $list, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES ) ), implode( "\n", $was ), implode( "\n", $now ) ) : null;
 	}
 	$before = tawhed_relink_value( $f );
-	$after  = tawhed_relink_str( $before, $pairs, $dir, 'content' !== $where );
+	$after  = tawhed_relink_str( $before, $rule, $dir, 'content' !== $where );
 	if ( $after === $before ) {
 		return null;
 	}
@@ -175,20 +203,29 @@ function tawhed_relink_write( $f, $value ) {
 			kses_init_filters();
 		}
 	} else {
+		$was = 'media' === $where ? tawhed_detect_link( (string) get_post_meta( $id, $key, true ) ) : null;
 		update_post_meta( $id, $key, wp_slash( $value ) );
+		// From YouTube to a file or back: the player follows the item's kind, not its link (it kept playing the old one).
+		if ( 'media' === $where ) {
+			$now = tawhed_detect_link( (string) $value );
+			if ( 'youtube' === $was['kind'] || 'youtube' === $now['kind'] ) {
+				update_post_meta( $id, 'tawhed_media_kind', in_array( $now['kind'], array( 'youtube', 'pdf' ), true ) ? $now['kind'] : 'file' );
+				update_post_meta( $id, 'tawhed_youtube_id', $now['youtube_id'] ?? '' );
+			}
+		}
 	}
 }
 
 /**
  * The changes of $old (a file's link, or a folder's: then every link under it) to $new: [ [ place, change ] ].
- * Only places the person may edit. $only: an undo ([ 'places' => [ key => fingerprint ] ]: a place still holding what
- * was written) or one item ([ 'posts' => [ ids ] ]).
+ * Only places the person may edit. $only: an undo ([ 'places' => [ key => fingerprint ], 'was' => [ key => value ] ]: a place still
+ * holding what was written) or one item ([ 'posts' => [ ids ] ]).
  */
 function tawhed_relink_plan( $old, $new, $dir, $only = null ) {
-	$pairs = tawhed_relink_pairs( $old, $new );
-	$plan  = array();
-	$seen  = array();
-	foreach ( tawhed_relink_places( $old ) as $f ) {
+	$rule = tawhed_relink_rule( $old, $new );
+	$plan = array();
+	$seen = array();
+	foreach ( $rule ? tawhed_relink_places( $rule, (bool) $dir ) : array() as $f ) {
 		$k = tawhed_relink_key( $f );
 		if ( isset( $seen[ $k ] ) ) {
 			continue;
@@ -203,7 +240,10 @@ function tawhed_relink_plan( $old, $new, $dir, $only = null ) {
 		if ( 'term' === $f[0] ? ! current_user_can( 'manage_categories' ) : ! current_user_can( 'edit_post', $f[1] ) ) {
 			continue;
 		}
-		$c = tawhed_relink_change( $f, $pairs, (bool) $dir );
+		$c = tawhed_relink_change( $f, $rule, (bool) $dir );
+		if ( $c && isset( $only['was'][ $k ] ) ) {
+			$c[0] = $only['was'][ $k ]; // kept as it was: changing the link back would not give the same one
+		}
 		if ( $c ) {
 			$plan[] = array( $f, $c );
 		}
@@ -248,9 +288,20 @@ function tawhed_relink_apply( $old, $new, $dir, $why = '', $only = null ) {
 	}
 	$items  = array();
 	$places = array();
+	$was    = array();
+	$back   = tawhed_relink_rule( $new, $old );
 	foreach ( $plan as list( $f, $c ) ) {
 		$items[ $f[0] . $f[1] ]           = true;
 		$places[ tawhed_relink_key( $f ) ] = $c[1];
+		// An undo changes the link back; where that would not lead to the very same address (http and https, www, a link that
+		// was at the new place before), the value itself is kept for it.
+		$text = 'content' === $f[2];
+		$flat = fn( $v ) => rawurldecode( is_array( $v ) ? implode( "\n", array_column( $v, 'url' ) ) : (string) $v );
+		$orig = 'attach' === $f[2] ? get_post_meta( $f[1], $f[3], true ) : tawhed_relink_value( $f );
+		$undo = is_array( $c[0] ) ? array_map( fn( $a ) => is_array( $a ) && isset( $a['url'] ) ? array( 'url' => tawhed_relink_str( $a['url'], $back, $dir, true ) ) : $a, $c[0] ) : tawhed_relink_str( $c[0], $back, $dir, ! $text );
+		if ( $flat( $undo ) !== $flat( $orig ) ) {
+			$was[ tawhed_relink_key( $f ) ] = $orig;
+		}
 	}
 	$acc   = tawhed_relink_account_of( $old );
 	$entry = array(
@@ -263,10 +314,13 @@ function tawhed_relink_apply( $old, $new, $dir, $why = '', $only = null ) {
 		'n'      => count( $items ),
 		'root'   => $acc ? $acc[0] : null,
 		'places' => $places,
-	);
-	$log = (array) get_option( 'tawhed_relink_log', array() );
+	) + ( $was ? array( 'was' => $was ) : array() );
+	$log = array_values( (array) get_option( 'tawhed_relink_log', array() ) );
 	array_unshift( $log, $entry );
-	update_option( 'tawhed_relink_log', array_slice( $log, 0, 30 ), false );
+	// The last 30, and after them up to 1000 that touched one item («إصلاح كل ما له اقتراح واحد» writes one for each: with 30
+	// in all, the others could not be undone, and the changes before them were lost).
+	$log = array_values( array_filter( $log, fn( $e, $i ) => $i < 30 || ( $i < 1000 && count( (array) ( $e['places'] ?? array() ) ) < 3 ), ARRAY_FILTER_USE_BOTH ) );
+	update_option( 'tawhed_relink_log', $log, false );
 	foreach ( $plan as list( $f, $c ) ) {
 		tawhed_relink_write( $f, $c[0] );
 	}
@@ -294,7 +348,7 @@ function tawhed_relink_all( $old, $new, $dir, $why = '' ) {
 /** The log without its places (they are for the undo only). */
 function tawhed_relink_log_public() {
 	return array_map(
-		fn( $e ) => array_diff_key( (array) $e, array( 'places' => 1, 'ids' => 1 ) ),
+		fn( $e ) => array_diff_key( (array) $e, array( 'places' => 1, 'was' => 1, 'ids' => 1 ) ),
 		array_values( (array) get_option( 'tawhed_relink_log', array() ) )
 	);
 }
@@ -356,11 +410,13 @@ function tawhed_relink_items( $page, $per = 150 ) {
 }
 
 /**
- * A link outside the accounts: is its file there? 'ok' | 'missing' (404/410) | 'error' (no answer: not judged).
+ * A link outside the accounts: is its file there? 'ok' | 'missing' (404/410, or a web page instead of the sound, video or
+ * PDF; $file: instead of any file) | 'error' (no answer, or a refusal: not judged).
  * Asked like the transfer tool asks (inc/admin/transfer.php): no address inside the server's own network.
  */
-function tawhed_relink_check_url( $url ) {
+function tawhed_relink_check_url( $url, $file = false ) {
 	$args = array( 'timeout' => 6, 'redirection' => 4, 'headers' => array( 'Range' => 'bytes=0-0' ), 'limit_response_size' => 4096 );
+	$url  = tawhed_safe_url( $url ); // Arabic letters and spaces, as the players ask for it
 	$res  = function_exists( 'tawhed_xfer_get' ) ? tawhed_xfer_get( $url, $args ) : wp_safe_remote_get( $url, $args );
 	if ( is_wp_error( $res ) ) {
 		return 'error';
@@ -369,7 +425,66 @@ function tawhed_relink_check_url( $url ) {
 	if ( 404 === $code || 410 === $code ) {
 		return 'missing';
 	}
+	if ( $code >= 200 && $code < 300 && false !== stripos( (string) wp_remote_retrieve_header( $res, 'content-type' ), 'text/html' ) ) {
+		return $file || in_array( tawhed_detect_link( $url )['kind'], array( 'video', 'audio', 'pdf' ), true ) ? 'missing' : 'ok';
+	}
 	return $code >= 200 && $code < 400 ? 'ok' : 'error';
+}
+
+/**
+ * The links of a change as they will be, some of them asked for as a visitor asks, before anything is written: a wrong new
+ * address, or files that are not there yet, are said first. At most 24 links, from every folder directly under the new
+ * address in turn (the files of some folders may have moved, and those of others not), and no longer than some 25 seconds.
+ * $fs: the open account of the new address, asked when the link itself does not answer.
+ *
+ * @return array { total: links, asked, ok, missing: [links that do not open], folders: [their folders], error: how many
+ * could not be checked }
+ */
+function tawhed_relink_probe( $plan, $new, $fs = null ) {
+	$out   = array( 'total' => 0, 'asked' => 0, 'ok' => 0, 'missing' => array(), 'folders' => array(), 'error' => 0 );
+	$base  = tawhed_relink_parts( $new );
+	$links = array(); // link → whether it must be a file (an item's own link), not a page
+	foreach ( $plan as list( $f, $c ) ) {
+		foreach ( explode( "\n", $c[3] ) as $u ) {
+			if ( preg_match( '#^https?://#i', $u ) && 'youtube' !== tawhed_detect_link( $u )['kind'] ) {
+				$links[ $u ] = ! empty( $links[ $u ] ) || 'media' === $f[2];
+			}
+		}
+	}
+	$groups = array();
+	foreach ( array_keys( $links ) as $u ) {
+		$p = tawhed_relink_parts( $u );
+		$r = $base && $p ? explode( '/', ltrim( (string) substr( $p[2], strlen( rtrim( $base[2], '/' ) ) ), '/' ) ) : array();
+		$groups[ count( $r ) > 1 ? $r[0] : '' ][] = $u;
+	}
+	$out['total'] = count( $links );
+	$pick         = array();
+	for ( $i = 0; $i < 3; $i++ ) { // of each folder its first, then its last, then one between them
+		foreach ( $groups as $g => $list ) {
+			$pick[ $list[ array( 0, count( $list ) - 1, intdiv( count( $list ), 2 ) )[ $i ] ] ] = $g;
+		}
+	}
+	$pick   = array_slice( $pick, 0, 24, true );
+	$start  = microtime( true );
+	$silent = 0;
+	foreach ( $pick as $u => $g ) {
+		$s = $silent > 2 || microtime( true ) - $start > 25 ? 'error' : tawhed_relink_check_url( $u, $links[ $u ] );
+		$silent = 'error' === $s ? $silent + 1 : 0;
+		if ( 'error' === $s && $fs ) {
+			$acc = tawhed_relink_account_of( $u );
+			$s   = $acc && $fs->exists( $acc[1] ) ? 'ok' : $s;
+		}
+		$out['asked']++;
+		if ( 'missing' === $s ) {
+			$out['missing'][] = $u;
+			if ( '' !== (string) $g && ! in_array( (string) $g, $out['folders'], true ) ) {
+				$out['folders'][] = (string) $g;
+			}
+		} else {
+			$out[ $s ]++;
+		}
+	}
+	return $out;
 }
 
 /* ------------------------------------------------------------------ REST */
@@ -405,7 +520,8 @@ add_action(
 		// The «تحديث الروابط» screen: from an account and two paths, or from two links.
 		$pair = function ( WP_REST_Request $req ) {
 			if ( '' !== (string) $req['oldUrl'] ) {
-				return array( esc_url_raw( (string) $req['oldUrl'] ), esc_url_raw( (string) $req['newUrl'] ) );
+				// Without its last «/», as the change itself takes it: with it, «…/media/» was found in no item.
+				return array( untrailingslashit( esc_url_raw( (string) $req['oldUrl'] ) ), untrailingslashit( esc_url_raw( (string) $req['newUrl'] ) ) );
 			}
 			return array( tawhed_relink_account_url( (string) $req['root'], (string) $req['from'] ), tawhed_relink_account_url( (string) $req['root'], (string) $req['to'] ) );
 		};
@@ -427,8 +543,27 @@ add_action(
 					}
 					$exists = $fs->exists( $acc[1] );
 				}
-				$rows = tawhed_relink_rows( tawhed_relink_plan( $old, $new, (bool) $req['dir'] ) );
-				return rest_ensure_response( array( 'old' => $old, 'new' => $new, 'exists' => $exists, 'root' => $acc ? $acc[0] : null, 'rows' => array_slice( $rows, 0, 1000 ), 'count' => count( $rows ) ) );
+				$plan = tawhed_relink_plan( $old, $new, (bool) $req['dir'] );
+				$rows = tawhed_relink_rows( $plan );
+				$probe = tawhed_relink_probe( $plan, $new, $acc ? $fs : null );
+				if ( $probe['asked'] && ! $probe['missing'] ) {
+					set_transient( 'tawhed_relink_ok_' . md5( $old . '|' . $new . '|' . (int) $req['dir'] ), 1, 10 * MINUTE_IN_SECONDS ); // the change itself need not ask again
+				}
+				// None: a link that holds the same name elsewhere, shown so that the person sees what the items really have (after
+				// a move from another site they still hold its address, not the account's).
+				$other = '';
+				$tail  = tawhed_relink_parts( $old );
+				$tail  = $tail ? '/' . basename( $tail[2] ) . '/' : '//';
+				if ( ! $plan && '//' !== $tail ) {
+					global $wpdb;
+					foreach ( $wpdb->get_col( "SELECT m.meta_value FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_type LIKE 'tawhed\\_%' AND p.post_status <> 'auto-draft' AND m.meta_key = 'tawhed_media_url' AND m.meta_value LIKE '%://%'" ) as $v ) { // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+						if ( false !== strpos( rawurldecode( $v ) . '/', $tail ) ) {
+							$other = $v;
+							break;
+						}
+					}
+				}
+				return rest_ensure_response( array( 'old' => $old, 'new' => $new, 'exists' => $exists, 'other' => $other, 'probe' => $probe, 'root' => $acc ? $acc[0] : null, 'rows' => array_slice( $rows, 0, 1000 ), 'count' => count( $rows ) ) );
 			}
 		);
 		$route(
@@ -436,7 +571,17 @@ add_action(
 			'POST',
 			function ( WP_REST_Request $req ) use ( $pair ) {
 				list( $old, $new ) = $pair( $req );
-				list( $n, $id )    = tawhed_relink_all( $old, $new, (bool) $req['dir'], (string) $req['why'] ?: 'أداة تحديث الروابط' );
+				// Links to files that do not open are not written unless the person was told and said so (force): a whole host was
+				// swapped once for folders whose files had never left the old one.
+				$key = 'tawhed_relink_ok_' . md5( $old . '|' . $new . '|' . (int) $req['dir'] );
+				if ( ! $req['force'] && ! get_transient( $key ) ) {
+					$probe = tawhed_relink_probe( tawhed_relink_plan( $old, $new, (bool) $req['dir'] ), $new );
+					if ( $probe['missing'] ) {
+						return new WP_Error( 'tawhed_relink_missing', sprintf( 'لم يتغير شيء: جُرّب %1$d من الروابط الجديدة فلم يُفتح منها %2$d، مثل %3$s. انقل الملفات إلى العنوان الجديد أولًا، أو اختر «أعرف، حدّث الروابط على أي حال».', $probe['asked'], count( $probe['missing'] ), $probe['missing'][0] ), array( 'status' => 409, 'probe' => $probe ) );
+					}
+				}
+				delete_transient( $key );
+				list( $n, $id ) = tawhed_relink_all( $old, $new, (bool) $req['dir'], (string) $req['why'] ?: 'أداة تحديث الروابط' );
 				return rest_ensure_response( array( 'changed' => $n, 'log' => $id ) );
 			}
 		);
@@ -455,17 +600,18 @@ add_action(
 					}
 					// The links go back only if the file or folder is back at its old place.
 					$acc = tawhed_relink_account_of( $e['old'] );
-					if ( $acc ) {
+					// (force: the person was told it is not there, and wants the former links all the same.)
+					if ( $acc && ! $req['force'] ) {
 						$fs = Tawhed_Files_FS::open( $acc[0], tawhed_ftp_pass( $req ) );
 						if ( is_wp_error( $fs ) ) {
 							return $fs;
 						}
 						if ( ! $fs->exists( $acc[1] ) ) {
-							return new WP_Error( 'tawhed_relink', 'الملف أو المجلد ليس في مكانه القديم (' . $acc[1] . '). أعده إليه أولًا ثم تراجع، وإلا صارت الروابط إلى مكان فارغ.', array( 'status' => 409 ) );
+							return new WP_Error( 'tawhed_relink_gone', 'الملف أو المجلد ليس في مكانه القديم (' . $acc[1] . '). أعده إليه أولًا ثم تراجع، وإلا صارت الروابط إلى مكان فارغ.', array( 'status' => 409 ) );
 						}
 					}
 					$before    = count( (array) $e['places'] );
-					list( $n ) = tawhed_relink_apply( $e['new'], $e['old'], ! empty( $e['dir'] ), 'تراجع', array( 'places' => (array) $e['places'] ) );
+					list( $n ) = tawhed_relink_apply( $e['new'], $e['old'], ! empty( $e['dir'] ), 'تراجع', array( 'places' => (array) $e['places'], 'was' => (array) ( $e['was'] ?? array() ) ) );
 					if ( $n ) {
 						$log = (array) get_option( 'tawhed_relink_log', array() ); // the undo logged itself on top
 						foreach ( $log as &$x ) {

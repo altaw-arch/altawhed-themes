@@ -568,7 +568,7 @@ const TAWHED_DATA_LOCK = 'tawhed_front_data_lock'; // one rebuild at a time
  */
 function tawhed_front_data_file() {
 	// A new theme version (or a change to this file) rebuilds the file once: its shapes and formats may have changed.
-	$build  = TAWHED_VERSION . '-' . filemtime( __FILE__ ) . '-' . filemtime( __DIR__ . '/permalinks.php' ); // the links are in the data too
+	$build  = TAWHED_VERSION . '-' . filemtime( __FILE__ ) . '-' . filemtime( __DIR__ . '/permalinks.php' ) . '-' . md5( get_option( 'home' ) . get_option( 'permalink_structure' ) ); // the links are in the data too
 	$rev    = (string) get_option( TAWHED_DATA_REV, '' );
 	$cached = get_option( TAWHED_DATA_OPTION );
 	if ( ! is_array( $cached ) || empty( $cached['path'] ) || ! file_exists( $cached['path'] ) ) {

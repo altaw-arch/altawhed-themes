@@ -179,7 +179,12 @@ add_action(
 								// A dead link whose copy in the archive works: that copy.
 								$c = $r['urls'] && ! $r['urls'][0]['att'] ? get_transient( 'tawhed_chk_' . md5( esc_url_raw( $r['urls'][0]['url'] ) ) ) : false;
 								if ( is_array( $c ) && false === $c['ok'] && ! empty( $c['fixed'] ) ) {
-									update_post_meta( $id, 'tawhed_media_url', esc_url_raw( $c['fixed'] ) );
+									// Asked again (that answer may be a day old), and logged: it can be undone from «تحديث الروابط».
+									delete_transient( 'tawhed_chk_' . md5( esc_url_raw( $r['urls'][0]['url'] ) ) );
+									$c = tawhed_fd_link( $r['urls'][0]['url'] );
+									if ( false === $c['ok'] && '' !== $c['fixed'] ) {
+										tawhed_relink_apply( $r['urls'][0]['url'], esc_url_raw( $c['fixed'] ), false, 'نسخة الأرشيف بدل رابط لا يعمل', array( 'posts' => array( $id ) ) );
+									}
 								}
 								update_post_meta( $id, '_tawhed_fd_published', time() );
 								wp_update_post( $pub );
