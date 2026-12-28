@@ -1,0 +1,10 @@
+# Notes, build files and scripts of the theme are not for visitors.
+<FilesMatch "\.(md|json|lock|sh|txt|log|bak|zip)$">
+	<IfModule mod_authz_core.c>
+		Require all denied
+	</IfModule>
+	<IfModule !mod_authz_core.c>
+		Order allow,deny
+		Deny from all
+	</IfModule>
+</FilesMatch>
