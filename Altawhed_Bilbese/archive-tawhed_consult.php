@@ -136,7 +136,7 @@ function render() {
       <div class="meta">
         ${x.cat ? `<button class="cat" data-c="${ex(x.cat)}">${ex(x.cat)}</button>` : ''}
         ${x.rec ? `<span class="rec"><i class="ti ${x.rec === 'video' ? 'ti-video' : 'ti-headphones'}"></i>${x.rec === 'video' ? 'مرئية' : 'صوتية'}</span>` : ''}
-        ${x.who ? `<span class="who"><span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span></span>` : ''}
+        ${x.who ? `<span class="who${S.find(x.who)?.link ? ' sk-go' : ''}"><span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span></span>` : ''}
         <span><i class="ti ti-calendar" style="vertical-align:-2px"></i> ${fmtDate(x.date)}</span>
         ${TawhedVw(x)}
         <span class="acts">

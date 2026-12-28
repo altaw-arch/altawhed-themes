@@ -197,7 +197,7 @@ function tawhed_title_sheikh_only( $p ) {
  * → «شرح تجريد التوحيد», 5. Also «الدرس 12», «الحلقة الحادية والعشرون», «رقم 3», «(7)», «ح 4», «05 - …».
  *
  * @param string $title A title (cleaned).
- * @return array|null [ 'name' => series name, 'order' => number ]
+ * @return array|null [ 'name' => series name, 'order' => number, 'before' => the words before the number, 'after' => those after ]
  */
 function tawhed_title_series( $title ) {
 	$tokens = preg_split( '/\s+/u', trim( (string) $title ) );
@@ -274,6 +274,8 @@ function tawhed_title_series( $title ) {
 	if ( $num < 1 || $num > 999 ) {
 		return null;
 	}
+	$before = implode( ' ', array_slice( $tokens, 0, $from ) );
+	$after  = implode( ' ', array_slice( $tokens, $from + $len ) );
 	array_splice( $tokens, $from, $len );
 	$name = implode( ' ', $tokens );
 	$name = preg_replace( '/^[\s\-–—_|:،,.؛]+|[\s\-–—_|:،,.؛]+$/u', '', $name );
@@ -282,7 +284,7 @@ function tawhed_title_series( $title ) {
 	if ( count( preg_split( '/\s+/u', $name ) ) < 2 ) {
 		$name = ''; // «المجلس الخامس» alone: its number, and no series name
 	}
-	return array( 'name' => $name, 'order' => $num );
+	return array( 'name' => $name, 'order' => $num, 'before' => $before, 'after' => $after );
 }
 
 /** The site's series of that name, if there is one (for one sheikh when several have it). */

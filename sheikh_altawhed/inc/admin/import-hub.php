@@ -17,6 +17,7 @@ function tawhed_import_tools() {
 		'tawhed-fix-articles' => array( 'إصلاح المقالات المستوردة', 'ti-wand', 'عناوين المقالات المستوردة من Word وكتّابها وصورها، تُراجَع ثم تُصلَح: العنوان من أول سطر، وحذف تكراره وسطري «كتبه»، وصورة كتّابها.' ),
 		'tawhed-import-word'  => array( 'مقالات من ملفات Word', 'ti-file-word', 'ملفات Word تصير مقالات، بعد مراجعة عناوينها وكتّابها وتصنيفاتها.' ),
 		'tawhed-fix-drafts'   => array( 'مراجعة المسودات', 'ti-file-check', 'ما حُفظ مسودة في النقل وله قاعدة واضحة يُنقل إلى قسمه ويُنشر.' ),
+		'tawhed-fix-series'   => array( 'ضمّ المواد إلى سلاسلها', 'ti-stack-2', 'مواد بلا سلسلة تُجمع حسب عناوينها، وتُراجَع ثم تُضمّ بأرقامها.' ),
 		'tawhed-channels'     => array( 'مقارنة القنوات', 'ti-brand-youtube', 'ما نُشر في يوتيوب وتليجرام في مدة ولم يُنشر في الموقع، بروابطه.' ),
 		'tawhed-duplicates'   => array( 'فحص المواد المكررة', 'ti-copy', 'النسخ المكررة في كل قسم: نفس الشيخ ونفس المدة أو الحجم (صوت مع صوت، وفيديو مع فيديو)، وتُنقل الزائدة إلى المحذوفات.' ),
 		'tawhed-durations'    => array( 'إكمال المدد', 'ti-clock-play', 'مدة كل صوت وفيديو بلا مدة، تُقرأ في المتصفح.' ),
@@ -29,7 +30,7 @@ function tawhed_import_tools() {
 function tawhed_import_groups() {
 	return array(
 		array( 'جلب المواد', 'ti-download', array( 'tawhed-importer', 'tawhed-import-excel', 'tawhed-import-word', 'tawhed-safe-names', 'tawhed-import-folder', 'tawhed-channels', 'tawhed-mag-links' ) ),
-		array( 'مراجعة وتصحيح', 'ti-checklist', array( 'tawhed-fix-articles', 'tawhed-fix-drafts', 'tawhed-old-content', 'tawhed-duplicates' ) ),
+		array( 'مراجعة وتصحيح', 'ti-checklist', array( 'tawhed-fix-articles', 'tawhed-fix-drafts', 'tawhed-fix-series', 'tawhed-old-content', 'tawhed-duplicates' ) ),
 		array( 'إكمال وتحسين', 'ti-sparkles', array( 'tawhed-durations', 'tawhed-images' ) ),
 	);
 }

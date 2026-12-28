@@ -334,8 +334,8 @@ $('hArts').innerHTML = ARTS.map(x => `<a class="hq" href="${x.page || 'articles.
 D.SERIES.length ? $('hSeries').innerHTML = D.SERIES.slice(0, HN('series', 8)).map(s => seriesCard(s, true)).join('') : hide('hSeries');
 
 const COLORS = ['#7A1F1F', '#1F6B45', '#5A2020', '#6B4E16', '#3B0F0F', '#174F34'];
-$('hBooks').innerHTML = T.BOOKS.slice(0, HN('books', 6)).map((b, k) => `<div class="bc"><a href="${b.page || 'book.html'}"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,' + COLORS[k % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div></a><h3><a href="${b.page || 'book.html'}">${b.title}</a></h3>${TawhedVw(b, 'r')}
-  <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${b.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
+$('hBooks').innerHTML = T.BOOKS.slice(0, HN('books', 6)).map((b, k) => `<div class="bc"><div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(' + b.img + ')' : 'background:linear-gradient(160deg,' + COLORS[k % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, 'book')}${b.img ? '' : '<div class="orn">✦ ✦ ✦</div><div class="ct">' + b.title.replace(/^كتاب\s+/, '') + '</div>'}</div><h3><a href="${b.page || 'book.html'}">${b.title}</a></h3>${TawhedVw(b, 'r')}
+  <div class="acts bc-acts"><span class="ic" aria-hidden="true"><i class="ti ti-book-2"></i></span>${b.pdf && !b.ro ? `<a class="ic" href="${b.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 
 // Narrow screens: the arrow on the outer edge moves to the next item; at the end it turns round and goes back to the start.
 // The rows: drag to move (a drag is not a click), the arrow for the next item; at the end it goes back to the start;
@@ -364,8 +364,8 @@ edgeArrow('hBooks', 'bNext', '.bc', '.cover');
 
 // The magazine: the newest issues, as covers (like the books).
 const MAGS = ((T.MAGAZINE) || []).slice(0, HN('magazine', 6));
-$('hMag').innerHTML = MAGS.map((m, k) => `<div class="bc"><a href="${m.page || 'book.html'}"><div class="cover${m.img ? ' img' : ''}" style="${m.img ? 'background-image:url(' + m.img + ')' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[(k + 2) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(m, 'mag')}${m.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${m.title}</div>`}</div></a><h3><a href="${m.page || 'book.html'}">${m.title}</a></h3>${TawhedVw(m, 'r')}
-  <div class="acts bc-acts"><a class="ic" aria-label="عرض" title="عرض" href="${m.page || 'book.html'}"><i class="ti ti-book-2"></i></a>${m.pdf ? `<a class="ic" href="${window.TawhedDL ? TawhedDL(m.pdf) : m.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
+$('hMag').innerHTML = MAGS.map((m, k) => `<div class="bc"><div class="cover${m.img ? ' img' : ''}" style="${m.img ? 'background-image:url(' + m.img + ')' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[(k + 2) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(m, 'mag')}${m.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${m.title}</div>`}</div><h3><a href="${m.page || 'book.html'}">${m.title}</a></h3>${TawhedVw(m, 'r')}
+  <div class="acts bc-acts"><span class="ic" aria-hidden="true"><i class="ti ti-book-2"></i></span>${m.pdf ? `<a class="ic" href="${window.TawhedDL ? TawhedDL(m.pdf) : m.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 edgeArrow('hMag', 'mNext', '.bc', '.cover');
 edgeArrow('hSeries', 'sNext', '.sercard', '.top');
 edgeArrow('hFiles', 'fNext', '.mlf-tile', '.mlf-tile'); // «ملفات المواسم» (inc/seasons.php), when there
