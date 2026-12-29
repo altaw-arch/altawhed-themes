@@ -7,6 +7,8 @@ body{font-family:var(--font-body)}
 /* The pages' headings are in the site's heading type. */
 #tawhed-page :is(.lhead h1,.sec-h,.crumbs + h1,main.watch h1#title,.stage .info h1,.bhead .btitle,.head h1,.art-head h1,h1.pt){font-family:var(--font-head)}
 
+#tawhed-page .sec-h a{font-family:var(--font-body)}
+
 /* The parent's rules for plain links and headings do not reach the header, the footer and the home page. */
 :where(.gm) a{color:var(--accent);text-decoration:underline}
 .gm :focus-visible{outline:3px solid var(--gold);outline-offset:2px}
@@ -36,3 +38,12 @@ main.watch #desc{white-space:pre-line}
 .gm-sbooks b{display:block;margin-top:8px;font-size:calc(14px*var(--fz,1));line-height:1.6}
 /* The count after a series' name, or alone, does not climb over what is before it. */
 :is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>:not(span)+.vw:not([hidden]),:is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>.vw:first-child:not([hidden]){margin-right:0}
+/* The sections' counters above the footer (the parent's .fcnt): the names whole in their columns on a phone, and the
+   «to top» button steps up instead of covering the last one. */
+.fcnt a{border-color:var(--line)}
+@media(max-width:600px){.fcnt.many span{font-size:10.5px;white-space:nowrap}}
+@media(max-width:380px){.fcnt.many{--w:66px}} /* swiped sideways, still one row */
+.gm-to-top{transition:bottom .2s}
+@media(max-width:1130px){.fcnt-in .gm-to-top{bottom:calc(164px + var(--player-h,0px))}}
+/* The footer's accounts stand at the left edge, as in Altawhed. */
+footer .ft .ft-s1{margin-inline-start:auto}

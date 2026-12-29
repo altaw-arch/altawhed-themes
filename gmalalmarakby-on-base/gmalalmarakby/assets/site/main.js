@@ -1,4 +1,4 @@
-/* The header (menu on phones, search with live results, font size), «العودة إلى الأعلى» and the home page's live schedule.
+/* The header (menu on phones, search with live results, font size) and «العودة إلى الأعلى».
    From the original theme. The header stays while nav.js changes the page: what belongs to a page is started again on
    its event «tawhed:enter». */
 (function () {
@@ -29,15 +29,21 @@
     });
   }
 
-  /* لوحة البحث */
+  /* البحث: إطار منبثق وسط الشاشة. يُغلق بزره وبـ Esc وبالضغط خارجه، وعند فتح نتيجة. */
   var sBtn = $('#search-toggle');
   var sPanel = $('#search-panel');
-  if (sBtn && sPanel) {
+  if (sBtn && sPanel && sPanel.showModal) {
+    var down = null; /* where the press began: a selection dragged out of the box does not close it */
     sBtn.addEventListener('click', function () {
-      var show = sPanel.hasAttribute('hidden');
-      if (show) { sPanel.removeAttribute('hidden'); } else { sPanel.setAttribute('hidden', ''); }
-      sBtn.setAttribute('aria-expanded', show ? 'true' : 'false');
-      if (show) { var i = $('input[type="search"]', sPanel); if (i) i.focus(); }
+      if (nav && nav.classList.contains('open')) { nav.classList.remove('open'); menuBtn.setAttribute('aria-expanded', 'false'); }
+      if (!sPanel.open) sPanel.showModal();
+      var i = $('input[type="search"]', sPanel);
+      if (i) { i.focus(); i.select(); }
+    });
+    $('#search-close').addEventListener('click', function () { sPanel.close(); });
+    sPanel.addEventListener('pointerdown', function (e) { down = e.target; });
+    sPanel.addEventListener('click', function (e) {
+      if (e.target === sPanel && down === sPanel) sPanel.close(); /* the dark ground around the box */
     });
   }
 
@@ -74,46 +80,6 @@
   stick();
   window.addEventListener('resize', stick);
   window.addEventListener('load', stick);
-
-  /* «جدول البث المباشر» في الرئيسية */
-  var liveTimer = 0;
-  function initSchedule() {
-    clearInterval(liveTimer);
-    var live = $('.gm-live-list');
-    if (!live) return;
-    var skew = +live.dataset.now - Date.now(), asked = {}; /* the server's clock: a visitor's wrong one says nothing false */
-    function left(ms) {
-      var m = Math.ceil(ms / 60000), h = Math.floor(m / 60);
-      return h >= 24 ? '' : ' · بعد ' + (h ? h + ' س' + (m % 60 ? ' و' : '') : '') + (m % 60 || !h ? (m % 60) + ' د' : '');
-    }
-    function tick() {
-      var now = Date.now() + skew;
-      $$('li', live).forEach(function (li) {
-        var s = +li.dataset.start, e = +li.dataset.end, w = $('.gm-live-when', li);
-        if (now >= e) { li.remove(); return; }
-        var on = li.dataset.yt ? li.dataset.live === '1' : now >= s;
-        li.classList.toggle('on', on);
-        w.textContent = on ? 'مباشر الآن' : w.dataset.t + (now < s ? left(s - now) : '');
-        /* From five minutes before its time to thirty after, YouTube is asked (through the site) whether it has begun. */
-        if (li.dataset.yt && !on && now > s - 300000 && now < s + 1800000 && !(asked[li.dataset.id] > now - 120000)) {
-          asked[li.dataset.id] = now;
-          fetch(live.dataset.status + (live.dataset.status.indexOf('?') >= 0 ? '&' : '?') + 'id=' + encodeURIComponent(li.dataset.id))
-            .then(function (r) { return r.json(); }).then(function (d) {
-              if (!d || !d.live) return;
-              li.dataset.live = '1';
-              var a = $('a.gm-btn', li);
-              if (a && /^https:\/\/www\.youtube\.com\//.test(d.url || '')) a.href = d.url;
-              tick();
-            }).catch(function () {});
-        }
-      });
-      if (!$('li', live)) { var sec = live.closest('section'); if (sec) sec.remove(); clearInterval(liveTimer); }
-    }
-    tick();
-    if ($('li', live)) liveTimer = setInterval(tick, 30000);
-  }
-  initSchedule();
-  window.addEventListener('tawhed:leave', function () { clearInterval(liveTimer); });
 
   /* البحث الحي: نتائج منسدلة أثناء الكتابة */
   var MARKS = '[\\u064B-\\u065F\\u0670\\u0640]*'; /* تشكيل وتطويل: لا يمنع المطابقة */
@@ -386,8 +352,7 @@
   /* A page opened without a reload: the menu and the search panel close, the page's own parts start. */
   window.addEventListener('tawhed:enter', function () {
     if (nav && nav.classList.contains('open')) { nav.classList.remove('open'); if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false'); }
-    if (sPanel && !sPanel.hasAttribute('hidden')) { sPanel.setAttribute('hidden', ''); sBtn.setAttribute('aria-expanded', 'false'); }
+    if (sPanel && sPanel.open) sPanel.close();
     if (top && window.scrollY <= 700) top.setAttribute('hidden', '');
-    initSchedule();
   });
 })();

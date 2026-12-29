@@ -24,9 +24,6 @@ function gm_look_fields() {
 		'hero_text'     => array( "«يظنُّ الناسُ بي خيرًا وإنّي\nلَشرُّ الناسِ إن لم تعفُ عنّي»", 'lines' ),
 		'hero_bg'       => array( '', 'image' ),
 		'social_img'    => array( '', 'image' ),
-		'show_stats'    => array( 1, 'bool' ),
-		'cta_title'     => array( 'تابع الجديد', 'text' ),
-		'cta_text'      => array( 'اشترك في قناتنا ليصلك كل درس ومقال جديد فور نشره.', 'lines' ),
 	);
 }
 

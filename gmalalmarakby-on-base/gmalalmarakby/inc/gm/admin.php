@@ -94,7 +94,6 @@ function gm_home_data() {
 	return array(
 		'src'     => gm_menu_src(), // which of the two menus the header shows
 		'wpMenu'  => array( 'has' => has_nav_menu( 'primary' ), 'url' => current_user_can( 'edit_theme_options' ) ? admin_url( 'nav-menus.php' ) : '' ),
-		'widgets' => admin_url( 'widgets.php' ),
 	);
 }
 

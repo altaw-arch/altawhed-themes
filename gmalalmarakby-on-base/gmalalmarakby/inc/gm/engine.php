@@ -62,9 +62,6 @@ add_filter(
 		$g   = 'الاقتراحات وشريط التثبيت';
 		$out = array();
 		foreach ( $f as $k => $v ) {
-			if ( in_array( $k, array( 'foot_on', 'foot_min' ), true ) ) {
-				continue; // the counters above the parent's footer: this site has its own strip («شكل الواجهة»)
-			}
 			if ( 'bar_delay' === $k ) {
 				$out['sug_on'] = array( 'اقتراح مادة للزائر حين يفتح صفحة داخلية (لا يظهر في الرئيسية)', 1, 0, 1, $g );
 				$out['bar_on'] = array( 'إظهار شريط «ثبّت الموقع تطبيقًا» للزائر من الهاتف', 0, 0, 1, $g );
@@ -180,54 +177,22 @@ add_filter(
 		return $out + $n; // one the parent adds later comes after them
 	}
 );
-/** The site's accounts: [ label, url ], the empty ones left out. */
-function gm_social_links() {
-	$out = array();
-	$url = tawhed_get_site_settings()['social'];
-	foreach ( tawhed_social_networks() as $k => $n ) {
-		if ( ! empty( $url[ $k ] ) ) {
-			$out[] = array( $n[0], $url[ $k ] );
-		}
-	}
-	return $out;
-}
-
-/**
- * Home sections in their default order: key => [label, icon, default count (0: it has no number), shown by default]. The
- * original's six and counts; the others show once they have something.
- */
-add_filter(
-	'tawhed_home_blocks',
-	fn() => array(
-		'live'        => array( 'البث المباشر', 'ti-broadcast', 6, true ),
-		'seasons'     => array( 'ملفات المواسم', 'ti-moon-stars', 6, true ),
-		'audio'       => array( 'الصوتيات', 'ti-headphones', 6, true ),
-		'videos'      => array( 'المرئيات', 'ti-video', 6, true ),
-		'recitations' => array( 'التلاوات', 'ti-book', 6, true ),
-		'series'      => array( 'السلاسل العلمية', 'ti-list-numbers', 8, true ),
-		'articles'    => array( 'المقالات', 'ti-article', 6, true ),
-		'msh'         => array( tawhed_msh_label(), 'ti-pencil', 6, true ),
-		'books'       => array( 'الكتب', 'ti-books', 6, true ),
-		'consult'     => array( 'الاستشارات', 'ti-message-question', 6, true ),
-		'about'       => array( tawhed_about_label(), 'ti-user', 0, true ),
-	)
-);
-
 /** Top menu items in their default order: key => [label, default URL, shown by default]. */
 add_filter(
 	'tawhed_menu_defaults',
 	fn() => array(
+		// The parent's names and order, «عن الشيخ» last (owner, 29 Dec 2026).
 		'home'        => array( 'الرئيسية', home_url( '/' ), true ),
-		'audio'       => array( 'الصوتيات', tawhed_url( 'audio' ), true ),
-		'videos'      => array( 'المرئيات', tawhed_url( 'videos' ), true ),
-		'recitations' => array( 'التلاوات', tawhed_url( 'recitations' ), true ),
-		'books'       => array( 'الكتب', tawhed_url( 'books' ), true ),
-		'articles'    => array( 'المقالات', tawhed_url( 'articles' ), true ),
+		'recitations' => array( 'تلاوات', tawhed_url( 'recitations' ), true ),
+		'videos'      => array( 'مرئيات', tawhed_url( 'videos' ), true ),
+		'audio'       => array( 'صوتيات', tawhed_url( 'audio' ), true ),
+		'books'       => array( 'كتب', tawhed_url( 'books' ), true ),
+		'articles'    => array( 'مقالات', tawhed_url( 'articles' ), true ),
 		'msh'         => array( tawhed_msh_label(), tawhed_url( 'msh' ), true ),
-		'consult'     => array( 'الاستشارات', tawhed_url( 'consultations' ), true ),
+		'consult'     => array( 'استشارات', tawhed_url( 'consultations' ), true ),
+		'series'      => array( 'السلاسل', tawhed_url( 'series' ), true ),
+		'seasons'     => array( 'ملفات المواسم', tawhed_season_url(), false ),
 		'about'       => array( tawhed_about_label(), tawhed_url( 'about' ), true ),
-		'seasons'     => array( 'ملفات المواسم', tawhed_season_url(), true ),
-		'series'      => array( 'السلاسل', tawhed_url( 'series' ), false ),
 	)
 );
 // The sections the original did not have show in the menu once they have something.
@@ -248,18 +213,6 @@ add_filter(
 add_filter(
 	'tawhed_site_settings',
 	function ( $out, $value ) {
-		$blocks = tawhed_home_blocks();
-		$saved  = array_map( fn( $b ) => is_array( $b ) ? sanitize_key( $b['key'] ?? '' ) : '', (array) ( $value['home'] ?? array() ) );
-		$home   = array_column( $out['home'], null, 'key' );
-		foreach ( $home as $k => &$b ) {
-			$b['count'] = $blocks[ $k ][2] ? $b['count'] : 0;
-		}
-		unset( $b );
-		// The saved order, then what it does not know: «البث» and «ملفات المواسم» at the top, the others at the end, in their own order.
-		$order = array_values( array_intersect( array_unique( $saved ), array_keys( $blocks ) ) );
-		$new   = array_diff( array_keys( $blocks ), $order );
-		$top   = array_intersect( $new, array( 'live', 'seasons' ) );
-		$out['home']     = array_map( fn( $k ) => $home[ $k ], array_merge( array_values( $top ), $order, array_values( array_diff( $new, $top ) ) ) );
 		$out['menu_src'] = in_array( $value['menu_src'] ?? '', array( 'site', 'wp' ), true ) ? $value['menu_src'] : '';
 		if ( 'off' === ( $value['ask_mode'] ?? '' ) ) {
 			$out['ask_mode'] = 'off';
@@ -435,7 +388,7 @@ add_filter(
 );
 add_filter( 'tawhed_front_build', fn( $s ) => $s . '|gm' . GM_VERSION . filemtime( __FILE__ ) );
 
-// The parts of the data a page of this theme reads; the home page and the lists of index.php are printed by the server.
+// The parts of the data a page of this theme reads; the lists of index.php are printed by the server.
 add_filter(
 	'tawhed_page_data',
 	function ( $own, $page ) {
@@ -445,7 +398,10 @@ add_filter(
 		if ( $page ) {
 			return 'library' === $page ? $own : array(); // a topic, the seasons, «عن الشيخ»: printed by the server
 		}
-		if ( is_front_page() || is_home() || is_category() || is_tag() || is_date() || is_author() ) {
+		if ( is_front_page() ) {
+			return $own;
+		}
+		if ( is_home() || is_category() || is_tag() || is_date() || is_author() ) {
 			return array();
 		}
 		return is_tax( 'lecture_series' ) ? array( 'audio' ) : $own;

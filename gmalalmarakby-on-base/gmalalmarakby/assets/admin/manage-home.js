@@ -24,7 +24,7 @@
 		<section class="tve-card">
 			<h2><i class="ti ti-layout-rows"></i>أجزاء الرئيسية</h2>
 			<div class="tve-body">
-				<p class="hint">اختر ما يظهر في الرئيسية وترتيبه وعدد المواد في كل جزء. الجزء الذي ليس فيه مواد لا يظهر في الموقع: «البث المباشر» بعد تشغيله في «جدول البث»، و«ملفات المواسم» في وقتها، و«عن الشيخ» بعد حفظ صفحته.</p>
+				<p class="hint">اختر ما يظهر في الرئيسية وترتيبه وعدد المواد في كل جزء. الجزء الذي ليس فيه مواد لا يظهر في الموقع. أعلى الرئيسية (الصورة والعبارة والبحث) من «شكل الواجهة»، و«البث المباشر» و«ملفات المواسم» يظهران فوق هذه الأجزاء في وقتهما.</p>
 				<ol class="tvm-rows" id="hmBlocks"></ol>
 			</div>
 		</section>
@@ -40,18 +40,17 @@
 				</div>
 			</div>
 		</section>
-	</div>
-	<p class="hint"><i class="ti ti-layout-bottombar"></i> أعمدة التذييل الثلاثة من <a href="${esc(D.widgets)}">المظهر ← الودجات</a>، وروابطه السفلية من قائمة «التذييل» في <a href="${esc(D.wpMenu.url)}">المظهر ← القوائم</a>.</p>`;
+	</div>`;
 
 	const arrows = (k, n, what) => `<span class="tvm-arrows"><button type="button" class="tvm-ib" data-mv="-1" data-k="${k}" aria-label="تقديم ${esc(what)}" ${k === 0 ? 'disabled' : ''}><i class="ti ti-chevron-up"></i></button><button type="button" class="tvm-ib" data-mv="1" data-k="${k}" aria-label="تأخير ${esc(what)}" ${k === n - 1 ? 'disabled' : ''}><i class="ti ti-chevron-down"></i></button></span>`;
 	const grip = '<button type="button" class="tvm-grip" aria-label="اسحب لتغيير الترتيب"><i class="ti ti-grip-vertical"></i></button>';
 
 	function paintBlocks() {
 		$('#hmBlocks').innerHTML = st.home.map((b, k) => {
-			const [label, ti, num] = D.blocks[b.key];
+			const [label, ti] = D.blocks[b.key];
 			return `<li class="tvm-r${b.on ? '' : ' off'}" data-sort="${b.key}">
 				${grip}<i class="ti ${esc(ti)} tvm-ri"></i><b class="tvm-rl">${esc(label)}</b>
-				${num ? `<label class="tvm-cnt-in" title="عدد المواد">العدد<input type="number" min="1" max="24" value="${b.count}" data-count="${k}" aria-label="عدد مواد ${esc(label)}"></label>` : ''}
+				<label class="tvm-cnt-in" title="عدد المواد">العدد<input type="number" min="1" max="24" value="${b.count}" data-count="${k}" aria-label="عدد مواد ${esc(label)}"></label>
 				<label class="tve-toggle" title="يظهر في الرئيسية"><input type="checkbox" data-on="${k}" ${b.on ? 'checked' : ''} aria-label="إظهار ${esc(label)}"></label>
 				${arrows(k, st.home.length, label)}
 			</li>`;

@@ -167,59 +167,6 @@ function gm_reading_time( $post ) {
 	return max( 1, (int) ceil( $words / 180 ) );
 }
 
-/** Every opening, play and read of an item, the original theme's count included (it is kept where it was). */
-function gm_views( $id ) {
-	$n = 0;
-	foreach ( array( '_tawhed_views', '_tawhed_plays', '_tawhed_reads', '_bawaba_views' ) as $k ) {
-		$n += (int) get_post_meta( $id, $k, true );
-	}
-	return $n;
-}
-
-/**
- * The line under a card's title: date, length, reading time, views (hidden under the least number, «أرقام العرض»).
- */
-function gm_meta_line( $post = null ) {
-	$p     = get_post( $post );
-	$key   = gm_key( $p );
-	$sep   = '<span class="gm-sep" aria-hidden="true">·</span><wbr>'; // a line may break between two facts, never inside one
-	$items = array( '<time datetime="' . esc_attr( get_the_date( 'c', $p ) ) . '">' . esc_html( get_the_date( '', $p ) ) . '</time>' );
-	if ( in_array( $key, array( 'audio', 'video', 'recitation' ), true ) && '' !== ( $d = gm_media( $p )['duration'] ) ) {
-		$items[] = '<span>المدة: <bdi>' . esc_html( $d ) . '</bdi></span>';
-	}
-	if ( 'article' === $key || 'msh' === $key ) {
-		$items[] = '<span>' . esc_html( number_format_i18n( gm_reading_time( $p ) ) ) . ' د للقراءة</span>';
-	}
-	$out = implode( $sep, $items );
-	if ( tawhed_num( 'view_on' ) ) {
-		$n = gm_views( $p->ID );
-		if ( $n >= max( 1, tawhed_num( 'view_min' ) ) ) {
-			$out .= $sep . '<span class="gm-vw">' . esc_html( number_format_i18n( $n ) ) . ' مشاهدة</span>';
-		}
-	}
-	return '<p class="gm-meta">' . $out . '</p>';
-}
-
-/** The picture of a card, or what stands for it. $size: gm-card | gm-book. Escaped. */
-function gm_card_picture( $post, $key ) {
-	$p = get_post( $post );
-	if ( has_post_thumbnail( $p ) ) {
-		$img = get_the_post_thumbnail( $p, 'book' === $key ? 'bawaba-book' : 'bawaba-card', array( 'loading' => 'lazy', 'alt' => '' ) );
-		if ( $img ) {
-			return $img;
-		}
-	}
-	$m = in_array( $key, array( 'video', 'audio' ), true ) ? gm_media( $p ) : null;
-	if ( $m && $m['yt'] ) {
-		return '<img src="' . esc_url( gm_yt_poster( $m['yt'] ) ) . '" alt="" loading="lazy">';
-	}
-	if ( 'video' === $key && $m['file'] && gm_is_video_file( $m['file'] ) ) {
-		return '<video class="gm-card-frame" src="' . esc_url( $m['file'] ) . '#t=0.5" preload="metadata" muted playsinline tabindex="-1" aria-hidden="true"></video>';
-	}
-	$def = gm_default_thumb( $key );
-	return $def ? '<img src="' . esc_url( $def ) . '" alt="" loading="lazy">' : '<span class="gm-media-ph">' . gm_icon( $key ) . '</span>';
-}
-
 /* ---------- series ---------- */
 
 /**
@@ -270,15 +217,6 @@ function gm_series_list( $by = 'count', $max = 0 ) {
 	}
 	usort( $out, 'count' === $by ? fn( $a, $b ) => array( $b->n, $a->term_id ) <=> array( $a->n, $b->term_id ) : fn( $a, $b ) => strcmp( $a->name, $b->name ) );
 	return $max ? array_slice( $out, 0, $max ) : $out;
-}
-
-/** «السلاسل العلمية» as chips. Escaped. */
-function gm_series_chips( $list, $label = '' ) {
-	$html = '';
-	foreach ( $list as $t ) {
-		$html .= '<li><a href="' . esc_url( $t->url ) . '">' . esc_html( $t->name ) . ' <em>' . esc_html( number_format_i18n( $t->n ) ) . '</em></a></li>';
-	}
-	return $html ? '<ul class="gm-chips"' . ( $label ? ' aria-label="' . esc_attr( $label ) . '"' : '' ) . '>' . $html . '</ul>' : '';
 }
 
 /* ---------- topics ---------- */
@@ -333,30 +271,3 @@ function gm_topic_url( $name, $terms = null ) {
 }
 
 /* ---------- small pieces ---------- */
-
-/** The site's accounts as the original printed them. Escaped. */
-function gm_socials() {
-	$html = '';
-	foreach ( gm_social_links() as list( $label, $url ) ) {
-		$html .= '<a class="gm-social" href="' . esc_url( $url ) . '" target="_blank" rel="noopener noreferrer">' . esc_html( $label ) . '</a>';
-	}
-	return $html;
-}
-
-/** The grid of a section's cards. */
-function gm_grid( $key ) {
-	return array( 'consult' => 'gm-grid-2', 'book' => 'gm-grid-books' )[ $key ] ?? 'gm-grid-3';
-}
-
-/** The cards of the current loop (or of $q). */
-function gm_cards( $grid = 'gm-grid-3', $q = null ) {
-	global $wp_query;
-	$q = $q ?: $wp_query;
-	echo '<div class="gm-grid ' . esc_attr( $grid ) . '">';
-	while ( $q->have_posts() ) {
-		$q->the_post();
-		get_template_part( 'template-parts/card' );
-	}
-	echo '</div>';
-	wp_reset_postdata();
-}

@@ -1,6 +1,6 @@
 --- a/sheikh_altawhed/archive-tawhed_audio.php
 +++ b/sheikh_altawhed/archive-tawhed_audio.php
-@@ -95,7 +95,7 @@
+@@ -95,7 +95,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
  const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
  const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
  const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
@@ -9,7 +9,7 @@
  
  // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
  function rowHTML(x, opts = {}) {
-@@ -107,7 +107,7 @@
+@@ -107,7 +107,7 @@ function rowHTML(x, opts = {}) {
        ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
      <div class="acts">
        ${x.yt ? `<a${x.mp3 ? ' class="hide-sm"' : ''} data-watch href="${x.series ? `series.html?id=${x.series}&n=${x.n}&watch=1` : 'https://www.youtube.com/watch?v=' + x.yt}"${x.series ? '' : ' target="_blank" rel="noopener"'} aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
@@ -20,7 +20,7 @@
  }
 --- a/sheikh_altawhed/archive-tawhed_consult.php
 +++ b/sheikh_altawhed/archive-tawhed_consult.php
-@@ -65,11 +65,12 @@
+@@ -65,11 +65,12 @@ get_header();
    <div id="people"></div>
    <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="ابحث في الاستشارات"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
    <div id="fHead"></div>
@@ -91,7 +91,7 @@
  		<label class="f">اسم الملف<input type="text" data-f="name" maxlength="80" value="${esc(s.name)}" placeholder="مثل: رمضان"></label>
 --- a/sheikh_altawhed/assets/admin/media.js
 +++ b/sheikh_altawhed/assets/admin/media.js
-@@ -17,7 +17,7 @@
+@@ -17,7 +17,7 @@ window.TawhedMedia = (function () {
  	function homeGroup() {
  		const u = new URL(location.href), pt = u.searchParams.get('post_type') || '', page = u.searchParams.get('page') || '';
  		const t = { tawhed_video: 'vid', tawhed_audio: 'aud', tawhed_recitation: 'rec', tawhed_book: 'book', tawhed_magazine: 'mag', tawhed_article: 'art', tawhed_consult: 'ask' }[pt];
@@ -226,9 +226,28 @@
    const SEC = {
      vid: ['المرئيات', 'ti-video'], aud: ['الصوتيات', 'ti-headphones'], ser: ['السلاسل', 'ti-list-numbers'], qur: ['التلاوات', 'ti-book'],
      bok: ['الكتب', 'ti-books'], art: ['المقالات', 'ti-article'], msh: [window.TAWHED_MSH || 'بقلم المشرف', 'ti-pencil'], ask: ['الاستشارات', 'ti-message-question'], shk: ['الدعاة', 'ti-user'],
+--- a/sheikh_altawhed/front-page.php
++++ b/sheikh_altawhed/front-page.php
+@@ -182,6 +182,7 @@ get_header();
+   .home #hSeries .sercard{flex:0 0 78%;min-width:0}
+ }
+ </style>
++<?php do_action( 'tawhed_home_top' ); // a child theme's own part above the sections ?>
+ <div class="wrap home">
+   <div class="hero-row solo" id="heroRow"><div id="hero"></div><aside class="live-box" id="liveBox" hidden aria-label="جدول البث المباشر"></aside></div>
+   <?php if ( function_exists( 'tawhed_season_home_band' ) ) { tawhed_season_home_band(); } // «ملفات المواسم» in their season (inc/seasons.php) ?>
+@@ -199,7 +200,7 @@ get_header();
+ add_action(
+ 	'wp_footer',
+ 	function () {
+-		$slides = function_exists( 'tawhed_get_slides' ) ? tawhed_get_slides( true ) : array(); // live slides only (on, within dates)
++		$slides = function_exists( 'tawhed_get_slides' ) && apply_filters( 'tawhed_home_slider', true ) ? tawhed_get_slides( true ) : array(); // live slides only (on, within dates)
+ 		// Plain text for the slider, which escapes everything itself: WordPress keeps titles and terms as HTML (&amp; &#8230;),
+ 		// and escaped again they showed as «&amp;» on the slide (review, 11 Dec 2026).
+ 		$tawhed_plain = fn( $v ) => is_string( $v ) ? html_entity_decode( $v, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : $v;
 --- a/sheikh_altawhed/inc/admin/import-hub.php
 +++ b/sheikh_altawhed/inc/admin/import-hub.php
-@@ -9,7 +9,7 @@
+@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
  
  /** The tools, in order: page slug => [label, icon, one line]. */
  function tawhed_import_tools() {
@@ -237,7 +256,7 @@
  		'tawhed-importer'     => array( 'النقل من الموقع القديم', 'ti-cloud-download', 'منشورات موقع الشيخ الحالي (ووردبريس) بعنوانه: تصنيفاته وسلاسله وروابطه القديمة إلى أقسام هذا الموقع.' ),
  		'tawhed-import-excel' => array( 'من ملف Excel', 'ti-file-spreadsheet', 'قائمة دروس وروابط في ملف xlsx أو csv، تُراجَع ثم تُنشر.' ),
  		'tawhed-safe-names'   => array( 'أسماء آمنة للملفات', 'ti-forms', 'أسماء لاتينية لملفات مجلد قبل رفعه بـ FTP، وتبقى العناوين عربية.' ),
-@@ -23,7 +23,7 @@
+@@ -23,7 +23,7 @@ function tawhed_import_tools() {
  		'tawhed-durations'    => array( 'إكمال المدد', 'ti-clock-play', 'مدة كل صوت وفيديو بلا مدة، تُقرأ في المتصفح.' ),
  		'tawhed-images'       => array( 'تخفيف الصور', 'ti-photo-down', 'نسخة خفيفة (WebP) من كل صورة يعرضها الموقع، دون المساس بالأصل.' ),
  		'tawhed-old-content'  => array( 'المحتوى القديم', 'ti-archive', 'منشورات الموقع القديم بعد نقلها: تُخفى أو تُعاد أو تُحذف بضغطة.' ),
@@ -248,7 +267,7 @@
  /** The tools in three groups (0.6.8, the owner asked for more order): title, icon, slugs. */
 --- a/sheikh_altawhed/inc/admin/manage.php
 +++ b/sheikh_altawhed/inc/admin/manage.php
-@@ -21,7 +21,7 @@
+@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
  $GLOBALS['tawhed_manage_hooks'] = array(); // hook suffix => screen key
  /** Screen key => [menu label, capability, script]. The first one is also the top-level item. */
  function tawhed_manage_screens() {
@@ -257,7 +276,7 @@
  		'identity' => array( 'هوية الموقع', 'manage_categories' ), // the site's name, logo, sheikh and colours (inc/identity.php)
  		'series'   => array( 'السلاسل', 'manage_categories' ), // the section of the series (owner's name for it)
  		'slider'   => array( 'السلايدر', 'edit_theme_options' ),
-@@ -39,7 +39,7 @@
+@@ -39,7 +39,7 @@ function tawhed_manage_screens() {
  		'relink'   => array( 'تحديث الروابط', 'manage_options' ), // inc/admin/relink.php
  		'mirror'   => array( 'المشاركة مع موقع التوحيد', 'manage_options' ), // inc/admin/sync.php, mirror.php
  		'revert'   => array( 'الرجوع إلى الشكل السابق', 'manage_options' ),
@@ -266,7 +285,7 @@
  }
  
  function tawhed_manage_url( $screen, $args = array() ) {
-@@ -584,7 +584,7 @@
+@@ -584,7 +584,7 @@ function tawhed_sanitize_slide_look( $look ) {
  /** Home blocks in their default order: key => [label, icon, default count]. The counts are the approved design's. */
  function tawhed_home_blocks() {
  	// key => [label, icon, default count, shown by default]
@@ -275,7 +294,7 @@
  		// «بقلم المشرف» right under the slider (owner's request, 10 Dec 2026); shown only while the section is on and has items.
  		'msh'         => array( tawhed_msh_label(), 'ti-pencil', 5, true ),
  		'videos'      => array( 'المرئيات', 'ti-video', 8, true ),
-@@ -594,13 +594,13 @@
+@@ -594,13 +594,13 @@ function tawhed_home_blocks() {
  		'books'       => array( 'الكتب', 'ti-books', 10, true ),
  		'articles'    => array( 'المقالات', 'ti-article', 5, true ),
  		'consult'     => array( 'استشارات', 'ti-message-question', 5, true ),
@@ -291,7 +310,7 @@
  		'home'        => array( 'الرئيسية', home_url( '/' ), true ),
  		'recitations' => array( 'تلاوات', $arch( 'tawhed_recitation' ), true ),
  		'videos'      => array( 'مرئيات', $arch( 'tawhed_video' ), true ),
-@@ -609,12 +609,12 @@
+@@ -609,12 +609,12 @@ function tawhed_menu_defaults() {
  		'consult'     => array( 'استشارات', $arch( 'tawhed_consult' ), true ),
  		'series'      => array( 'السلاسل', tawhed_url( 'series' ), true ), // all series by specialty; replaces «السلاسل»
  		'articles'    => array( 'المقالات', $arch( 'tawhed_article' ), false ),
@@ -306,7 +325,7 @@
  		'facebook'   => array( 'فيسبوك', 'ti-brand-facebook' ),
  		'youtube'    => array( 'يوتيوب', 'ti-brand-youtube' ),
  		'telegram'   => array( 'تليجرام', 'ti-brand-telegram' ),
-@@ -623,7 +623,7 @@
+@@ -623,7 +623,7 @@ function tawhed_social_networks() {
  		'instagram'  => array( 'إنستجرام', 'ti-brand-instagram' ),
  		'tiktok'     => array( 'تيك توك', 'ti-brand-tiktok' ),
  		'soundcloud' => array( 'ساوند كلاود', 'ti-brand-soundcloud' ),
@@ -315,7 +334,7 @@
  }
  
  /**
-@@ -673,7 +673,7 @@
+@@ -673,7 +673,7 @@ function tawhed_get_menu_items() {
  			}
  		}
  	}
@@ -324,7 +343,7 @@
  }
  
  function tawhed_sanitize_site( $value ) {
-@@ -747,7 +747,7 @@
+@@ -747,7 +747,7 @@ function tawhed_sanitize_site( $value ) {
  		$about = 0;
  	}
  
@@ -333,7 +352,7 @@
  		'home'    => array_values( $home ),
  		'menu'    => array_values( $menu ),
  		'social'  => $social,
-@@ -756,7 +756,7 @@
+@@ -756,7 +756,7 @@ function tawhed_sanitize_site( $value ) {
  		'ask_url' => tawhed_sanitize_href( $value['ask_url'] ?? '' ),
  		'ask_bot'  => $ask_bot,
  		'ask_mode' => in_array( $value['ask_mode'] ?? '', array( 'bot', 'form', 'link' ), true ) ? $value['ask_mode'] : '',
@@ -344,7 +363,7 @@
  
 --- a/sheikh_altawhed/inc/admin/media-library.php
 +++ b/sheikh_altawhed/inc/admin/media-library.php
-@@ -93,6 +93,7 @@
+@@ -93,6 +93,7 @@ function tawhed_media_usage() {
  			$urls[] = array( $s['image'], 'sld', $s['title'] ?? '', tawhed_manage_url( 'slider' ) );
  		}
  	}
@@ -354,7 +373,7 @@
  		if ( $ident['logo'] ) {
 --- a/sheikh_altawhed/inc/admin/mirror.php
 +++ b/sheikh_altawhed/inc/admin/mirror.php
-@@ -45,7 +45,7 @@
+@@ -45,7 +45,7 @@ function tawhed_mirror_key( $url, $yt = '' ) {
  
  /** The fields an item carries from one site to the other. */
  function tawhed_mirror_keys() {
@@ -365,7 +384,7 @@
  /** The names of an item's terms in a taxonomy ([] when none, or the taxonomy is not there). */
 --- a/sheikh_altawhed/inc/admin/shell.php
 +++ b/sheikh_altawhed/inc/admin/shell.php
-@@ -220,7 +220,7 @@
+@@ -220,7 +220,7 @@ function tawhed_shell_menu() {
  	}
  	$wordpress[] = array( 'التحديثات', admin_url( 'update-core.php' ), 'ti-refresh', 'update_core', $wp( 'update-core.php' ) );
  	$menu['النظام'] = array_merge( $menu['النظام'], $wordpress );
@@ -374,7 +393,7 @@
  }
  
  // Our menu and top bar, at the top of every dashboard screen in our frame.
-@@ -235,10 +235,10 @@
+@@ -235,10 +235,10 @@ add_action(
  		// The site's own logo (or icon) from «هوية الموقع»; موقع التوحيد's mark until one is chosen.
  		$ident = function_exists( 'tawhed_identity' ) ? tawhed_identity() : array( 'logo' => '', 'logo_plate' => false );
  		$wide  = (bool) $ident['logo'];
@@ -387,7 +406,7 @@
  		foreach ( tawhed_shell_menu() as $group => $items ) {
  			$items = array_filter( $items, fn( $i ) => current_user_can( $i[3] ) );
  			if ( ! $items ) {
-@@ -323,6 +323,7 @@
+@@ -323,6 +323,7 @@ function tawhed_dashboard_render() {
  		echo '<a class="tdb-note" href="' . esc_url( admin_url( 'tools.php?page=tawhed-importer' ) ) . '"><i class="ti ti-download"></i><span><b>نقل مواد الموقع إلى الأقسام الجديدة لم يكتمل.</b> افتح صفحة النقل ليكمل وحده (لا يحذف شيئًا).</span><i class="ti ti-chevron-left"></i></a>';
  	}
  
@@ -395,7 +414,7 @@
  	echo '<div class="tdb-cards">';
  	foreach ( tawhed_sections() as $key => $s ) {
  		$c     = wp_count_posts( $s['type'] );
-@@ -368,7 +369,7 @@
+@@ -368,7 +369,7 @@ function tawhed_dashboard_render() {
  		array( 'الملفات', tawhed_manage_url( 'files' ), 'ti-folders', 'upload_files' ),
  		array( 'الصفحات', admin_url( 'edit.php?post_type=page' ), 'ti-file-text', 'edit_pages' ),
  	);
@@ -404,7 +423,7 @@
  		if ( current_user_can( $q[3] ) ) {
  			echo '<a href="' . esc_url( $q[1] ) . '"><i class="ti ' . esc_attr( $q[2] ) . '"></i>' . esc_html( $q[0] ) . '</a>';
  		}
-@@ -453,7 +454,7 @@
+@@ -453,7 +454,7 @@ function tawhed_bar_links() {
  			$out[] = array( $secs[ $key ]['add'], tawhed_screen_url( $key, 'editor' ), 'ti-plus' );
  		}
  	}
@@ -415,7 +434,7 @@
  // The current page's editors travel with the page area (nav.js swaps it), so the bar always shows the right ones.
 --- a/sheikh_altawhed/inc/content-model.php
 +++ b/sheikh_altawhed/inc/content-model.php
-@@ -104,7 +104,7 @@
+@@ -104,7 +104,7 @@ function tawhed_sections() {
  			'body' => array( 'نص المقال', true ), 'fields' => array(), 'attachments' => true, 'image' => true,
  		);
  	}
@@ -426,7 +445,7 @@
  /**
 --- a/sheikh_altawhed/inc/front/app.php
 +++ b/sheikh_altawhed/inc/front/app.php
-@@ -68,13 +68,14 @@
+@@ -68,13 +68,14 @@ function tawhed_app_note_colors() {
  		'__TX__'   => $v['gold-p'],
  		'__SUB__'  => $v['gold-t'],
  		'__GOLD__' => $v['gold'],
@@ -442,7 +461,7 @@
  		. 'div{padding:24px}h1{font-size:20px;margin:0 0 8px}p{margin:0 0 18px;color:__SUB__}button{font:inherit;font-weight:700;border:0;border-radius:12px;padding:10px 22px;background:__GOLD__;color:#1C1C1C;cursor:pointer}</style></head>'
  		. '<body><div><h1 id="h">تعذّر الوصول إلى الموقع الآن</h1><p id="p">قد يكون الموقع مشغولًا لحظات، وسنعيد المحاولة وحدنا.</p><button onclick="location.reload()">إعادة المحاولة</button><p id="n" style="font-size:13px;margin:14px 0 0;opacity:.8"></p></div>'
  		// The note says what is true (no internet, or the site not answering) and tries again by itself, slower each time;
-@@ -97,7 +98,7 @@
+@@ -97,7 +98,7 @@ self.addEventListener('activate', e => e.waitUntil((async () => {
  })()));
  const pause = ms => new Promise(r => setTimeout(r, ms));
  const html = (body, status) => new Response(body, { status: status || 200, headers: { 'Content-Type': 'text/html; charset=utf-8' } });
@@ -453,7 +472,7 @@
    try {
 --- a/sheikh_altawhed/inc/front/ask.php
 +++ b/sheikh_altawhed/inc/front/ask.php
-@@ -35,7 +35,7 @@
+@@ -35,7 +35,7 @@ function tawhed_ask_href() {
  		return '#ask';
  	}
  	$mode = tawhed_ask_mode( $site );
@@ -464,7 +483,7 @@
  add_action(
 --- a/sheikh_altawhed/inc/front/counts.php
 +++ b/sheikh_altawhed/inc/front/counts.php
-@@ -108,7 +108,7 @@
+@@ -108,7 +108,7 @@ add_action(
  				),
  				'callback'            => function ( WP_REST_Request $req ) {
  					$id = (int) $req['id'];
@@ -475,7 +494,7 @@
  					tawhed_count_once( $id, $req['kind'], $req['v'] );
 --- a/sheikh_altawhed/inc/front/data.php
 +++ b/sheikh_altawhed/inc/front/data.php
-@@ -98,7 +98,13 @@
+@@ -98,7 +98,13 @@ function tawhed_lessons_title_order( $lessons ) {
  	return array_map( fn( $k ) => $lessons[ $k ], $keys );
  }
  
@@ -489,7 +508,7 @@
  	$posts = get_posts(
  		array_merge(
  			array(
-@@ -126,7 +132,7 @@
+@@ -126,7 +132,7 @@ function tawhed_front_query( $type, $extra = array() ) {
  	if ( $thumbs ) {
  		_prime_post_caches( array_values( $thumbs ), false, true );
  	}
@@ -498,7 +517,7 @@
  }
  
  /**
-@@ -369,7 +375,7 @@
+@@ -369,7 +375,7 @@ function tawhed_front_build() {
  		}
  	}
  	$series = array();
@@ -507,7 +526,7 @@
  		$items   = $by_series[ $t->term_id ] ?? array();
  		$lessons = array();
  		$has     = array(); // lesson key => the post types already in it
-@@ -550,11 +556,11 @@
+@@ -550,11 +556,11 @@ function tawhed_front_build() {
  	}
  	unset( $s );
  
@@ -521,7 +540,7 @@
  }
  
  const TAWHED_DATA_REV  = 'tawhed_front_data_rev';  // changes with every change of content
-@@ -568,7 +574,7 @@
+@@ -568,7 +574,7 @@ const TAWHED_DATA_LOCK = 'tawhed_front_data_lock'; // one rebuild at a time
   */
  function tawhed_front_data_file() {
  	// A new theme version (or a change to this file) rebuilds the file once: its shapes and formats may have changed.
@@ -530,7 +549,7 @@
  	$rev    = (string) get_option( TAWHED_DATA_REV, '' );
  	$cached = get_option( TAWHED_DATA_OPTION );
  	if ( ! is_array( $cached ) || empty( $cached['path'] ) || ! file_exists( $cached['path'] ) ) {
-@@ -822,7 +828,7 @@
+@@ -822,7 +828,7 @@ function tawhed_front_parts( $data ) {
  		'msh'     => $new_ids( $site['MSH'] ?? array(), $tw_newest['msh'] ),
  	);
  	// المنصة العلمية: the series alone, with their lesson count and newest-lesson date, without the lessons themselves.
@@ -539,7 +558,7 @@
  	return array(
  		'home'     => 'window.TawhedHome=' . $j( $home ) . ";\n",
  		'plt'      => 'window.TawhedSeriesList=' . $j( $plt ) . ";\n",
-@@ -847,7 +853,7 @@
+@@ -847,7 +853,7 @@ function tawhed_front_parts( $data ) {
  							's' => $s['sheikh'],
  							'l' => array_values(
  								array_map(
@@ -548,7 +567,7 @@
  									array_filter( $s['lessons'], fn( $l ) => ! empty( $l['mp3'] ) )
  								)
  							),
-@@ -953,6 +959,10 @@
+@@ -953,6 +959,10 @@ function tawhed_front_write( $build, $rev ) {
  function tawhed_front_page_groups() {
  	$all  = array( 'videos', 'books', 'qa', 'articles', 'msh', 'audio' );
  	$page = function_exists( 'tawhed_known_page' ) ? tawhed_known_page() : '';
@@ -559,7 +578,7 @@
  	if ( 'library' === $page ) {
  		return array( 'books', 'articles' );
  	}
-@@ -1114,7 +1124,7 @@
+@@ -1114,7 +1124,7 @@ foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta', 'a
   * (the YouTube or file link that an imported post carries in its text is the item's media, not part of its description).
   */
  function tawhed_plain_text( $html, $title = '' ) {
@@ -570,7 +589,7 @@
  	$t = str_replace( "\xC2\xA0", ' ', $t ); // a non-breaking space is a space
 --- a/sheikh_altawhed/inc/front/permalinks.php
 +++ b/sheikh_altawhed/inc/front/permalinks.php
-@@ -167,7 +167,7 @@
+@@ -167,7 +167,7 @@ add_action(
  		if ( is_admin() || ! tawhed_pretty_links() ) {
  			return;
  		}
@@ -581,7 +600,7 @@
  			wp_safe_redirect( $to . ( '' !== $query ? '?' . $query : '' ), 301 );
 --- a/sheikh_altawhed/inc/front/picks.php
 +++ b/sheikh_altawhed/inc/front/picks.php
-@@ -33,7 +33,7 @@
+@@ -33,7 +33,7 @@ add_action(
  					$id   = 0;
  					if ( 'view' === $kind ) {
  						$id = (int) $req['id'];
@@ -590,7 +609,7 @@
  					} else {
  						// The file's address as the player plays it: the item whose media address it is.
  						$src = esc_url_raw( (string) $req['src'] );
-@@ -44,13 +44,14 @@
+@@ -44,13 +44,14 @@ add_action(
  							$raw = rawurldecode( $src );
  							$as  = array_values( array_unique( array( $src, $raw, str_replace( ' ', '%20', $raw ) ) ) );
  							$id  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_status = 'publish' AND p.post_type IN ('tawhed_audio','tawhed_recitation') AND m.meta_key = 'tawhed_media_url' AND m.meta_value IN (" . implode( ',', array_fill( 0, count( $as ), '%s' ) ) . ') LIMIT 1', $as ) ); // phpcs:ignore WordPress.DB
@@ -606,7 +625,7 @@
  					}
  					if ( ! $ok || 'publish' !== get_post_status( $id ) ) {
  						return rest_ensure_response( array( 'ok' => false ) ); // nothing to count; never an error for the visitor
-@@ -96,7 +97,7 @@
+@@ -96,7 +97,7 @@ function tawhed_pick_item( $p ) {
  		$img = (string) get_term_meta( $t[0]->term_id, 'tawhed_photo', true ); // an audio item without a picture: its sheikh
  	}
  	$src = 'tawhed_video' !== $p->post_type && ! $yt ? tawhed_safe_url( get_post_meta( $p->ID, 'tawhed_media_url', true ) ) : '';
@@ -615,7 +634,7 @@
  		'id'  => ( 'tawhed_video' === $p->post_type ? 'v' : 'a' ) . $p->ID,
  		'src' => $src, // an audio file: ▶ plays it in the site's player (an item without one opens its page)
  		'k'   => 'tawhed_video' === $p->post_type ? 'v' : 'a',
-@@ -104,7 +105,7 @@
+@@ -104,7 +105,7 @@ function tawhed_pick_item( $p ) {
  		'u'   => get_permalink( $p ),
  		'w'   => $t && ! is_wp_error( $t ) ? tawhed_sheikh_fullname( $t[0] ) : '',
  		'img' => tawhed_safe_url( $img ),
@@ -626,7 +645,7 @@
  function tawhed_picks_query( $args ) {
 --- a/sheikh_altawhed/inc/front/routes.php
 +++ b/sheikh_altawhed/inc/front/routes.php
-@@ -108,7 +108,7 @@
+@@ -108,7 +108,7 @@ add_filter(
  		$page = tawhed_known_page();
  		if ( $page ) {
  			status_header( 200 );
@@ -635,7 +654,7 @@
  		}
  		if ( 'about' === get_query_var( 'tawhed_embed' ) ) {
  			header( 'Vary: Sec-Fetch-Dest' ); // two answers to one address: a page cache must keep them apart
-@@ -229,7 +229,7 @@
+@@ -229,7 +229,7 @@ add_filter(
   */
  function tawhed_known_page() {
  	$page = (string) get_query_var( 'tawhed_page' );
@@ -646,7 +665,7 @@
  	// Only at its own address (/lib/, /shk/20/aud/…) or at the site's root with the query form; any other address
 --- a/sheikh_altawhed/inc/front/share-meta.php
 +++ b/sheikh_altawhed/inc/front/share-meta.php
-@@ -116,7 +116,7 @@
+@@ -116,7 +116,7 @@ function tawhed_share_meta() {
  add_action(
  	'wp_head',
  	function () {
@@ -669,7 +688,7 @@
  /** A section's post types; the audio section lists the series' video lessons too. */
  function tawhed_views_types( $type ) {
  	$map = array(
-@@ -25,20 +30,22 @@
+@@ -25,20 +30,22 @@ function tawhed_views_types( $type ) {
  		'magazine'   => array( 'tawhed_magazine' ),
  		'msh'        => array( 'tawhed_msh' ),
  	);
@@ -696,7 +715,7 @@
  		)
  	);
  	$out = array();
-@@ -102,7 +109,7 @@
+@@ -102,7 +109,7 @@ add_action(
  				$s['type'],
  				'tawhed_vw',
  				array(
@@ -707,7 +726,7 @@
  			);
 --- a/sheikh_altawhed/inc/identity.php
 +++ b/sheikh_altawhed/inc/identity.php
-@@ -55,7 +55,7 @@
+@@ -55,7 +55,7 @@ function tawhed_msh_label() {
  /** The footer's rights line. */
  function tawhed_copy_line() {
  	$v = trim( (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['copy'] ?? '' ) );
@@ -716,7 +735,7 @@
  }
  
  /**
-@@ -72,7 +72,7 @@
+@@ -72,7 +72,7 @@ function tawhed_square_icon( $size = 192 ) {
   * logo of its own: a sheikh's site with its own logo never shows another site's mark.
   */
  function tawhed_theme_mark() {
@@ -725,7 +744,7 @@
  }
  
  function tawhed_site_name() {
-@@ -86,7 +86,7 @@
+@@ -86,7 +86,7 @@ function tawhed_site_desc() {
  		return $id['desc'];
  	}
  	$sk = tawhed_site_sheikh_id();
@@ -736,7 +755,7 @@
  /** The data the identity screen starts from. */
 --- a/sheikh_altawhed/inc/links.php
 +++ b/sheikh_altawhed/inc/links.php
-@@ -24,6 +24,10 @@
+@@ -24,6 +24,10 @@ function tawhed_detect_link( $url ) {
  			'short'      => (bool) preg_match( '~/shorts/~i', $url ),
  		);
  	}
@@ -749,7 +768,7 @@
  	$map  = array(
 --- a/sheikh_altawhed/inc/numbers.php
 +++ b/sheikh_altawhed/inc/numbers.php
-@@ -11,7 +11,7 @@
+@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
  
  /** key => [label, default, min, max, group]; from 0 to 1 is a yes/no box. */
  function tawhed_number_fields() {
@@ -758,7 +777,7 @@
  		'new_days'     => array( 'مدة شارة «جديد» بالأيام', 7, 1, 60, 'جديد' ),
  		'new_count'    => array( 'عدد المواد التي تحمل «جديد» في كل قسم', 10, 1, 50, 'جديد' ),
  		'page_video'   => array( 'المرئيات في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
-@@ -25,7 +25,7 @@
+@@ -25,7 +25,7 @@ function tawhed_number_fields() {
  		'bar_rest'     => array( 'اختفاء الشريط بعد إغلاقه (ساعات)', 15, 1, 720, 'شريط التثبيت' ),
  		'foot_on'      => array( 'إظهار عدد مواد كل قسم فوق الفوتر', 1, 0, 1, 'عدادات الفوتر' ), // inc/counters.php
  		'foot_min'     => array( 'لا يظهر عدّاد القسم حتى تبلغ مواده', 5, 1, 1000, 'عدادات الفوتر' ),
@@ -769,7 +788,7 @@
  /** Every number, saved or default, kept within its limits. */
 --- a/sheikh_altawhed/inc/palette.php
 +++ b/sheikh_altawhed/inc/palette.php
-@@ -179,10 +179,10 @@
+@@ -179,10 +179,10 @@ function tawhed_palette_css( $p = null ) {
  
  /** The colour of the phone's status bar in the installed app, and of the app's splash screen. */
  function tawhed_app_color() {
@@ -784,7 +803,7 @@
  // The dashboard too: the theme's screens set their own --burgundy, --green, --gold … on body.tawhed-shell and .tve;
 --- a/sheikh_altawhed/inc/recover-mu.php
 +++ b/sheikh_altawhed/inc/recover-mu.php
-@@ -72,7 +72,7 @@
+@@ -72,7 +72,7 @@ add_filter(
  
  /** The theme's own folder (the real one, from the database, not the filtered name above). */
  function tawhed_recover_theme_dir() {
@@ -795,7 +814,7 @@
  
 --- a/sheikh_altawhed/inc/seasons.php
 +++ b/sheikh_altawhed/inc/seasons.php
-@@ -186,7 +186,7 @@
+@@ -186,7 +186,7 @@ function tawhed_season_files() {
  function tawhed_season_settings( $t ) {
  	$id  = (int) $t->term_id;
  	$g   = fn( $k ) => get_term_meta( $id, $k, true );
@@ -804,7 +823,7 @@
  	return array(
  		'season'   => (string) $g( 'tawhed_season' ),
  		'kw'       => array_values( array_filter( array_map( 'trim', explode( "\n", (string) $g( 'tawhed_kw' ) ) ) ) ),
-@@ -201,6 +201,11 @@
+@@ -201,6 +201,11 @@ function tawhed_season_settings( $t ) {
  	);
  }
  
@@ -816,7 +835,7 @@
  /** A picture address safe inside CSS url("…"): only plain http(s) addresses, else ''. */
  function tawhed_season_safe_url( $u ) {
  	$u = (string) $u;
-@@ -609,7 +614,7 @@
+@@ -609,7 +614,7 @@ function tawhed_season_save_fields( $id, WP_REST_Request $q ) {
  		$v = (string) $q[ $k ];
  		update_term_meta( $id, 'tawhed_' . $k, tawhed_md( $v ) ? $v : '' );
  	}
@@ -827,7 +846,7 @@
  	update_term_meta( $id, 'tawhed_show', in_array( $q['show'], array( 'auto', 'always', 'hide' ), true ) ? $q['show'] : 'auto' );
 --- a/sheikh_altawhed/parts/consult.php
 +++ b/sheikh_altawhed/parts/consult.php
-@@ -77,6 +77,7 @@
+@@ -77,6 +77,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
            <section class="box q">
              <h2><i class="ti ti-help-circle"></i>السؤال</h2>
              <p><?php echo nl2br( esc_html( $tawhed_q ) ); ?></p>
@@ -837,7 +856,7 @@
  
 --- a/sheikh_altawhed/single-tawhed_video.php
 +++ b/sheikh_altawhed/single-tawhed_video.php
-@@ -250,7 +250,7 @@
+@@ -250,7 +250,7 @@ function plainPlayer(item, host, autoplay) {
  const CUR = window.TAWHED_CURRENT_ITEM;
  const VSRC = (window.TawhedSiteData.VIDEOS || []).slice();
  if (CUR && !VSRC.some(v => v.id === CUR.id)) VSRC.unshift(CUR);
@@ -846,7 +865,7 @@
  // Each video's own designed image on the site (its featured image).
  const VIMG = {};
  
-@@ -374,6 +374,14 @@
+@@ -374,6 +374,14 @@ function mount(item, autoplay, onCopy, text) {
    whenPlyr().then(() => {
      // Another video chosen meanwhile, or another page opened (nav.js) before the library came: nothing to put in.
      if (current !== item || !host || !document.contains(host)) return;
@@ -863,7 +882,7 @@
      if (autoplay) player.once('ready', () => player.play());
 --- a/sheikh_altawhed/taxonomy-tawhed_series.php
 +++ b/sheikh_altawhed/taxonomy-tawhed_series.php
-@@ -129,6 +129,7 @@
+@@ -129,6 +129,7 @@ get_header();
      </section>
      <aside class="plist"><div class="ph2"><b id="stitle"></b><small id="scount"></small></div><ol id="list"></ol></aside>
    </div>
@@ -871,7 +890,7 @@
  </div>
  <?php
  add_action(
-@@ -146,7 +147,7 @@
+@@ -146,7 +147,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
  const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
  const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
  const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
@@ -880,7 +899,7 @@
  
  // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
  function rowHTML(x, opts = {}) {
-@@ -223,10 +224,14 @@
+@@ -223,10 +224,14 @@ function show(play) {
        : `<div class="player-wrap"><video id="yt" playsinline preload="metadata" src="${escS(fileUrl(l.yt ? l.alt : l.file))}" dir="ltr"></video></div>`)
        + (copy ? `<button type="button" id="altBtn" style="display:block;margin:8px 0 0;font:600 13px Cairo,sans-serif;border:1px solid var(--gold, #C9A24A);border-radius:8px;padding:5px 12px;cursor:pointer;background:transparent;color:inherit">${yt ? 'لا يعمل؟ شاهد من الموقع' : 'العودة إلى يوتيوب'}</button>` : '');
      if (copy) $('altBtn').onclick = () => { onCopy = yt ? l : null; show(true); };
@@ -897,7 +916,7 @@
        <button class="big" id="big" aria-label="تشغيل"><i class="ti ti-player-play"></i></button></div>`;
 --- a/sheikh_altawhed/templates/series-index.php
 +++ b/sheikh_altawhed/templates/series-index.php
-@@ -163,7 +163,7 @@
+@@ -163,7 +163,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
  const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
  const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
  const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
@@ -906,7 +925,7 @@
  
  // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
  function rowHTML(x, opts = {}) {
-@@ -227,8 +227,8 @@
+@@ -227,8 +227,8 @@ const topicOf = id => Object.keys(TOPICS).find(t => TOPICS[t].includes(id)) || '
  const profileUrl = sh => 'sheikh.html?s=' + encodeURIComponent(sh);
  function seriesCard(s, withSheikh) {
    const n = s.count ?? s.lessons.length;

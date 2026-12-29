@@ -63,7 +63,7 @@ defined( 'ABSPATH' ) || exit;
 		</nav>
 
 		<div class="gm-tools">
-			<button type="button" class="gm-tool" id="search-toggle" aria-expanded="false" aria-controls="search-panel" aria-label="بحث">
+			<button type="button" class="gm-tool" id="search-toggle" aria-haspopup="dialog" aria-controls="search-panel" aria-label="بحث">
 				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
 			</button>
 			<button type="button" class="gm-tool" id="font-down" aria-label="تصغير الخط">أ−</button>
@@ -74,9 +74,15 @@ defined( 'ABSPATH' ) || exit;
 		</div>
 	</div>
 
-	<div id="search-panel" class="gm-search-panel" hidden>
-		<div class="gm-wrap"><?php get_search_form(); ?></div>
-	</div>
+	<dialog id="search-panel" class="gm-search-panel" aria-labelledby="search-title">
+		<div class="gm-search-head">
+			<h2 id="search-title">بحث في الموقع</h2>
+			<button type="button" class="gm-tool" id="search-close" aria-label="إغلاق البحث">
+				<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg>
+			</button>
+		</div>
+		<?php get_search_form(); ?>
+	</dialog>
 </header>
 <script>/* The sections stay on one line; where they do not fit, they go behind the menu button (style.css .gm-tight). Here, before the page is drawn, so the header does not jump. */
 (function(){

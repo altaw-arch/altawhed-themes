@@ -40,12 +40,6 @@
 				<div class="tid-pick" data-pic="hero_bg"></div>
 				${text('hero_title', 'العنوان الكبير (اختياري)')}
 				${lines('hero_text', 'العبارة تحته', 'كل سطر هنا سطر في الموقع.')}
-				<label class="tve-toggle wide"><input type="checkbox" data-k="show_stats">إظهار شريط الأعداد تحتها</label>
-			</div></section>
-			<section class="tve-card"><h2><i class="ti ti-bell"></i>دعوة المتابعة آخر الرئيسية</h2><div class="tve-body">
-				${text('cta_title', 'العنوان')}
-				${lines('cta_text', 'النص')}
-				<p class="hint">تظهر مع أيقونات حسابات الموقع، ولا تظهر حتى يُضاف حساب واحد على الأقل من <a href="${esc(D.contact)}">التواصل والاستشارات</a>.</p>
 			</div></section>
 		</div>
 	</div>`;
