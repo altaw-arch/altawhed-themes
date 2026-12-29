@@ -116,7 +116,7 @@ function tawhed_share_meta() {
 add_action(
 	'wp_head',
 	function () {
-		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) || is_404() ) {
+		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) || is_404() || ! apply_filters( 'tawhed_share_meta', true ) ) {
 			return;
 		}
 		tawhed_share_meta();

@@ -11,7 +11,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** key => [label, default, min, max, group]; from 0 to 1 is a yes/no box. */
 function tawhed_number_fields() {
-	return array(
+	return apply_filters( 'tawhed_number_fields', array(
 		'new_days'     => array( 'مدة شارة «جديد» بالأيام', 7, 1, 60, 'جديد' ),
 		'new_count'    => array( 'عدد المواد التي تحمل «جديد» في كل قسم', 10, 1, 50, 'جديد' ),
 		'page_video'   => array( 'المرئيات في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
@@ -25,7 +25,7 @@ function tawhed_number_fields() {
 		'bar_rest'     => array( 'اختفاء الشريط بعد إغلاقه (ساعات)', 15, 1, 720, 'شريط التثبيت' ),
 		'foot_on'      => array( 'إظهار عدد مواد كل قسم فوق الفوتر', 1, 0, 1, 'عدادات الفوتر' ), // inc/counters.php
 		'foot_min'     => array( 'لا يظهر عدّاد القسم حتى تبلغ مواده', 5, 1, 1000, 'عدادات الفوتر' ),
-	);
+	) );
 }
 
 /** Every number, saved or default, kept within its limits. */

@@ -163,7 +163,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -227,8 +227,8 @@ const topicOf = id => Object.keys(TOPICS).find(t => TOPICS[t].includes(id)) || '
 const profileUrl = sh => 'sheikh.html?s=' + encodeURIComponent(sh);
 function seriesCard(s, withSheikh) {
   const n = s.count ?? s.lessons.length;
-  return `<a class="sercard${n ? '' : ' empty-s'}" href="series.html?id=${s.id}"><div class="top"${s.img ? ` style="--img:url(${s.img})"` : ''}><span class="tp">${topicOf(s.id)}</span><b>${s.title}</b></div>
-    <div class="bot">${withSheikh && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${String(s.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="nm2">${S.displayHTML(s.sheikh)}</span>` : (n ? arCount(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : 'لم تُنقل دروسها بعد')}
+  return `<a class="sercard${n || s.note ? '' : ' empty-s'}" href="${s.note && s.url ? s.url : `series.html?id=${s.id}`}"><div class="top"${s.img ? ` style="--img:url(${s.img})"` : ''}><span class="tp">${topicOf(s.id)}</span><b>${s.title}</b></div>
+    <div class="bot">${withSheikh && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${String(s.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="nm2">${S.displayHTML(s.sheikh)}</span>` : (n ? arCount(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : s.note || 'لم تُنقل دروسها بعد')}
     <span class="play" title="تشغيل السلسلة" aria-label="تشغيل السلسلة"><i class="ti ti-player-play"></i></span></div></a>`;
 }
 

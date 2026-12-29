@@ -27,6 +27,8 @@
 		if (!/^https?:\/\/\S+$/i.test(url)) return { kind: url ? 'unknown' : 'empty' };
 		const m = url.match(/(?:youtube\.com\/(?:watch\?(?:.*&)?v=|shorts\/|live\/|embed\/)|youtu\.be\/)([\w-]{11})/i);
 		if (m) return { kind: 'youtube', youtube_id: m[1], short: /\/shorts\//i.test(url) };
+		const more = window.TawhedLinkKind && window.TawhedLinkKind(url); // a child theme's own kinds: { kind, as, icon, note }
+		if (more) return more;
 		const ext = (url.split('?')[0].split('.').pop() || '').toLowerCase();
 		if (['mp4', 'webm', 'm3u8', 'mov'].includes(ext)) return { kind: 'video', ext };
 		if (['mp3', 'm4a', 'ogg', 'wav', 'aac', 'opus'].includes(ext)) return { kind: 'audio', ext };
@@ -36,7 +38,7 @@
 	// Which kinds of link each section accepts. Audio accepts YouTube too: a talk on a still picture belongs to audio.
 	const ACCEPTS = { video: ['youtube', 'video'], audio: ['audio', 'youtube'], pdf: ['pdf'], none: [], av: ['audio', 'video', 'youtube'] };
 	const SECTION_OF = { youtube: 'المرئيات', video: 'المرئيات', audio: 'الصوتيات', pdf: 'المكتبة أو مجلة التوحيد' };
-	const accepted = d => ACCEPTS[MEDIA].includes(d.kind);
+	const accepted = d => ACCEPTS[MEDIA].includes(d.as || d.kind);
 	const LINK_HELP = {
 		video: ['رابط المرئي', 'ضع رابط يوتيوب أو رابط ملف الفيديو', 'https://www.youtube.com/watch?v=...'],
 		audio: ['رابط الملف الصوتي', 'ضع رابط الملف الصوتي (mp3 وغيره)، أو رابط يوتيوب لمحاضرة صوتية على صورة ثابتة', 'https://.../file.mp3'],
@@ -298,7 +300,7 @@
 		prev.style.display = 'none'; prev.innerHTML = '';
 		if (d.kind === 'empty') return set('', 'ti-link', 'ضع الرابط، ويتعرّف المحرر على نوعه ويجهّز المشغّل تلقائيًا.');
 		if (d.kind === 'unknown') return set('bad', 'ti-alert-circle', 'رابط غير معروف', 'لا يمكن تشغيله');
-		if (!accepted(d)) return set('warn', 'ti-arrows-exchange', `هذا الرابط مكانه قسم ${SECTION_OF[d.kind]}.`, 'ينتمي لقسم آخر');
+		if (!accepted(d)) return set('warn', 'ti-arrows-exchange', `هذا الرابط مكانه قسم ${SECTION_OF[d.as || d.kind]}.`, 'ينتمي لقسم آخر');
 		if (d.kind === 'youtube') {
 			set('ok', 'ti-brand-youtube', (d.short ? 'مقطع قصير من يوتيوب' : 'فيديو يوتيوب') + `<br><small>${MEDIA === 'audio' ? 'يُعرض في قسم الصوتيات، ويُشغَّل في مشغّل الموقع.' : OPTIONAL ? 'يُعرض في صفحة الاستشارة.' : 'يُعرض في مشغّل الموقع الموحّد.'}</small>`, 'جاهز');
 			prev.innerHTML = `<iframe src="https://www.youtube.com/embed/${d.youtube_id}?rel=0" allowfullscreen title="معاينة" loading="lazy"></iframe>`;
@@ -308,6 +310,8 @@
 		} else if (d.kind === 'audio') {
 			set('ok', 'ti-headphones', 'ملف صوتي<br><small>يُشغَّل في مشغّل الصوت السفلي الذي يستمر أثناء التصفح.</small>', 'جاهز');
 			prev.classList.add('audio'); prev.innerHTML = `<audio src="${esc(state.link)}" controls preload="none"></audio>`;
+		} else if (d.note) {
+			set('ok', d.icon || 'ti-link', esc(d.note), 'جاهز');
 		} else if (d.kind === 'pdf') {
 			set('ok', 'ti-file-type-pdf', 'ملف PDF<br><small>يُقرأ في قارئ الموقع، مع زر تحميل.</small>', 'جاهز');
 		}

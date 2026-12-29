@@ -90,7 +90,7 @@
 		if (e.target.closest('#syRun')) {
 			const before = S.log.length ? S.log[0].at + S.log[0].title : '';
 			for (let k = 0; k < 20; k++) { const r = await call('sync/run', {}); if (!r) return; if (!r.more) break; } // a few at a time until nothing is left
-			M.toast((S.log.length ? S.log[0].at + S.log[0].title : '') === before ? 'لا جديد' : 'وصل جديد: انظر السجل');
+			M.toast((S.log.length ? S.log[0].at + S.log[0].title : '') === before ? 'لا جديد نُشر بعد التشغيل. القديم تجلبه من «مقارنة واختيار».' : 'وصل جديد: انظر السجل');
 			return;
 		}
 		const one = e.target.closest('[data-do]');

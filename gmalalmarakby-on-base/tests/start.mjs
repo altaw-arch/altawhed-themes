@@ -1,7 +1,7 @@
 // node start.mjs <child|parent|old>   a local WordPress (Playground) on 127.0.0.1:9404, a fresh database each time. Stop: node stop.mjs
 // Where the themes are (environment, else beside this folder):
-//   GM_PARENT   the parent sheikh_altawhed with parent.patch applied   (default ../sheikh_altawhed)
-//   GM_CHILD    the child                                              (default ../gmalalmarakby)
+//   GM_PARENT   the parent sheikh_altawhed (default ../../sheikh_altawhed)
+//   GM_CHILD    the child                                              (default ../../gmalalmarakby)
 //   GM_OLD      the standalone 1.2.0, for «old»                        (no default)
 //   GM_ORIGINAL the site's original theme «bawaba», only for the sample of the former content (optional)
 //   PLAYGROUND_CLI  @wp-playground/cli's wp-playground.js              (default: searched for in the npx cache)
@@ -12,7 +12,7 @@ process.chdir(here); for (const d of ['log', 'out', 'shots']) fs.mkdirSync(d, { 
 let cli = E.PLAYGROUND_CLI;
 for (const root of [path.join(E.LOCALAPPDATA || '', 'npm-cache', '_npx'), path.join(os.homedir(), '.npm', '_npx')]) if (!cli && fs.existsSync(root)) for (const d of fs.readdirSync(root)) { const f = path.join(root, d, 'node_modules/@wp-playground/cli/wp-playground.js'); if (fs.existsSync(f)) cli = f; }
 if (!cli) stop('Playground CLI not found: set PLAYGROUND_CLI');
-const parent = at(E.GM_PARENT, '../sheikh_altawhed'), child = at(set === 'old' ? E.GM_OLD : E.GM_CHILD, '../gmalalmarakby'), orig = E.GM_ORIGINAL && at(E.GM_ORIGINAL);
+const parent = at(E.GM_PARENT, '../../sheikh_altawhed'), child = at(set === 'old' ? E.GM_OLD : E.GM_CHILD, '../../gmalalmarakby'), orig = E.GM_ORIGINAL && at(E.GM_ORIGINAL);
 if (set === 'old' && !E.GM_OLD) stop('set GM_OLD');
 const m = []; if (set !== 'old') m.push([parent, TH + '/sheikh_altawhed']); if (set !== 'parent') m.push([child, TH + '/gmalalmarakby']); if (orig) m.push([orig, TH + '/bawaba']);
 for (const [d] of m) if (!fs.existsSync(path.join(d, 'style.css'))) stop('no theme in ' + d);

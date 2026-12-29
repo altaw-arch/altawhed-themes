@@ -40,6 +40,7 @@
 		const i = s.info;
 		if (s.err) return `<small class="bad">${esc(s.err)}</small>`;
 		if (!i) return '';
+		if (!i.sheikh) return '<small class="bad">لم يُحفظ اسم الشيخ في موقعه بعد: افتح هناك «واجهة الموقع ← هوية الموقع» واضغط «حفظ»، ثم زر التحديث هنا.</small>';
 		if (!i.match) return `<small class="bad">الاسم هناك «${esc(i.sheikh)}»: اكتبه في الموقعين كتابة واحدة.</small>`;
 		return i.on ? `<small class="ok">الإضافة التلقائية تعمل${i.last ? '، وآخر فحص منه ' + esc(i.last) : ''}</small>${i.waiting ? `<small>${M.items(i.waiting)} تنتظر قرارًا هناك</small>` : ''}`
 			: '<small>الإضافة التلقائية متوقفة في موقعه</small>';

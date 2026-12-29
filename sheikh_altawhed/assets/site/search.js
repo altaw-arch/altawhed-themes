@@ -3,8 +3,9 @@
    once, the first time the box is clicked, and searched in the browser. Spelling differences do not matter (أ/إ/ا،
    ة/ه، ى/ي، diacritics). Enter, or «عرض كل النتائج», opens the full results page (/?s=…). */
 (function () {
-  const form = document.querySelector('.hdr form.search'), input = form && form.querySelector('input[name="s"]');
-  if (!form || !input) return;
+  // A header with a search of its own (a child theme): a box that is not in the page, so the results page works all the same.
+  const form = document.querySelector('.hdr form.search') || Object.assign(document.createElement('form'), { innerHTML: '<input name="s">' }), input = form.querySelector('input[name="s"]');
+  if (!input) return;
   const SEC = {
     vid: ['المرئيات', 'ti-video'], aud: ['الصوتيات', 'ti-headphones'], ser: ['السلاسل', 'ti-list-numbers'], qur: ['التلاوات', 'ti-book'],
     bok: ['الكتب', 'ti-books'], art: ['المقالات', 'ti-article'], msh: [window.TAWHED_MSH || 'بقلم المشرف', 'ti-pencil'], ask: ['الاستشارات', 'ti-message-question'], shk: ['الدعاة', 'ti-user'],

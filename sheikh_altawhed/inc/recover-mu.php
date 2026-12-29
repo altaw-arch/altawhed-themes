@@ -72,7 +72,7 @@ add_filter(
 
 /** The theme's own folder (the real one, from the database, not the filtered name above). */
 function tawhed_recover_theme_dir() {
-	$name = preg_replace( '/[^A-Za-z0-9._-]/', '', (string) get_option( 'stylesheet' ) );
+	$name = preg_replace( '/[^A-Za-z0-9._-]/', '', (string) get_option( 'template' ) ); // 'template': with a child theme active, this theme and not the child
 	return '' !== $name ? wp_normalize_path( get_theme_root( $name ) . '/' . $name ) : '';
 }
 

@@ -11,8 +11,11 @@ import argparse, datetime, os, re, sys
 THEMES = {
     'Altawhed_Bilbese': r"(define\(\s*'TAWHED_VERSION',\s*')([0-9.]+)(')",
     'sheikh_altawhed': r"(define\(\s*'TAWHED_VERSION',\s*')([0-9.]+)(')",
+    'gmalalmarakby': r"(define\(\s*'GM_VERSION',\s*')([0-9.]+)(')",
     'baraem-altawhed': r"(define\(\s*'BARAEM_VER',\s*')([0-9.]+)(')",
 }
+# Themes built over another one (tools/build.py): a new version of the base is a new version of them too, with its notes.
+OVER = {'sheikh_altawhed': ['gmalalmarakby']}
 
 
 def read(p):
@@ -36,7 +39,12 @@ def main():
     ap.add_argument('--to', help='exact new version instead of +1')
     ap.add_argument('--date', default=datetime.date.today().isoformat())
     a = ap.parse_args()
-    t = a.theme
+    bump(a.theme, a.note, a.to, a.date)
+    for t in OVER.get(a.theme, []):
+        bump(t, a.note, None, a.date)
+
+
+def bump(t, notes, to, date):
 
     css_p, fn_p, cl_p = (os.path.join(t, n) for n in ('style.css', 'functions.php', 'changelog.php'))
     css, fn, cl = read(css_p), read(fn_p), read(cl_p)
@@ -49,12 +57,12 @@ def main():
     if not fm or fm.group(2) != old:
         sys.exit(f'functions.php version ({fm.group(2) if fm else "none"}) does not match style.css ({old})')
 
-    if a.to:
-        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', a.to):
+    if to:
+        if not re.fullmatch(r'[0-9]+\.[0-9]+\.[0-9]+', to):
             sys.exit('--to must look like 1.2.3')
-        if tuple(map(int, a.to.split('.'))) <= tuple(map(int, old.split('.'))):
-            sys.exit(f'--to {a.to} is not higher than {old}')
-        new = a.to
+        if tuple(map(int, to.split('.'))) <= tuple(map(int, old.split('.'))):
+            sys.exit(f'--to {to} is not higher than {old}')
+        new = to
     else:
         x, y, z = map(int, old.split('.'))
         new = f'{x}.{y}.{z + 1}'
@@ -69,15 +77,15 @@ def main():
     if not rm:
         sys.exit('changelog.php: no "return array(" line')
     nl = rm.group(1)
-    lines = ', '.join(php_str(x) for x in a.note)
-    entry = f"\t'{new}' => array( '{a.date}', array( {lines} ) ),{nl}"
+    lines = ', '.join(php_str(x) for x in notes)
+    entry = f"\t'{new}' => array( '{date}', array( {lines} ) ),{nl}"
     cl = cl[:rm.end()] + entry + cl[rm.end():]
 
     write(css_p, css)
     write(fn_p, fn)
     write(cl_p, cl)
     os.makedirs('release-notes', exist_ok=True)
-    write(os.path.join('release-notes', f'{t}-{new}.md'), f'ما الجديد في {t} {new}:\n' + ''.join(f'- {x}\n' for x in a.note))
+    write(os.path.join('release-notes', f'{t}-{new}.md'), f'ما الجديد في {t} {new}:\n' + ''.join(f'- {x}\n' for x in notes))
     # The table of current versions in README.md.
     if os.path.exists('README.md'):
         rd = read('README.md')

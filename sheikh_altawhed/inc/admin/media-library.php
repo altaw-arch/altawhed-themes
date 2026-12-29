@@ -93,6 +93,7 @@ function tawhed_media_usage() {
 			$urls[] = array( $s['image'], 'sld', $s['title'] ?? '', tawhed_manage_url( 'slider' ) );
 		}
 	}
+	$urls = array_merge( $urls, (array) apply_filters( 'tawhed_media_urls', array() ) ); // a child theme's own pictures: [ address, group, title, edit address ]
 	if ( function_exists( 'tawhed_identity' ) ) { // «هوية الموقع»
 		$ident = tawhed_identity();
 		if ( $ident['logo'] ) {

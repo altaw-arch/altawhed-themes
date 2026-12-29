@@ -104,7 +104,7 @@ function tawhed_sections() {
 			'body' => array( 'نص المقال', true ), 'fields' => array(), 'attachments' => true, 'image' => true,
 		);
 	}
-	return $sections;
+	return $sections = apply_filters( 'tawhed_sections', $sections ); // a child theme's own words and fields
 }
 
 /**

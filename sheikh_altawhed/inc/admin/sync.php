@@ -311,7 +311,7 @@ function tawhed_sync_check( $term, $url ) {
 		'source'  => sanitize_text_field( (string) ( $j['source'] ?? '' ) ),
 		'waiting' => (int) ( $j['waiting'] ?? 0 ),
 		'last'    => (int) ( $j['last'] ?? 0 ),
-		'match'   => $t && ! is_wp_error( $t ) && tawhed_mirror_norm( (string) $j['sheikh'] ) === tawhed_mirror_norm( $t->name ),
+		'match'   => $t && ! is_wp_error( $t ) && tawhed_mirror_name( (string) $j['sheikh'] ) === tawhed_mirror_name( $t->name ),
 	);
 }
 
@@ -572,14 +572,16 @@ function tawhed_sync_pull_do( $o ) {
 			tawhed_sync_log( 'ask', $name, $id );
 		} else {
 			$made++;
-			$r = tawhed_mirror_create( $x, true, strtolower( (string) wp_parse_url( $site, PHP_URL_HOST ) ), array( 'status' => $o['status'], 'by' => $o['by'], 'src' => $src ) );
+			$last = tawhed_mirror_last_term();
+			$r    = tawhed_mirror_create( $x, true, strtolower( (string) wp_parse_url( $site, PHP_URL_HOST ) ), array( 'status' => $o['status'], 'by' => $o['by'], 'src' => $src ) );
 			if ( is_wp_error( $r ) ) {
 				$w         = tawhed_sync_waiting();
 				$w[ $src ] = tawhed_sync_card( $x, 'fail', 0 );
 				update_option( 'tawhed_sync_wait', $w, false );
 				tawhed_sync_log( 'fail', $name . ' — ' . $r->get_error_message() );
 			} else {
-				tawhed_sync_log( 'add', $name, $r );
+				$went = array_map( fn( $s ) => ( $s[2] ? 'سلسلة جديدة: ' : 'إلى سلسلة: ' ) . $s[1], tawhed_mirror_went( $r, $last ) );
+				tawhed_sync_log( 'add', $name . ( $went ? ' — ' . implode( '، ', $went ) : '' ), $r );
 				$ix = tawhed_sync_index(); // the next of the same link is not made twice
 			}
 		}

@@ -24,6 +24,10 @@ function tawhed_detect_link( $url ) {
 			'short'      => (bool) preg_match( '~/shorts/~i', $url ),
 		);
 	}
+	$more = apply_filters( 'tawhed_detect_link', null, $url ); // a kind known to a child theme only: [ kind, section, ext ]
+	if ( is_array( $more ) ) {
+		return $more;
+	}
 	$path = strtolower( (string) wp_parse_url( $url, PHP_URL_PATH ) );
 	$ext  = pathinfo( $path, PATHINFO_EXTENSION );
 	$map  = array(

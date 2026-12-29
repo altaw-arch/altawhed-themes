@@ -28,6 +28,14 @@ function tawhed_mirror_norm( $s ) {
 	return preg_replace( '/[^\p{L}\p{N}]+/u', '', $s );
 }
 
+/** A sheikh's name as compared: without his titles, however many («الشيخ الدكتور/»), nor the marks that are not seen (29 Dec 2026). */
+function tawhed_mirror_name( $s ) {
+	$s = html_entity_decode( (string) $s, ENT_QUOTES, 'UTF-8' );
+	$s = trim( preg_replace( '/[\x{064B}-\x{0652}\x{0670}\x{0640}\p{Cf}]/u', '', $s ) );
+	$s = preg_replace( '/^(?:(?:فضيلة|الشيخ|الدكتور|الدكتورة|الأستاذ|أ\s*\.?\s*د|د|أ|الشيخ\s*د)(?:\s*[\/.:]\s*|\s+))+/u', '', $s );
+	return tawhed_mirror_norm( $s );
+}
+
 /** A media link as compared: no scheme, no «www.», decoded, no trailing slash. A YouTube video: «yt:ID». */
 function tawhed_mirror_key( $url, $yt = '' ) {
 	if ( $yt ) {
@@ -62,7 +70,7 @@ function tawhed_mirror_term( $name, $sid = 0 ) {
 			return $t;
 		}
 	}
-	$want = tawhed_mirror_norm( $name );
+	$want = tawhed_mirror_name( $name );
 	if ( '' === $want ) {
 		return new WP_Error( 'tawhed_mirror', 'اسم الشيخ مطلوب', array( 'status' => 400 ) );
 	}
@@ -72,7 +80,7 @@ function tawhed_mirror_term( $name, $sid = 0 ) {
 	if ( ! is_array( $names ) || ! isset( $names[ $want ] ) ) {
 		$fresh = array();
 		foreach ( get_terms( array( 'taxonomy' => 'tawhed_sheikh', 'hide_empty' => false ) ) as $t ) {
-			$fresh[ tawhed_mirror_norm( $t->name ) ] = $fresh[ tawhed_mirror_norm( $t->name ) ] ?? (int) $t->term_id;
+			$fresh[ tawhed_mirror_name( $t->name ) ] = $fresh[ tawhed_mirror_name( $t->name ) ] ?? (int) $t->term_id;
 		}
 		if ( $fresh !== $names ) { // a sheikh added or renamed since
 			set_transient( $nkey, $fresh, DAY_IN_SECONDS );
@@ -108,7 +116,7 @@ function tawhed_mirror_export( $term, $page, $o = array() ) {
 	}
 	$q        = new WP_Query( $args );
 	$sections = tawhed_sections();
-	$keys     = $light ? array( 'tawhed_media_url', 'tawhed_youtube_id', 'tawhed_duration' ) : tawhed_mirror_keys();
+	$keys     = $light ? array( 'tawhed_media_url', 'tawhed_youtube_id', 'tawhed_duration', 'tawhed_series_order' ) : tawhed_mirror_keys();
 	$items    = array();
 	foreach ( $q->posts as $p ) {
 		$key  = $types[ $p->post_type ];
@@ -134,6 +142,17 @@ function tawhed_mirror_export( $term, $page, $o = array() ) {
 		if ( ! $light ) {
 			$item['text']  = (string) $p->post_content;
 			$item['image'] = (string) get_the_post_thumbnail_url( $p, 'full' );
+			// Its series whole (29 Dec 2026): before, their names alone.
+			$item['series_info'] = array();
+			$ser                 = taxonomy_exists( 'tawhed_series' ) ? get_the_terms( $p, 'tawhed_series' ) : array();
+			foreach ( is_array( $ser ) ? $ser : array() as $st ) {
+				$item['series_info'][] = array(
+					'name'  => html_entity_decode( $st->name, ENT_QUOTES, 'UTF-8' ),
+					'desc'  => (string) $st->description,
+					'image' => (string) get_term_meta( $st->term_id, 'tawhed_image', true ),
+					'topic' => (string) get_term_meta( $st->term_id, 'tawhed_topic', true ),
+				);
+			}
 		}
 		$items[] = $item;
 	}
@@ -141,6 +160,176 @@ function tawhed_mirror_export( $term, $page, $o = array() ) {
 }
 
 /* ------------------------------------------------------------------ the sheikh's site: compare and import */
+
+/** The sheikh whose items are added: the one chosen, else the site's own. */
+function tawhed_mirror_sheikh( $sheikh ) {
+	return (int) $sheikh ?: ( function_exists( 'tawhed_site_sheikh_id' ) ? (int) tawhed_site_sheikh_id() : 0 );
+}
+
+/**
+ * The series here that items of a sheikh join, by the names they have on the other site (owner, 29 Dec 2026).
+ * → key of the name => [ id (0: to be made), name, other (the sheikh of a series of that name that is not his), items ].
+ *
+ * His own series of that name, else one with no sheikh's lessons yet; another sheikh's is never joined.
+ * items: [ [ id, type, order, title compared ] ]
+ */
+function tawhed_mirror_series( $names, $sheikh ) {
+	global $wpdb;
+	$out = array();
+	foreach ( $names as $n ) {
+		$n = is_scalar( $n ) ? sanitize_text_field( (string) $n ) : '';
+		if ( '' !== $n && mb_strlen( $n ) <= 190 && '' !== tawhed_fs_key( $n ) ) {
+			$out += array( tawhed_fs_key( $n ) => array( 'id' => 0, 'name' => $n, 'other' => 0, 'items' => array() ) );
+		}
+	}
+	$near = array();
+	foreach ( $out ? (array) get_terms( array( 'taxonomy' => 'tawhed_series', 'hide_empty' => false ) ) : array() as $t ) {
+		$k = $t instanceof WP_Term ? tawhed_fs_key( $t->name ) : '';
+		if ( isset( $out[ $k ] ) ) {
+			$near[ $t->term_id ] = array( $k, html_entity_decode( $t->name, ENT_QUOTES, 'UTF-8' ) );
+		}
+	}
+	if ( ! $near ) {
+		return $out;
+	}
+	$in   = implode( ',', array_map( 'intval', array_keys( $near ) ) );
+	$from = "FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} t ON t.term_taxonomy_id = r.term_taxonomy_id AND t.taxonomy = 'tawhed_series' AND t.term_id IN ($in) JOIN {$wpdb->posts} p ON p.ID = r.object_id AND p.post_status NOT IN ('trash','auto-draft')";
+	$who  = array();
+	// phpcs:disable WordPress.DB.PreparedSQL,WordPress.DB.DirectDatabaseQuery -- numbers only
+	foreach ( (array) $wpdb->get_results( "SELECT t.term_id, k.term_id AS sheikh, COUNT(*) AS n $from JOIN {$wpdb->term_relationships} q ON q.object_id = p.ID JOIN {$wpdb->term_taxonomy} k ON k.term_taxonomy_id = q.term_taxonomy_id AND k.taxonomy = 'tawhed_sheikh' GROUP BY t.term_id, k.term_id ORDER BY n DESC" ) as $r ) {
+		$who[ (int) $r->term_id ][] = (int) $r->sheikh;
+	}
+	$free = array();
+	foreach ( $near as $id => list( $k, $name ) ) {
+		$w = $who[ $id ] ?? array();
+		if ( in_array( (int) $sheikh, $w, true ) && ! $out[ $k ]['id'] ) {
+			$out[ $k ]['id']   = $id;
+			$out[ $k ]['name'] = $name;
+		} elseif ( ! $w ) {
+			$free[ $k ] = $free[ $k ] ?? $id;
+		} elseif ( ! in_array( (int) $sheikh, $w, true ) ) {
+			$out[ $k ]['other'] = $w[0];
+		}
+	}
+	$mine = array();
+	foreach ( $out as $k => $s ) {
+		if ( ! $s['id'] && isset( $free[ $k ] ) ) {
+			$out[ $k ]['id']   = $free[ $k ];
+			$out[ $k ]['name'] = $near[ $free[ $k ] ][1];
+		}
+		$mine[ $out[ $k ]['id'] ] = $k;
+	}
+	foreach ( (array) $wpdb->get_results( "SELECT t.term_id, p.ID, p.post_type, p.post_title, m.meta_value AS n $from LEFT JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = 'tawhed_series_order'" ) as $r ) {
+		if ( isset( $mine[ (int) $r->term_id ] ) ) {
+			$out[ $mine[ (int) $r->term_id ] ]['items'][] = array( (int) $r->ID, $r->post_type, (int) $r->n, tawhed_mirror_norm( html_entity_decode( $r->post_title, ENT_QUOTES, 'UTF-8' ) ) );
+		}
+	}
+	// phpcs:enable
+	return $out;
+}
+
+/**
+ * The lesson of the other kind (an audio for a video, a video for an audio) an item meets in its series: the one of the
+ * same title, else the one of the same number. → [ id, order, by title ] or null. The site shows the two as one lesson.
+ */
+function tawhed_mirror_pair( $items, $type, $title, $n ) {
+	$other = array( 'tawhed_audio' => 'tawhed_video', 'tawhed_video' => 'tawhed_audio' )[ $type ] ?? '';
+	$t     = tawhed_mirror_norm( html_entity_decode( (string) $title, ENT_QUOTES, 'UTF-8' ) );
+	$own   = array(); // numbers its own kind has already
+	$by_n  = null;
+	foreach ( $items as $i ) {
+		if ( $i[1] === $type && $i[2] > 0 ) {
+			$own[ $i[2] ] = true;
+		}
+	}
+	foreach ( $items as $i ) {
+		if ( '' === $other || $i[1] !== $other || $i[2] < 1 || isset( $own[ $i[2] ] ) ) {
+			continue; // without a number the site does not join them
+		}
+		if ( '' !== $t && $i[3] === $t ) {
+			return array( $i[0], $i[2], true );
+		}
+		if ( ! $by_n && $n > 0 && $i[2] === (int) $n ) {
+			$by_n = array( $i[0], $i[2], false );
+		}
+	}
+	return $by_n;
+}
+
+/** A picture of the other site that may be brought here. */
+function tawhed_mirror_image_ok( $url, $src_host ) {
+	return '' !== $url && preg_match( '#^https?://#i', $url ) && preg_match( '/\.(jpe?g|png|webp|gif)$/i', (string) wp_parse_url( $url, PHP_URL_PATH ) )
+		&& ( ! function_exists( 'tawhed_xfer_url_ok' ) || tawhed_xfer_url_ok( $url ) )
+		&& ( '' === $src_host || preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $url, PHP_URL_HOST ) ) ) === preg_replace( '/^www\./', '', $src_host ) ); // the site with «www.» or without is one site
+}
+
+/** The picture copied into this site's library. → its id, or 0. */
+function tawhed_mirror_image_take( $url, $post ) {
+	require_once ABSPATH . 'wp-admin/includes/media.php';
+	require_once ABSPATH . 'wp-admin/includes/file.php';
+	require_once ABSPATH . 'wp-admin/includes/image.php';
+	$img = media_sideload_image( $url, $post, null, 'id' );
+	return is_wp_error( $img ) ? 0 : (int) $img;
+}
+
+/** An item's series here: found or made, what is empty in them filled from the other site, and its number beside its other kind. */
+function tawhed_mirror_join( $id, $type, $x, $sheikh, $with_image, $src_host ) {
+	$names = array_filter( is_array( $x['series'] ?? null ) ? $x['series'] : array(), 'is_string' );
+	$info  = array();
+	foreach ( is_array( $x['series_info'] ?? null ) ? $x['series_info'] : array() as $s ) {
+		if ( is_array( $s ) && is_string( $s['name'] ?? null ) ) {
+			$info[ tawhed_fs_key( $s['name'] ) ] = $s;
+		}
+	}
+	$ids = array();
+	foreach ( tawhed_mirror_series( $names, $sheikh ) as $k => $s ) {
+		if ( ! $s['id'] ) {
+			// Its own address: another sheikh has a series of the same name.
+			$t = wp_insert_term( wp_slash( $s['name'] ), 'tawhed_series', $s['other'] ? array( 'slug' => 'series-' . strtolower( wp_generate_password( 10, false ) ) ) : array() );
+			if ( is_wp_error( $t ) ) {
+				continue;
+			}
+			$s['id'] = (int) $t['term_id'];
+		}
+		$ids[] = $s['id'];
+		$text  = fn( $f ) => is_string( $info[ $k ][ $f ] ?? null ) ? trim( $info[ $k ][ $f ] ) : '';
+		$here  = get_term( $s['id'], 'tawhed_series' );
+		if ( '' !== $text( 'desc' ) && $here instanceof WP_Term && '' === trim( $here->description ) ) {
+			wp_update_term( $s['id'], 'tawhed_series', array( 'description' => wp_slash( wp_kses_post( $text( 'desc' ) ) ) ) );
+		}
+		if ( '' !== $text( 'topic' ) && ! get_term_meta( $s['id'], 'tawhed_topic', true ) ) {
+			update_term_meta( $s['id'], 'tawhed_topic', wp_slash( mb_substr( sanitize_text_field( $text( 'topic' ) ), 0, 190 ) ) );
+		}
+		$pic = $text( 'image' );
+		if ( $with_image && preg_match( '#^https?://#i', $pic ) && ! get_term_meta( $s['id'], 'tawhed_image', true ) ) {
+			$a = tawhed_mirror_image_ok( $pic, $src_host ) ? tawhed_mirror_image_take( $pic, 0 ) : 0;
+			$u = $a ? (string) wp_get_attachment_url( $a ) : esc_url_raw( $pic, array( 'http', 'https' ) ); // one kept elsewhere stays a link, as it is there
+			if ( '' !== $u ) {
+				update_term_meta( $s['id'], 'tawhed_image', wp_slash( $u ) );
+			}
+		}
+		$n    = (int) get_post_meta( $id, 'tawhed_series_order', true );
+		$pair = tawhed_mirror_pair( $s['items'], $type, get_post_field( 'post_title', $id, 'raw' ), $n );
+		if ( $pair && $pair[2] && $pair[1] !== $n && 1 === count( $names ) ) {
+			update_post_meta( $id, 'tawhed_series_order', $pair[1] );
+		}
+	}
+	if ( $ids ) {
+		wp_set_object_terms( $id, $ids, 'tawhed_series' );
+	}
+}
+
+/** The newest term here: a series with a higher number was made after. */
+function tawhed_mirror_last_term() {
+	global $wpdb;
+	return (int) $wpdb->get_var( "SELECT MAX(term_id) FROM {$wpdb->terms}" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery
+}
+
+/** The series an item went to: [ [ id, name, made just now ] ]. */
+function tawhed_mirror_went( $id, $last ) {
+	$t = taxonomy_exists( 'tawhed_series' ) ? get_the_terms( $id, 'tawhed_series' ) : array();
+	return is_array( $t ) ? array_values( array_map( fn( $x ) => array( $x->term_id, html_entity_decode( $x->name, ENT_QUOTES, 'UTF-8' ), $x->term_id > $last ), $t ) ) : array();
+}
 
 /**
  * One remote item created here. → the new id or WP_Error.
@@ -187,7 +376,7 @@ function tawhed_mirror_create( $x, $with_image, $src_host = '', $o = array() ) {
 		}
 		update_post_meta( $id, $k, wp_slash( $v ) );
 	}
-	// Its series and categories by name, made here when missing.
+	// Its categories by name, made here when missing (its series: tawhed_mirror_join()).
 	$terms = function ( $names, $tax ) use ( $id ) {
 		$ids = array();
 		foreach ( (array) $names as $n ) {
@@ -208,7 +397,7 @@ function tawhed_mirror_create( $x, $with_image, $src_host = '', $o = array() ) {
 		}
 	};
 	if ( in_array( 'tawhed_series', get_object_taxonomies( $s['type'] ), true ) ) {
-		$terms( is_array( $x['series'] ?? null ) ? $x['series'] : array(), 'tawhed_series' );
+		tawhed_mirror_join( $id, $s['type'], $x, tawhed_mirror_sheikh( $o['sheikh'] ?? 0 ), $with_image, $src_host );
 	}
 	if ( ! empty( $s['cat'][0] ) ) {
 		$terms( is_array( $x['cats'] ?? null ) ? $x['cats'] : array(), $s['cat'][0] );
@@ -218,15 +407,9 @@ function tawhed_mirror_create( $x, $with_image, $src_host = '', $o = array() ) {
 	}
 	// Its picture, brought here (a picture only).
 	$img_url = is_scalar( $x['image'] ?? null ) ? (string) $x['image'] : '';
-	$img_ok  = '' !== $img_url && preg_match( '#^https?://#i', $img_url ) && preg_match( '/\.(jpe?g|png|webp|gif)$/i', (string) wp_parse_url( $img_url, PHP_URL_PATH ) )
-		&& ( ! function_exists( 'tawhed_xfer_url_ok' ) || tawhed_xfer_url_ok( $img_url ) )
-		&& ( '' === $src_host || preg_replace( '/^www\./', '', strtolower( (string) wp_parse_url( $img_url, PHP_URL_HOST ) ) ) === preg_replace( '/^www\./', '', $src_host ) ); // the site with «www.» or without is one site
-	if ( $with_image && $img_ok ) {
-		require_once ABSPATH . 'wp-admin/includes/media.php';
-		require_once ABSPATH . 'wp-admin/includes/file.php';
-		require_once ABSPATH . 'wp-admin/includes/image.php';
-		$img = media_sideload_image( $img_url, $id, null, 'id' );
-		if ( ! is_wp_error( $img ) ) {
+	if ( $with_image && tawhed_mirror_image_ok( $img_url, $src_host ) ) {
+		$img = tawhed_mirror_image_take( $img_url, $id );
+		if ( $img ) {
 			set_post_thumbnail( $id, $img );
 		}
 	}
@@ -369,6 +552,20 @@ add_action(
 					$host     = tawhed_sync_host( $src );
 					$sections = tawhed_sections();
 					$out      = array();
+					// Where each series there goes here: said before anything is added.
+					$names = array();
+					foreach ( $items as $x ) {
+						foreach ( array_filter( is_array( $x['series'] ?? null ) ? $x['series'] : array(), 'is_string' ) as $n ) {
+							$names[ $n ] = $n;
+						}
+					}
+					$series = tawhed_mirror_series( $names, tawhed_mirror_sheikh( $sheikh ) );
+					$pair   = function ( $x ) use ( $series, $sections ) {
+						$k = is_string( $x['series'][0] ?? null ) ? tawhed_fs_key( $x['series'][0] ) : '';
+						$n = $x['meta']['tawhed_series_order'] ?? 0;
+						$p = isset( $series[ $k ] ) ? tawhed_mirror_pair( $series[ $k ]['items'], $sections[ is_string( $x['key'] ?? null ) ? $x['key'] : '' ]['type'] ?? '', is_scalar( $x['title'] ?? '' ) ? (string) ( $x['title'] ?? '' ) : '', is_scalar( $n ) ? (int) $n : 0 ) : null;
+						return $p ? html_entity_decode( get_the_title( $p[0] ), ENT_QUOTES, 'UTF-8' ) : '';
+					};
 					foreach ( $items as $i => $x ) {
 						list( $is, $id ) = tawhed_sync_judge( $x, $ix, $host );
 						$out[]           = array(
@@ -378,13 +575,31 @@ add_action(
 							'title'  => html_entity_decode( is_scalar( $x['title'] ?? '' ) ? (string) ( $x['title'] ?? '' ) : '', ENT_QUOTES, 'UTF-8' ), // text (the screen escapes it)
 							'date'   => is_scalar( $x['date'] ?? '' ) ? substr( (string) ( $x['date'] ?? '' ), 0, 10 ) : '',
 							'series' => implode( '، ', array_filter( (array) ( $x['series'] ?? array() ), 'is_string' ) ),
+							'sk'     => array_values( array_intersect( array_map( 'tawhed_fs_key', array_filter( is_array( $x['series'] ?? null ) ? $x['series'] : array(), 'is_string' ) ), array_map( 'strval', array_keys( $series ) ) ) ),
+							'pair'   => 'here' === $is ? '' : $pair( $x ), // its other kind here: the two become one lesson
 							'here'   => 'here' === $is ? $id : 0,
 							'like'   => 'ask' === $is ? $id : 0, // the same title here, with another link
 							'gone'   => 'gone' === $is || isset( $skip[ $host . '|' . (int) ( $x['id'] ?? 0 ) ] ), // deleted here before
 							'link'   => is_scalar( $x['link'] ?? '' ) ? esc_url_raw( (string) ( $x['link'] ?? '' ), array( 'http', 'https' ) ) : '',
 						);
 					}
-					return rest_ensure_response( array( 'sheikh' => $name ?: $who['sheikh'], 'source' => $src, 'items' => $out ) );
+					$types = tawhed_sync_types();
+					$view  = array();
+					foreach ( $series as $k => $s ) {
+						$have = array();
+						foreach ( $s['items'] as $it ) {
+							$key          = $types[ $it[1] ] ?? '';
+							$have[ $key ] = ( $have[ $key ] ?? 0 ) + 1;
+						}
+						$o          = $s['other'] && ! $s['id'] ? get_term( $s['other'], 'tawhed_sheikh' ) : null;
+						$view[ $k ] = array(
+							'id'    => $s['id'],
+							'name'  => $s['name'],
+							'have'  => (object) $have,
+							'other' => $o instanceof WP_Term ? html_entity_decode( $o->name, ENT_QUOTES, 'UTF-8' ) : '',
+						);
+					}
+					return rest_ensure_response( array( 'sheikh' => $name ?: $who['sheikh'], 'source' => $src, 'items' => $out, 'series' => (object) $view ) );
 				},
 			)
 		);
@@ -429,11 +644,12 @@ add_action(
 							$out[] = array( 'i' => $i, 'id' => $id, 'skipped' => true );
 							continue;
 						}
-						$r = tawhed_mirror_create( $x, ! empty( $req['images'] ), (string) ( $kept['host'] ?? '' ), array( 'status' => $draft, 'src' => $src, 'sheikh' => (int) ( $kept['sheikh'] ?? 0 ) ) );
+						$last = tawhed_mirror_last_term();
+						$r    = tawhed_mirror_create( $x, ! empty( $req['images'] ), (string) ( $kept['host'] ?? '' ), array( 'status' => $draft, 'src' => $src, 'sheikh' => (int) ( $kept['sheikh'] ?? 0 ) ) );
 						if ( is_wp_error( $r ) ) {
 							$out[] = array( 'i' => $i, 'error' => $r->get_error_message() );
 						} else {
-							$out[] = array( 'i' => $i, 'id' => $r, 'edit' => get_edit_post_link( $r, 'raw' ) );
+							$out[] = array( 'i' => $i, 'id' => $r, 'edit' => get_edit_post_link( $r, 'raw' ), 'series' => tawhed_mirror_went( $r, $last ) );
 							$ix    = tawhed_sync_index(); // the next of the same link is not made twice
 						}
 					}

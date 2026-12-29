@@ -129,6 +129,7 @@ get_header();
     </section>
     <aside class="plist"><div class="ph2"><b id="stitle"></b><small id="scount"></small></div><ol id="list"></ol></aside>
   </div>
+  <?php do_action( 'tawhed_after_series', get_queried_object() ); ?>
 </div>
 <?php
 add_action(
@@ -146,7 +147,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -223,10 +224,14 @@ function show(play) {
       : `<div class="player-wrap"><video id="yt" playsinline preload="metadata" src="${escS(fileUrl(l.yt ? l.alt : l.file))}" dir="ltr"></video></div>`)
       + (copy ? `<button type="button" id="altBtn" style="display:block;margin:8px 0 0;font:600 13px Cairo,sans-serif;border:1px solid var(--gold, #C9A24A);border-radius:8px;padding:5px 12px;cursor:pointer;background:transparent;color:inherit">${yt ? 'لا يعمل؟ شاهد من الموقع' : 'العودة إلى يوتيوب'}</button>` : '');
     if (copy) $('altBtn').onclick = () => { onCopy = yt ? l : null; show(true); };
+    // A file address that another site plays in its own player (window.TawhedEmbed: a child theme's; its address, or '').
+    const em = !yt && l.file && window.TawhedEmbed ? TawhedEmbed(l.file, play) : '';
+    if (em) { $('view').innerHTML = `<div class="player-wrap"><iframe src="${escS(em)}" title="${escS(l.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="border:0;width:100%;height:100%;position:absolute;inset:0"></iframe></div>`; } else {
     player = new Plyr('#yt', { iconUrl: <?php echo wp_json_encode( TAWHED_URI . '/assets/vendor/plyr/plyr.svg', JSON_UNESCAPED_SLASHES ); ?>, youtube: { noCookie: false, rel: 0 }, controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], seekTime: 10 });
     player.on('ended', () => { if ($('auto').checked && i < L.length - 1) { i++; show(true); } });
     if (play) player.once('ready', () => player.play());
     if (copy && yt) { const mine = player; ['error', 'ready'].forEach(ev => player.on(ev, () => { const e = mine.media && mine.media.error; if (player === mine && L[i] === l && e && [2, 5, 100, 101, 150, 153].includes(+e.code)) { onCopy = l; show(play); } })); } // on «ready» too: YouTube may tell of it before the player listens
+    }
   } else {
     $('view').innerHTML = `<div class="listen"${listenImage(l) ? ` style="--img:${listenImage(l)}"` : ''}><span class="ph" data-sheikh="${escS((l.sheikh || ser.sheikh))}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML((l.sheikh || ser.sheikh))}</span></div>
       <button class="big" id="big" aria-label="تشغيل"><i class="ti ti-player-play"></i></button></div>`;

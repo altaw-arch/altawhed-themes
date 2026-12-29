@@ -17,7 +17,7 @@ window.TawhedMedia = (function () {
 	function homeGroup() {
 		const u = new URL(location.href), pt = u.searchParams.get('post_type') || '', page = u.searchParams.get('page') || '';
 		const t = { tawhed_video: 'vid', tawhed_audio: 'aud', tawhed_recitation: 'rec', tawhed_book: 'book', tawhed_magazine: 'mag', tawhed_article: 'art', tawhed_consult: 'ask' }[pt];
-		return t || { 'tawhed-series': 'ser', 'tawhed-identity': 'shk', 'tawhed-slider': 'sld', 'tawhed-about': 'site' }[page] || '';
+		return t || { 'tawhed-series': 'ser', 'tawhed-identity': 'shk', 'tawhed-slider': 'sld', 'tawhed-about': 'site', ...M.pages }[page] || '';
 	}
 	// What a window may show, from WordPress's library.type ('image', 'application/pdf', ['audio','video'], …).
 	function allowed(type) {

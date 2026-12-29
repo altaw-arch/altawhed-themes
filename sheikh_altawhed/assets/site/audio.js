@@ -301,8 +301,10 @@
       const S = window.TawhedSheikhs;
       const who = S ? S.displayHTML(t.sheikh) : esc(t.sheikh || ''), page = S && S.find(t.sheikh) && S.find(t.sheikh).link;
       $('.tap-s').innerHTML = page ? `<a href="${esc(page)}" title="صفحة الشيخ">${who}</a>` : who;
+      bar.toggleAttribute('data-nobody', !t.sheikh); // no sheikh written: for a theme that hides the empty circle
       if (S) S.render($('.tap-av'), t.sheikh); else $('.tap-av').textContent = '';
       $('.tap-dl').href = t.src;
+      $('.tap-dl').hidden = !!t.nodl; // to listen to only
       // The playlist button for recitations only; an open list follows the new track (or closes for other audio).
       $('.tap-pl').hidden = !listKind(t);
       paintRecBtn();
@@ -365,9 +367,9 @@
     const ser = here ? { t: here.title, s: here.sheikh, l: here.lessons.filter(l => l.mp3) } : ((await loadPart(window.TAWHED_LESSONS_IDX, 'TawhedLessonLists')) || {})[sid];
     const ls = ser ? ser.l.slice().sort((a, b) => a.n - b.n) : [];
     return { head: 'سلسلة: ' + esc(ser ? ser.t : ''), count: ls.length ? plural(ls.length, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : '', empty: 'لا دروس صوتية أخرى في هذه السلسلة.',
-      items: ls.map(l => ({ id: l.id, t: l.t, mp3: l.mp3, dur: l.dur, who: l.sheikh || ser.s, num: l.n, tag: '' })) };
+      items: ls.map(l => ({ id: l.id, t: l.t, mp3: l.mp3, dur: l.dur, who: l.sheikh || ser.s, num: l.n, tag: '', nodl: l.nodl })) };
   }
-  const trackFrom = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.who });
+  const trackFrom = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.who, nodl: x.nodl });
   const durTxt = s => s ? fmt(s) : '';
   function paintList(empty) {
     const box = $('.tap-plb');

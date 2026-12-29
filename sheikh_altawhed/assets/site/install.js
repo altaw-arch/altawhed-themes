@@ -39,7 +39,8 @@
   const ios = /iP(hone|ad|od)/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
   const iosSafari = ios && /Safari/.test(ua) && !/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
   let deferred = null;
-  const canInstall = () => !standalone && !installed() && due() && (deferred || iosSafari);
+  const NUM = window.TAWHED_NUM || {}; // bar_on, sug_on: 0 = not shown (a child theme's choice; not there: shown)
+  const canInstall = () => NUM.bar_on !== 0 && !standalone && !installed() && due() && (deferred || iosSafari);
 
   /* ---------- the visitor's interests, on this device only ---------- */
   const TASTE = 'tawhed-taste';
@@ -261,7 +262,7 @@
     b.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { if (t2) clearTimeout(t2); setTimeout(() => hide(false), 50); }));
     b.querySelector('.tw-x').addEventListener('click', () => hide(false));
     // ▶ on audio: played at once in the site's player (owner: pressing it should play, not only open a page).
-    b.querySelectorAll('.tw-play').forEach(pb => pb.addEventListener('click', () => { window.TawhedAudio.play({ id: it.id || 'sg-' + path(it.u), src: it.src, title: it.t, sheikh: it.w }); hide(false); }));
+    b.querySelectorAll('.tw-play').forEach(pb => pb.addEventListener('click', () => { window.TawhedAudio.play({ id: it.id || 'sg-' + path(it.u), src: it.src, title: it.t, sheikh: it.w, nodl: it.nd }); hide(false); }));
   }
 
   /* ---------- 3 seconds after the site is opened ---------- */
@@ -284,7 +285,7 @@
     t2 = setTimeout(() => {
       if (playing()) return; // never over something the visitor is listening to
       if (kind === 'install') return; // already there for this visit
-      if (canInstall()) showInstall(); else showSuggestion();
+      if (canInstall()) showInstall(); else if (NUM.sug_on !== 0 && !document.body.classList.contains('no-suggest')) showSuggestion();
     }, ((window.TAWHED_NUM || {}).bar_delay || 3) * 1000);
   }
   addEventListener('beforeinstallprompt', e => { e.preventDefault(); deferred = e; });

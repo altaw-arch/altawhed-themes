@@ -21,7 +21,7 @@ defined( 'ABSPATH' ) || exit;
 $GLOBALS['tawhed_manage_hooks'] = array(); // hook suffix => screen key
 /** Screen key => [menu label, capability, script]. The first one is also the top-level item. */
 function tawhed_manage_screens() {
-	return array(
+	return (array) apply_filters( 'tawhed_manage_screens', array(
 		'identity' => array( 'هوية الموقع', 'manage_categories' ), // the site's name, logo, sheikh and colours (inc/identity.php)
 		'series'   => array( 'السلاسل', 'manage_categories' ), // the section of the series (owner's name for it)
 		'slider'   => array( 'السلايدر', 'edit_theme_options' ),
@@ -39,7 +39,7 @@ function tawhed_manage_screens() {
 		'relink'   => array( 'تحديث الروابط', 'manage_options' ), // inc/admin/relink.php
 		'mirror'   => array( 'المشاركة مع موقع التوحيد', 'manage_options' ), // inc/admin/sync.php, mirror.php
 		'revert'   => array( 'الرجوع إلى الشكل السابق', 'manage_options' ),
-	);
+	) );
 }
 
 function tawhed_manage_url( $screen, $args = array() ) {
@@ -584,7 +584,7 @@ function tawhed_sanitize_slide_look( $look ) {
 /** Home blocks in their default order: key => [label, icon, default count]. The counts are the approved design's. */
 function tawhed_home_blocks() {
 	// key => [label, icon, default count, shown by default]
-	return array(
+	return (array) apply_filters( 'tawhed_home_blocks', array(
 		// «بقلم المشرف» right under the slider (owner's request, 10 Dec 2026); shown only while the section is on and has items.
 		'msh'         => array( tawhed_msh_label(), 'ti-pencil', 5, true ),
 		'videos'      => array( 'المرئيات', 'ti-video', 8, true ),
@@ -594,13 +594,13 @@ function tawhed_home_blocks() {
 		'books'       => array( 'الكتب', 'ti-books', 10, true ),
 		'articles'    => array( 'المقالات', 'ti-article', 5, true ),
 		'consult'     => array( 'استشارات', 'ti-message-question', 5, true ),
-	);
+	) );
 }
 
 /** Top menu items in their default order: key => [label, default URL, shown by default]. */
 function tawhed_menu_defaults() {
 	$arch = fn( $type ) => (string) get_post_type_archive_link( $type );
-	return array(
+	return (array) apply_filters( 'tawhed_menu_defaults', array(
 		'home'        => array( 'الرئيسية', home_url( '/' ), true ),
 		'recitations' => array( 'تلاوات', $arch( 'tawhed_recitation' ), true ),
 		'videos'      => array( 'مرئيات', $arch( 'tawhed_video' ), true ),
@@ -609,12 +609,12 @@ function tawhed_menu_defaults() {
 		'consult'     => array( 'استشارات', $arch( 'tawhed_consult' ), true ),
 		'series'      => array( 'السلاسل', tawhed_url( 'series' ), true ), // all series by specialty; replaces «السلاسل»
 		'articles'    => array( 'المقالات', $arch( 'tawhed_article' ), false ),
-	);
+	) );
 }
 
 /** Social networks in display order: key => [label, icon]. */
 function tawhed_social_networks() {
-	return array(
+	return (array) apply_filters( 'tawhed_social_networks', array(
 		'facebook'   => array( 'فيسبوك', 'ti-brand-facebook' ),
 		'youtube'    => array( 'يوتيوب', 'ti-brand-youtube' ),
 		'telegram'   => array( 'تليجرام', 'ti-brand-telegram' ),
@@ -623,7 +623,7 @@ function tawhed_social_networks() {
 		'instagram'  => array( 'إنستجرام', 'ti-brand-instagram' ),
 		'tiktok'     => array( 'تيك توك', 'ti-brand-tiktok' ),
 		'soundcloud' => array( 'ساوند كلاود', 'ti-brand-soundcloud' ),
-	);
+	) );
 }
 
 /**
@@ -673,7 +673,7 @@ function tawhed_get_menu_items() {
 			}
 		}
 	}
-	return $out;
+	return (array) apply_filters( 'tawhed_menu_shown', $out );
 }
 
 function tawhed_sanitize_site( $value ) {
@@ -747,7 +747,7 @@ function tawhed_sanitize_site( $value ) {
 		$about = 0;
 	}
 
-	return array(
+	return (array) apply_filters( 'tawhed_site_settings', array(
 		'home'    => array_values( $home ),
 		'menu'    => array_values( $menu ),
 		'social'  => $social,
@@ -756,7 +756,7 @@ function tawhed_sanitize_site( $value ) {
 		'ask_url' => tawhed_sanitize_href( $value['ask_url'] ?? '' ),
 		'ask_bot'  => $ask_bot,
 		'ask_mode' => in_array( $value['ask_mode'] ?? '', array( 'bot', 'form', 'link' ), true ) ? $value['ask_mode'] : '',
-	);
+	), $value );
 }
 
 

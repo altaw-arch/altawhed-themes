@@ -167,7 +167,7 @@ add_action(
 		if ( is_admin() || ! tawhed_pretty_links() ) {
 			return;
 		}
-		$to = tawhed_old_link_target( $wp->request );
+		$to = (string) apply_filters( 'tawhed_old_link', tawhed_old_link_target( $wp->request ), (string) $wp->request );
 		if ( $to ) {
 			$query = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			wp_safe_redirect( $to . ( '' !== $query ? '?' . $query : '' ), 301 );

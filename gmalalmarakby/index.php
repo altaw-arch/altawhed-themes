@@ -5,7 +5,7 @@
  */
 defined( 'ABSPATH' ) || exit;
 if ( is_search() || is_404() || ! ( is_archive() || is_home() ) ) {
-	require TAWHED_DIR . '/index.php';
+	require is_file( __DIR__ . '/index-base.php' ) ? __DIR__ . '/index-base.php' : TAWHED_DIR . '/index.php'; // the first: as released, one theme (tools/build.py)
 	return;
 }
 get_header();

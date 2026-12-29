@@ -6,7 +6,7 @@
 	if (!root || !D || !A || !M) return;
 	const { api, esc, pickMedia } = A;
 	let files = D.files.slice(), presets = D.presets.slice(), hijri = D.hijri;
-	const MONTHS = D.months;
+	const MONTHS = D.months, OWN = (D.accent || '#7A1F1F').toUpperCase(); // the first colour offered (accent: a child theme's own)
 	const mdText = v => { const m = /^(\d+)-(\d+)$/.exec(v || ''); return m ? `${m[2]} ${MONTHS[m[1] - 1]}` : '—'; };
 	const fmt = d => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(d || ''); return m ? `${+m[3]}/${+m[2]}/${m[1]}` : ''; };
 
@@ -127,7 +127,7 @@
 		else if (b.dataset.rev) openReview({ file: files.find(f => f.id === +b.dataset.rev) });
 		else if (b.dataset.set) openSettings(files.find(f => f.id === +b.dataset.set));
 		else if (b.dataset.del) delFile(files.find(f => f.id === +b.dataset.del));
-		else if (b.id === 'snNew') openReview({ preset: { key: '', name: '', from: '', to: '', color: '#7A1F1F', kw: [], desc: '' } });
+		else if (b.id === 'snNew') openReview({ preset: { key: '', name: '', from: '', to: '', color: OWN, kw: [], desc: '' } });
 	});
 
 	async function delFile(f) {
@@ -142,9 +142,9 @@
 		<select data-md="${id}-m" aria-label="${label}: الشهر">${MONTHS.map((n, i) => `<option value="${i + 1}"${+m[1] === i + 1 ? ' selected' : ''}>${esc(n)}</option>`).join('')}</select></div></div>`; };
 	const mdRead = (box, id) => `${box.querySelector(`[data-md="${id}-m"]`).value}-${box.querySelector(`[data-md="${id}-d"]`).value}`;
 	// The colours of the seasons to choose from, or any other (the last circle).
-	const PAL = ['#7A1F1F', '#1F5A6B', '#2E7D4F', '#1F6B45', '#2C5D7A', '#4A2E6B', '#6B4E16', '#5A4A3A'];
+	const PAL = [OWN, '#1F5A6B', '#2E7D4F', '#1F6B45', '#2C5D7A', '#4A2E6B', '#6B4E16', '#5A4A3A'];
 	const swatches = c => `<div class="sn-sw">${PAL.map(p => `<button type="button" data-sw="${p}" style="--c:${p}" aria-label="لون ${p}"></button>`).join('')}
-		<label title="لون آخر"><input type="color" data-f="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : '#7a1f1f')}" aria-label="لون آخر"></label><code data-hex></code></div>`;
+		<label title="لون آخر"><input type="color" data-f="color" value="${esc(/^#[0-9a-f]{6}$/i.test(c || '') ? c.toLowerCase() : OWN.toLowerCase())}" aria-label="لون آخر"></label><code data-hex></code></div>`;
 	const SHOW = [['auto', 'ti-calendar-event', 'في موسمه'], ['always', 'ti-eye', 'دائمًا'], ['hide', 'ti-eye-off', 'مخفي']];
 	const fields = (s, ex = {}) => `<section class="sn-grp"><h4><i class="ti ti-id"></i>بيانات الملف</h4>
 		<label class="f">اسم الملف<input type="text" data-f="name" maxlength="80" value="${esc(s.name)}" placeholder="مثل: رمضان"></label>

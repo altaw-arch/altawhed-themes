@@ -9,7 +9,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** The tools, in order: page slug => [label, icon, one line]. */
 function tawhed_import_tools() {
-	return array(
+	return (array) apply_filters( 'tawhed_import_tools', array(
 		'tawhed-importer'     => array( 'النقل من الموقع القديم', 'ti-cloud-download', 'منشورات موقع الشيخ الحالي (ووردبريس) بعنوانه: تصنيفاته وسلاسله وروابطه القديمة إلى أقسام هذا الموقع.' ),
 		'tawhed-import-excel' => array( 'من ملف Excel', 'ti-file-spreadsheet', 'قائمة دروس وروابط في ملف xlsx أو csv، تُراجَع ثم تُنشر.' ),
 		'tawhed-safe-names'   => array( 'أسماء آمنة للملفات', 'ti-forms', 'أسماء لاتينية لملفات مجلد قبل رفعه بـ FTP، وتبقى العناوين عربية.' ),
@@ -23,7 +23,7 @@ function tawhed_import_tools() {
 		'tawhed-durations'    => array( 'إكمال المدد', 'ti-clock-play', 'مدة كل صوت وفيديو بلا مدة، تُقرأ في المتصفح.' ),
 		'tawhed-images'       => array( 'تخفيف الصور', 'ti-photo-down', 'نسخة خفيفة (WebP) من كل صورة يعرضها الموقع، دون المساس بالأصل.' ),
 		'tawhed-old-content'  => array( 'المحتوى القديم', 'ti-archive', 'منشورات الموقع القديم بعد نقلها: تُخفى أو تُعاد أو تُحذف بضغطة.' ),
-	);
+	) );
 }
 
 /** The tools in three groups (0.6.8, the owner asked for more order): title, icon, slugs. */

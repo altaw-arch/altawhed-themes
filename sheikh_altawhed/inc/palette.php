@@ -179,10 +179,10 @@ function tawhed_palette_css( $p = null ) {
 
 /** The colour of the phone's status bar in the installed app, and of the app's splash screen. */
 function tawhed_app_color() {
-	return tawhed_palette_vars()['burgundy-d'];
+	return (string) apply_filters( 'tawhed_app_color', tawhed_palette_vars()['burgundy-d'] );
 }
 function tawhed_app_background() {
-	return tawhed_palette_vars()['deep-2'];
+	return (string) apply_filters( 'tawhed_app_background', tawhed_palette_vars()['deep-2'] );
 }
 
 // The dashboard too: the theme's screens set their own --burgundy, --green, --gold … on body.tawhed-shell and .tve;

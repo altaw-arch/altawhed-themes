@@ -183,7 +183,7 @@ get_header();
 }
 </style>
 <div class="wrap home">
-  <div class="hero-row solo" id="heroRow"><div id="hero"></div><aside class="live-box" id="liveBox" hidden aria-label="جدول البث المباشر"></aside></div>
+  <div class="hero-row solo" id="heroRow"><?php ob_start(); do_action( 'tawhed_home_top' ); $tawhed_top = (string) ob_get_clean(); // a child theme's own part in the slider's place, the live schedule beside it ?><div id="hero"<?php echo '' !== $tawhed_top ? ' data-own' : ''; ?>><?php echo $tawhed_top; // phpcs:ignore WordPress.Security.EscapeOutput -- the template's own markup ?></div><aside class="live-box" id="liveBox" hidden aria-label="جدول البث المباشر"></aside></div>
   <?php if ( function_exists( 'tawhed_season_home_band' ) ) { tawhed_season_home_band(); } // «ملفات المواسم» in their season (inc/seasons.php) ?>
 
   <section class="hb" data-k="videos"><h2 class="sec-h"><i class="ti ti-video"></i>جديد المرئيات<a href="<?php echo esc_url( tawhed_url( 'videos' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="vgrid" id="hVideos"></div><button class="vnext" id="vNext" aria-label="المقطع التالي"><i class="ti ti-chevron-left"></i></button></div></section>
@@ -199,7 +199,7 @@ get_header();
 add_action(
 	'wp_footer',
 	function () {
-		$slides = function_exists( 'tawhed_get_slides' ) ? tawhed_get_slides( true ) : array(); // live slides only (on, within dates)
+		$slides = function_exists( 'tawhed_get_slides' ) && apply_filters( 'tawhed_home_slider', true ) ? tawhed_get_slides( true ) : array(); // live slides only (on, within dates)
 		// Plain text for the slider, which escapes everything itself: WordPress keeps titles and terms as HTML (&amp; &#8230;),
 		// and escaped again they showed as «&amp;» on the slide (review, 11 Dec 2026).
 		$tawhed_plain = fn( $v ) => is_string( $v ) ? html_entity_decode( $v, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : $v;
@@ -235,7 +235,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -247,7 +247,7 @@ function rowHTML(x, opts = {}) {
       ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a${x.mp3 ? ' class="hide-sm"' : ''} data-watch href="${x.series ? `series.html?id=${x.series}&n=${x.n}&watch=1` : 'https://www.youtube.com/watch?v=' + x.yt}"${x.series ? '' : ' target="_blank" rel="noopener"'} aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
-      ${x.mp3 ? `<a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>` : ''}
+      ${x.mp3 && !x.nodl ? `<a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>` : ''}
       <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
@@ -306,7 +306,7 @@ function seriesCard(s, withSheikh) {
 }
 
 // Slider: slides saved from the dashboard's slider editor (or the defaults).
-(Array.isArray(window.TAWHED_SLIDES) && TAWHED_SLIDES.length) ? TawhedSlides.mount($('hero'), TAWHED_SLIDES) : $('hero').remove();
+(Array.isArray(window.TAWHED_SLIDES) && TAWHED_SLIDES.length) ? TawhedSlides.mount($('hero'), TAWHED_SLIDES) : $('hero').dataset.own === undefined && $('hero').remove();
 
 // Each block reuses its section's look and shows the latest items; an empty section is not shown.
 // The home blocks in order, shown or not, and how many items each: «واجهة الموقع ← الرئيسية والقائمة» (these are its defaults).

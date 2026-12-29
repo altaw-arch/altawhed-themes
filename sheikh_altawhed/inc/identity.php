@@ -55,7 +55,7 @@ function tawhed_msh_label() {
 /** The footer's rights line. */
 function tawhed_copy_line() {
 	$v = trim( (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['copy'] ?? '' ) );
-	return '' !== $v ? $v : 'جميع الحقوق محفوظة لموقع ' . get_bloginfo( 'name' );
+	return '' !== $v ? $v : (string) apply_filters( 'tawhed_copy_default', 'جميع الحقوق محفوظة لموقع ' . get_bloginfo( 'name' ) );
 }
 
 /**
@@ -72,7 +72,7 @@ function tawhed_square_icon( $size = 192 ) {
  * logo of its own: a sheikh's site with its own logo never shows another site's mark.
  */
 function tawhed_theme_mark() {
-	return '' === tawhed_square_icon() && '' === (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['logo'] ?? '' );
+	return (bool) apply_filters( 'tawhed_theme_mark', '' === tawhed_square_icon() && '' === (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['logo'] ?? '' ) );
 }
 
 function tawhed_site_name() {
@@ -86,7 +86,7 @@ function tawhed_site_desc() {
 		return $id['desc'];
 	}
 	$sk = tawhed_site_sheikh_id();
-	return $sk ? 'مرئيات وصوتيات ومقالات وكتب واستشارات ' . tawhed_sheikh_display( $sk ) . '.' : 'مرئيات وصوتيات ومقالات وكتب واستشارات.';
+	return (string) apply_filters( 'tawhed_desc_default', $sk ? 'مرئيات وصوتيات ومقالات وكتب واستشارات ' . tawhed_sheikh_display( $sk ) . '.' : 'مرئيات وصوتيات ومقالات وكتب واستشارات.' );
 }
 
 /** The data the identity screen starts from. */

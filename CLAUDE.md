@@ -30,6 +30,7 @@ The owner also works from other devices this way and expects the same result: af
 - Work in one place at a time: start from the latest `main`, because the other device may have published since.
 
 ## Rules for the code
+- `gmalalmarakby/` (Sheikh Gamal's site) holds only that site's own files. `tools/build.py` releases it as ONE theme: `sheikh_altawhed`'s files with these over them. `tools/bump.py sheikh_altawhed` raises it too, so test it whenever `sheikh_altawhed` changes; for its look alone, bump `gmalalmarakby`.
 - Changes in Altawhed_Bilbese usually need the same change in sheikh_altawhed (a one-sheikh fork, same `tawhed_` prefix). baraem-altawhed uses the `baraem_` prefix and must stay compatible with **PHP 7.4**.
 - Keep each file's line endings (several are CRLF). The repo uses `.gitattributes` `* -text`, so do not let tools convert them.
 - Never put passwords, FTP details, tokens or the signing key in the repo. The signing key lives only on the owner's original machine and in the `TAWHED_SIGNING_KEY` repository secret; never print it, upload it or ask for it.

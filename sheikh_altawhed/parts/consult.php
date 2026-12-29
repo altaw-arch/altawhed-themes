@@ -77,6 +77,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
           <section class="box q">
             <h2><i class="ti ti-help-circle"></i>السؤال</h2>
             <p><?php echo nl2br( esc_html( $tawhed_q ) ); ?></p>
+            <?php do_action( 'tawhed_after_question', $tawhed_id ); ?>
           </section>
           <?php endif; ?>
 

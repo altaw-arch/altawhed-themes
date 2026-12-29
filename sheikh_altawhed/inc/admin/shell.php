@@ -220,7 +220,7 @@ function tawhed_shell_menu() {
 	}
 	$wordpress[] = array( 'التحديثات', admin_url( 'update-core.php' ), 'ti-refresh', 'update_core', $wp( 'update-core.php' ) );
 	$menu['النظام'] = array_merge( $menu['النظام'], $wordpress );
-	return $menu;
+	return (array) apply_filters( 'tawhed_shell_menu', $menu );
 }
 
 // Our menu and top bar, at the top of every dashboard screen in our frame.
@@ -235,10 +235,10 @@ add_action(
 		// The site's own logo (or icon) from «هوية الموقع»; موقع التوحيد's mark until one is chosen.
 		$ident = function_exists( 'tawhed_identity' ) ? tawhed_identity() : array( 'logo' => '', 'logo_plate' => false );
 		$wide  = (bool) $ident['logo'];
-		$logo  = $ident['logo'] ?: ( has_site_icon() ? get_site_icon_url( 96 ) : TAWHED_URI . '/assets/site/logo-mark.png' );
+		$logo  = $ident['logo'] ?: ( has_site_icon() ? get_site_icon_url( 96 ) : (string) apply_filters( 'tawhed_shell_mark', TAWHED_URI . '/assets/site/logo-mark.png' ) );
 
 		echo '<input type="checkbox" id="tsbOpen" class="tsb-open" hidden><aside class="tsb" aria-label="قائمة لوحة التحكم">';
-		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"' . ( $wide ? ' data-wide' : '' ) . '><img src="' . esc_url( $logo ) . '" alt=""' . ( $wide && ! empty( $ident['logo_plate'] ) ? ' class="plate"' : '' ) . '><span><b>' . esc_html( get_bloginfo( 'name' ) ) . '</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
+		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"' . ( $wide ? ' data-wide' : '' ) . '>' . ( '' !== (string) $logo ? '<img src="' . esc_url( $logo ) . '" alt=""' . ( $wide && ! empty( $ident['logo_plate'] ) ? ' class="plate"' : '' ) . '>' : '' ) . '<span><b>' . esc_html( get_bloginfo( 'name' ) ) . '</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
 		foreach ( tawhed_shell_menu() as $group => $items ) {
 			$items = array_filter( $items, fn( $i ) => current_user_can( $i[3] ) );
 			if ( ! $items ) {
@@ -323,6 +323,7 @@ function tawhed_dashboard_render() {
 		echo '<a class="tdb-note" href="' . esc_url( admin_url( 'tools.php?page=tawhed-importer' ) ) . '"><i class="ti ti-download"></i><span><b>نقل مواد الموقع إلى الأقسام الجديدة لم يكتمل.</b> افتح صفحة النقل ليكمل وحده (لا يحذف شيئًا).</span><i class="ti ti-chevron-left"></i></a>';
 	}
 
+	do_action( 'tawhed_dashboard_notes' );
 	echo '<div class="tdb-cards">';
 	foreach ( tawhed_sections() as $key => $s ) {
 		$c     = wp_count_posts( $s['type'] );
@@ -368,7 +369,7 @@ function tawhed_dashboard_render() {
 		array( 'الملفات', tawhed_manage_url( 'files' ), 'ti-folders', 'upload_files' ),
 		array( 'الصفحات', admin_url( 'edit.php?post_type=page' ), 'ti-file-text', 'edit_pages' ),
 	);
-	foreach ( $quick as $q ) {
+	foreach ( (array) apply_filters( 'tawhed_dashboard_quick', $quick ) as $q ) {
 		if ( current_user_can( $q[3] ) ) {
 			echo '<a href="' . esc_url( $q[1] ) . '"><i class="ti ' . esc_attr( $q[2] ) . '"></i>' . esc_html( $q[0] ) . '</a>';
 		}
@@ -453,7 +454,7 @@ function tawhed_bar_links() {
 			$out[] = array( $secs[ $key ]['add'], tawhed_screen_url( $key, 'editor' ), 'ti-plus' );
 		}
 	}
-	return $out;
+	return (array) apply_filters( 'tawhed_bar_links', $out );
 }
 
 // The current page's editors travel with the page area (nav.js swaps it), so the bar always shows the right ones.

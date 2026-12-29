@@ -250,7 +250,7 @@ function plainPlayer(item, host, autoplay) {
 const CUR = window.TAWHED_CURRENT_ITEM;
 const VSRC = (window.TawhedSiteData.VIDEOS || []).slice();
 if (CUR && !VSRC.some(v => v.id === CUR.id)) VSRC.unshift(CUR);
-const ITEMS = VSRC.map(v => ({ id: v.id, type: v.yt ? 'youtube' : 'file', src: v.yt || v.file, alt: v.yt && v.alt || '', title: v.title, sheikh: v.sheikh, sheikhs: v.sheikhs || [], short: v.type === 'short', date: v.date, cat: (v.cats || [])[0] || '', img: v.img, url: v.url, desc: v.desc, attach: v.attach || [], dur: +v.dur || 0 }));
+const ITEMS = VSRC.map(v => ({ id: v.id, type: v.yt ? 'youtube' : window.TawhedEmbed && TawhedEmbed(v.file) ? 'embed' : 'file', src: v.yt || v.file, alt: v.yt && v.alt || '', title: v.title, sheikh: v.sheikh, sheikhs: v.sheikhs || [], short: v.type === 'short', date: v.date, cat: (v.cats || [])[0] || '', img: v.img, url: v.url, desc: v.desc, attach: v.attach || [], dur: +v.dur || 0 }));
 // Each video's own designed image on the site (its featured image).
 const VIMG = {};
 
@@ -374,6 +374,14 @@ function mount(item, autoplay, onCopy, text) {
   whenPlyr().then(() => {
     // Another video chosen meanwhile, or another page opened (nav.js) before the library came: nothing to put in.
     if (current !== item || !host || !document.contains(host)) return;
+    // Another site's own player (window.TawhedEmbed: a child theme's; the address of its frame, or '').
+    if (v.type === 'embed') {
+      if (player) { player.destroy(); player = null; }
+      $('resume').style.display = 'none';
+      host.innerHTML = `<iframe src="${escH(TawhedEmbed(v.src, autoplay))}" title="${escH(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="border:0;width:100%;height:100%;position:absolute;inset:0"></iframe>`;
+      if (autoplay) window.TawhedAudio?.pause();
+      return;
+    }
     if (!window.Plyr) { plainPlayer(v, host, autoplay); return; }
     buildPlayer(v);
     if (autoplay) player.once('ready', () => player.play());

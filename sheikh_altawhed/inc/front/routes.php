@@ -108,7 +108,7 @@ add_filter(
 		$page = tawhed_known_page();
 		if ( $page ) {
 			status_header( 200 );
-			return TAWHED_DIR . '/templates/' . $page . '.php';
+			return get_theme_file_path( 'templates/' . $page . '.php' ); // a child theme's own, else this theme's
 		}
 		if ( 'about' === get_query_var( 'tawhed_embed' ) ) {
 			header( 'Vary: Sec-Fetch-Dest' ); // two answers to one address: a page cache must keep them apart
@@ -229,7 +229,7 @@ add_filter(
  */
 function tawhed_known_page() {
 	$page = (string) get_query_var( 'tawhed_page' );
-	if ( ! in_array( $page, array( 'library', 'series-index', 'duaat', 'sheikh-audio', 'about', 'season' ), true ) ) {
+	if ( ! in_array( $page, (array) apply_filters( 'tawhed_pages', array( 'library', 'series-index', 'duaat', 'sheikh-audio', 'about', 'season' ) ), true ) ) {
 		return '';
 	}
 	// Only at its own address (/lib/, /shk/20/aud/…) or at the site's root with the query form; any other address

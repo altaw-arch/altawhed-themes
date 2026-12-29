@@ -13,13 +13,16 @@
  *   inc/gm/live-search.php, seo.php   the header's live search; what search engines and shared links read
  *
  * WordPress loads this file before the parent's functions.php: nothing here calls the parent while loading.
+ *
+ * As released it is ONE theme (tools/build.py): the parent's files with these over them, and the parent's functions.php as
+ * functions-base.php, loaded at the end of this file.
  */
 
 defined( 'ABSPATH' ) || exit;
 
 // 1.2.0 stood alone: when this version is put over its files, WordPress still has it written as its own parent, and the
 // parent is not loaded. The name is corrected and the page asked for again; it happens once.
-if ( get_template() === get_stylesheet() ) {
+if ( ! is_file( __DIR__ . '/functions-base.php' ) && get_template() === get_stylesheet() ) {
 	if ( is_file( get_theme_root() . '/sheikh_altawhed/functions.php' ) ) {
 		update_option( 'template', 'sheikh_altawhed' );
 		delete_option( 'gm_rewrite_version' ); // the addresses are written again with the parent's
@@ -41,7 +44,7 @@ if ( get_template() === get_stylesheet() ) {
 	return;
 }
 
-define( 'GM_VERSION', '2.0.0' ); // the same as style.css
+define( 'GM_VERSION', '2.0.1' ); // the same as style.css
 define( 'GM_DIR', get_stylesheet_directory() );
 define( 'GM_URI', get_stylesheet_directory_uri() );
 
@@ -67,3 +70,17 @@ add_action(
 		register_nav_menus( array( 'primary' => 'القائمة الرئيسية' ) );
 	}
 );
+
+if ( is_file( __DIR__ . '/functions-base.php' ) ) {
+	// Once: this theme updates itself (owner, 29 Dec 2026). Turned off in «المظهر ← قوالب», it stays off.
+	add_action(
+		'admin_init',
+		function () {
+			if ( ! get_option( 'gm_auto_update' ) && current_user_can( 'update_themes' ) ) {
+				update_option( 'gm_auto_update', 1, false );
+				update_site_option( 'auto_update_themes', array_values( array_unique( array_merge( (array) get_site_option( 'auto_update_themes', array() ), array( get_stylesheet() ) ) ) ) );
+			}
+		}
+	);
+	require __DIR__ . '/functions-base.php';
+}

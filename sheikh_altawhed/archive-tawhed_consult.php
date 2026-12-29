@@ -65,11 +65,12 @@ get_header();
   <div id="people"></div>
   <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="ابحث في الاستشارات"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
   <div id="fHead"></div>
-  <div class="cons">
+  <?php $tawhed_ask = tawhed_ask_href(); ?>
+  <div class="cons<?php echo '' === $tawhed_ask ? ' no-ask' : ''; ?>">
     <div><div id="list"></div><button type="button" id="more" hidden></button></div>
-    <aside>
-      <?php $tawhed_ask = tawhed_ask_href(); ?><div class="ask"><h3>لديك سؤال؟</h3><p>أرسل استشارتك، ويجيب عنها الشيخ.</p><a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a></div>
-    </aside>
+    <?php if ( '' !== $tawhed_ask ) : ?><aside>
+      <div class="ask"><h3>لديك سؤال؟</h3><p>أرسل استشارتك، ويجيب عنها الشيخ.</p><a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a></div>
+    </aside><?php endif; ?>
   </div>
 </div>
 <?php
