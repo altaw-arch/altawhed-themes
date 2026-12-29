@@ -9,6 +9,7 @@ on:
       - 'Altawhed_Bilbese/**'
       - 'sheikh_altawhed/**'
       - 'baraem-altawhed/**'
+      - 'gmalalmarakby/**'
   workflow_dispatch:
 
 permissions:
@@ -37,7 +38,7 @@ jobs:
           export TAWHED_SIGNING_KEY_FILE="$keyfile"
           trap 'rm -f "$keyfile"' EXIT
 
-          for t in Altawhed_Bilbese sheikh_altawhed baraem-altawhed; do
+          for t in Altawhed_Bilbese sheikh_altawhed gmalalmarakby baraem-altawhed; do
             ver=$(grep -m1 -iE '^\s*Version:' "$t/style.css" | sed -E 's/^\s*Version:\s*//I' | tr -d '\r ')
             if ! [[ "$ver" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then echo "::error::$t: bad version '$ver'"; exit 1; fi
             if ! grep -qF "'$ver'" "$t/functions.php"; then echo "::error::$t: functions.php does not have version $ver"; exit 1; fi
