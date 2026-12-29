@@ -37,8 +37,8 @@ a, button, .btn, .sbtn, [role="button"] { transition: background-color .15s, col
 /* Audio bar (dark background): lighter translucent fills, text stays white */
 .tap .tap-sp:hover { background: rgba(255, 255, 255, .24); }
 
-/* Footer: "عن الجمعية" on the right, social icons on the left. */
-.ft { justify-content: flex-start !important; align-items: center; }
+/* Footer: the social icons, centred (owner, 29 Dec 2026). */
+.ft { justify-content: center !important; align-items: center; }
 /* The footer's contents line up with the page (1180px, as the header and the page): its colour stays full width. */
 .ft { padding-inline: max(18px, calc((100% - 1180px) / 2 + 18px)) !important; }
 /* The header in one piece (owner's request): no line between its two rows, no separate darker band behind the menu,
