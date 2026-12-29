@@ -94,10 +94,10 @@
 (() => {
   function reveal(a, smooth) {
     const n = a.closest('.nav'); if (!n) return;
-    const r = a.getBoundingClientRect(), nr = n.getBoundingClientRect(), pad = 16;
+    const r = a.getBoundingClientRect(), nr = n.getBoundingClientRect(), pad = 66; // clear of the edge's fade and arrow; at an end the scroll stops by itself
     let dx = 0;
-    if (r.left < nr.left) dx = r.left - nr.left - pad;
-    else if (r.right > nr.right) dx = r.right - nr.right + pad;
+    if (r.left < nr.left + pad) dx = r.left - nr.left - pad;
+    else if (r.right > nr.right - pad) dx = r.right - nr.right + pad;
     if (dx) n.scrollBy({ left: dx, behavior: smooth ? 'smooth' : 'auto' });
   }
   document.addEventListener('click', e => { const a = e.target.closest('.nav a'); if (a) reveal(a, true); }, true);

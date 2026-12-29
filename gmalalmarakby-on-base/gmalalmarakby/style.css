@@ -276,19 +276,12 @@ body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; }
 .gm-social:hover { background: rgba(255, 255, 255, .26); }
 
 /* ───────── التذييل ───────── */
-.gm-site-footer { background: #131c16; color: #cfc9b6; padding: 36px 0 24px; margin-top: 0; }
-.gm-site-footer a { color: #e5efeb; }
-.gm-site-footer .widget a, .gm-footer-nav a { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: 3px; } /* some inner pages take it off every link */
-.gm-footer-widgets { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 28px; padding-bottom: 24px; border-bottom: 1px solid rgba(255, 255, 255, .12); margin-bottom: 20px; }
-.widget-title { color: #fff; font-size: 1.15rem; }
-.gm-footer-bottom { display: flex; flex-direction: column; gap: 14px; align-items: center; text-align: center; }
-.gm-footer-nav .menu { list-style: none; margin: 0; padding: 0; display: flex; gap: 8px 20px; flex-wrap: wrap; justify-content: center; }
-.gm-copy { margin: 0; font-size: .85rem; opacity: .8; }
 .gm-to-top {
-  position: fixed; inset-inline-start: 18px; bottom: 18px; width: 44px; height: 44px; border-radius: 50%;
-  border: 0; background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; box-shadow: var(--shadow); z-index: 40;
+  position: fixed; inset-inline-end: 18px; bottom: 86px; width: 44px; height: 44px; border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .45); background: var(--accent); color: #fff; cursor: pointer; display: grid; place-items: center; box-shadow: var(--shadow); z-index: 40;
 }
 .gm-to-top[hidden] { display: none; }
+body:has(#tawhed-page .gm-cta) .ft { border-top: 1px solid rgba(201, 162, 74, .55); } /* under «تابع الجديد», of the same green */
 
 .gm-btn {
   display: inline-block; padding: 11px 26px; border-radius: 12px; background: var(--accent); color: var(--accent-ink) !important;
@@ -311,6 +304,19 @@ body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; }
   .gm-nav .menu { flex-direction: column; }
   .gm-nav .sub-menu { position: static; display: block; box-shadow: none; border: 0; padding-inline-start: 18px; }
 }
+/* The same on any wider screen where the sections do not fit on one line (.gm-tight, set in header.php). */
+.gm-one .gm-nav { min-width: 0; }
+.gm-one .gm-nav .menu a { white-space: nowrap; }
+.gm-one:not(.gm-tight) .gm-nav .menu { flex-wrap: nowrap; }
+.gm-tight .gm-menu-toggle { display: grid; }
+.gm-tight .gm-bar { flex-wrap: wrap; }
+.gm-tight .gm-tools { margin-inline-start: auto; }
+.gm-tight .gm-nav { order: 3; flex-basis: 100%; display: none; }
+.gm-tight .gm-nav.open { display: block; }
+.gm-tight .gm-nav .menu { flex-direction: column; flex-wrap: nowrap; }
+.gm-tight .gm-nav .sub-menu { position: static; display: block; box-shadow: none; border: 0; padding-inline-start: 18px; }
+/* An opened list taller than the screen scrolls inside itself: the header is stuck to the top. */
+.gm-nav.open { max-height: calc(100vh - 110px); max-height: calc(100dvh - 110px); overflow-y: auto; }
 @media (max-width: 640px) {
   .gm-grid-3, .gm-grid-2 { grid-template-columns: 1fr; }
   .gm-about { flex-direction: column; text-align: center; padding: 20px 16px; }
@@ -328,7 +334,7 @@ body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; }
   * { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
 }
 @media print {
-  .gm-site-header, .gm-site-footer, .gm-to-top, .gm-cta { display: none !important; }
+  .gm-site-header, .gm-to-top, .gm-cta { display: none !important; }
   body { background: #fff; color: #000; }
 }
 

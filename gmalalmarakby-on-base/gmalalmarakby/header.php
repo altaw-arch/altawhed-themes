@@ -78,6 +78,24 @@ defined( 'ABSPATH' ) || exit;
 		<div class="gm-wrap"><?php get_search_form(); ?></div>
 	</div>
 </header>
+<script>/* The sections stay on one line; where they do not fit, they go behind the menu button (style.css .gm-tight). Here, before the page is drawn, so the header does not jump. */
+(function(){
+	var h=document.querySelector('.gm-site-header'),b=h.querySelector('.gm-bar'),n=h.querySelector('#nav'),m=n&&n.querySelector('.menu'),t=h.querySelector('#menu-toggle'),w=0;
+	if(!m)return;
+	h.classList.add('gm-one');
+	function fit(){
+		h.classList.remove('gm-tight');
+		var tight=getComputedStyle(n).display==='none'||getComputedStyle(m).flexDirection==='column'||m.scrollWidth>m.clientWidth+1;
+		h.classList.toggle('gm-tight',tight);
+		if(!tight&&n.classList.contains('open')){n.classList.remove('open');t.setAttribute('aria-expanded','false');}
+	}
+	fit();
+	window.gmNavFit=fit;
+	if(window.ResizeObserver)new ResizeObserver(function(){if(b.clientWidth!==w){w=b.clientWidth;fit();}}).observe(b);
+	else addEventListener('resize',fit);
+	addEventListener('load',fit);
+	if(document.fonts&&document.fonts.ready)document.fonts.ready.then(fit);
+})();</script>
 
 <?php /* The page: nav.js puts the next one here without a reload; the header, the footer and the audio player stay. */ ?>
 <div id="tawhed-page" tabindex="-1"><?php do_action( 'tawhed_page_start' ); // the page's editors, for the editors' bar (inc/admin/shell.php) ?>

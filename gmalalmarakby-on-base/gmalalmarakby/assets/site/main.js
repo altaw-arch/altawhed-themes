@@ -50,6 +50,7 @@
     n = Math.max(15, Math.min(26, n));
     if (window.gmFont) window.gmFont(n);
     store.set('bw-font', String(n));
+    if (window.gmNavFit) window.gmNavFit();
     stick();
   }
   var fUp = $('#font-up'), fDown = $('#font-down');

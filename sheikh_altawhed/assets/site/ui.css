@@ -48,6 +48,27 @@ a, button, .btn, .sbtn, [role="button"] { transition: background-color .15s, col
 .hdr .nav { background: transparent; border-top: 0; scrollbar-width: none; -ms-overflow-style: none; }
 .hdr .nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .gold-line { display: block; margin: 0; }
+/* The menu wider than the screen (owner's request, 29 Dec 2026): its cut edge fades out under a gold arrow that moves it on;
+   at an end neither shows. header.php sets .fade-l / .fade-r, and where the visible part begins and ends in --nl / --nr. */
+.hdr { position: relative; }
+.hdr .nav:is(.fade-l, .fade-r) { scroll-padding-inline: 64px; }
+.hdr .nav:is(.fade-l, .fade-r) .nav-in {
+  width: max-content; max-width: none; --fl: -99px; --fr: calc(100% + 99px);
+  -webkit-mask: linear-gradient(to right, transparent calc(var(--fl) + 24px), #000 calc(var(--fl) + 66px), #000 calc(var(--fr) - 66px), transparent calc(var(--fr) - 24px));
+  mask: linear-gradient(to right, transparent calc(var(--fl) + 24px), #000 calc(var(--fl) + 66px), #000 calc(var(--fr) - 66px), transparent calc(var(--fr) - 24px));
+}
+.hdr .nav.fade-l .nav-in { --fl: var(--nl, 0px); }
+.hdr .nav.fade-r .nav-in { --fr: var(--nr, 100%); }
+.nav-go { position: absolute; bottom: 0; z-index: 1; width: 34px; height: var(--nav-go, 42px); padding: 0; border: 0; background: none; color: var(--gold-l, #E9C96A); font-size: 20px; line-height: 1; cursor: pointer; display: grid; place-items: center; -webkit-tap-highlight-color: transparent; }
+.nav-go[hidden] { display: none; }
+.nav-go.l { left: 0; }
+.nav-go.r { right: 0; }
+.nav-go:hover { color: #fff; }
+.hdr.stuck .nav-go { position: fixed; top: 0; bottom: auto; z-index: 901; animation: navIn .32s cubic-bezier(.2, .8, .2, 1); }
+.has-tab .hdr.stuck .nav-go { top: 36px; }
+body:has(#reader.open) .hdr.stuck .nav-go { display: none; }
+@media (prefers-reduced-motion: reduce) { .hdr.stuck .nav-go { animation: none; } }
+@media print { .nav-go { display: none; } .hdr .nav .nav-in { -webkit-mask: none !important; mask: none !important; } }
 .ft a.ft-about { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; color: #fff; }
 .ft a.ft-about i { font-size: 18px; color: var(--gold-l, #E9C96A); }
 .ft a.ft-about:hover { opacity: 1; color: var(--gold-l, #E9C96A); }

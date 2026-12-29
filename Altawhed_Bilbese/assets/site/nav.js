@@ -98,7 +98,7 @@
     const a = document.querySelector('#nav a.on'), n = a && a.closest('.nav');
     if (n) {
       const r = a.getBoundingClientRect(), nr = n.getBoundingClientRect();
-      const dx = r.left < nr.left ? r.left - nr.left - 16 : r.right > nr.right ? r.right - nr.right + 16 : 0;
+      const dx = r.left < nr.left + 66 ? r.left - nr.left - 66 : r.right > nr.right - 66 ? r.right - nr.right + 66 : 0;
       if (dx) n.scrollBy({ left: dx });
     }
     const q = document.querySelector('.hdr .search input[name="s"], .fsr-box .search input[name="s"]'), nq = doc.querySelector('.hdr .search input[name="s"]');

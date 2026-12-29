@@ -64,23 +64,6 @@ add_action(
 		// The original's names, so the copies already made of a site's pictures go on being used.
 		add_image_size( 'bawaba-card', 640, 360, true );
 		add_image_size( 'bawaba-book', 480, 640, true );
-		register_nav_menus( array( 'primary' => 'القائمة الرئيسية', 'footer' => 'قائمة التذييل' ) );
-	}
-);
-add_action(
-	'widgets_init',
-	function () {
-		foreach ( array( 1, 2, 3 ) as $i ) {
-			register_sidebar(
-				array(
-					'name'          => 'التذييل ' . $i,
-					'id'            => 'footer-' . $i,
-					'before_widget' => '<section id="%1$s" class="widget %2$s">',
-					'after_widget'  => '</section>',
-					'before_title'  => '<h2 class="widget-title">',
-					'after_title'   => '</h2>',
-				)
-			);
-		}
+		register_nav_menus( array( 'primary' => 'القائمة الرئيسية' ) );
 	}
 );
