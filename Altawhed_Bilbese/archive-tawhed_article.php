@@ -30,15 +30,16 @@ get_header();
 .arow h2{font-size:19px;line-height:1.6;margin:0 0 6px;color:var(--ink)}
 .arow:hover h2{color:var(--burgundy)}
 .arow .ex{margin:0;color:var(--ink-2);font-family:Amiri,serif;font-size:17px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.arow .by{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px}
+.arow .bot{display:flex;align-items:center;gap:8px 12px;margin-top:10px} /* the writer and «اقرأ المقال»: a line of their own, never over the excerpt */
+.arow .by{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
 .arow .by .av{width:30px;height:30px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .arow .by small{color:var(--ink-2)}
-.arow .go{position:absolute;inset-block-end:18px;inset-inline-end:20px;color:var(--green);font-size:13px;font-weight:700;display:flex;align-items:center;gap:2px}
+.arow .go{margin-inline-start:auto;flex:none;color:var(--green);font-size:13px;font-weight:700;display:flex;align-items:center;gap:2px}
 .amore{display:block;margin:20px auto 0;font-family:Cairo;font-size:14px;font-weight:700;padding:9px 26px;border-radius:999px;border:.5px solid var(--line);background:#fff;color:var(--burgundy);cursor:pointer}
 .amore:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
 .amore[hidden]{display:none}
 .aempty{text-align:center;color:var(--ink-2);padding:40px 10px}
-@media(max-width:620px){.arow{padding:14px}.arow h2{font-size:17px}.arow .go{display:none}}
+@media(max-width:620px){.arow{padding:14px}.arow h2{font-size:17px}.arow .go,.arow .bot.solo{display:none}}
 </style>
 <div class="wrap">
   <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><a href="<?php echo esc_url( tawhed_url( 'library' ) ); ?>">المكتبة</a><i class="ti ti-chevron-left"></i><span class="cur" id="crumb">المقالات</span></div>
@@ -98,8 +99,7 @@ function render() {
     <h2>${esc(a.title)}${TawhedNew.badge(a, 'article')}</h2>
     <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0]).replace(/&amp;amp;/g, '&amp;')}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
     ${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
-    ${a.who ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}
-    <span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span>
+    <div class="bot${a.who ? '' : ' solo'}">${a.who ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}<span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span></div>
   </a>`).join('') : `<div class="aempty">${ARTICLES.length ? 'لا توجد مقالات بهذا الاختيار' : 'لا توجد مقالات بعد'}</div>`;
   $('more').hidden = list.length <= shown;
   S.hydrate($('list'));
