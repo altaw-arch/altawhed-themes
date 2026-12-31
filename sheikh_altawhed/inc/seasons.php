@@ -656,6 +656,10 @@ function tawhed_season_set_items( $id, $add, $remove, $exclude ) {
  * { id, title, url, img, who, date }; the picks («ابدأ من هنا») apart.
  */
 function tawhed_season_page_items( $t ) {
+	static $done = array(); // asked for more than once while the page is printed
+	return $done[ $t->term_id ] ??= tawhed_season_read_items( $t );
+}
+function tawhed_season_read_items( $t ) {
 	$ids = get_objects_in_term( (int) $t->term_id, 'tawhed_file' );
 	$ids = is_wp_error( $ids ) ? array() : array_map( 'intval', (array) $ids );
 	if ( ! $ids ) {
@@ -693,7 +697,7 @@ function tawhed_season_page_items( $t ) {
 	foreach ( $posts as $p ) {
 		list( $k ) = tawhed_season_section( $p->post_type );
 		if ( isset( $secs[ $k ] ) ) {
-			$it               = $item( $p );
+			$it               = $item( $p ) + array( 'k' => $k );
 			$secs[ $k ][2][]  = $it;
 			$by_id[ $p->ID ]  = $it;
 		}
@@ -705,6 +709,16 @@ function tawhed_season_page_items( $t ) {
 		}
 	}
 	return array( 'picks' => $picks, 'secs' => array_filter( $secs, fn( $s ) => (bool) $s[2] ) );
+}
+
+/** The parts of the site's data a file's page reads: those of the sections it has items of. */
+function tawhed_season_data_parts() {
+	$t = tawhed_season_current();
+	if ( ! $t ) {
+		return array(); // /mlf/: the files' cards only
+	}
+	$part = array( 'video' => 'videos', 'audio' => 'audio', 'recitation' => 'audio', 'book' => 'books', 'consult' => 'qa', 'magazine' => 'magazine', 'article' => 'articles', 'msh' => 'msh' );
+	return array_values( array_unique( array_intersect_key( $part, tawhed_season_page_items( $t )['secs'] ) ) );
 }
 
 /** «مادة واحدة»، «مادتان»، «5 مواد»، «12 مادة». */

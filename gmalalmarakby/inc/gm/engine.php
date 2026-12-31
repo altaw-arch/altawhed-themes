@@ -396,7 +396,7 @@ add_filter(
 			return array( 'plt' );
 		}
 		if ( $page ) {
-			return 'library' === $page ? $own : array(); // a topic, the seasons, «عن الشيخ»: printed by the server
+			return in_array( $page, array( 'library', 'season' ), true ) ? $own : array(); // a topic, «عن الشيخ»: printed by the server
 		}
 		if ( is_front_page() ) {
 			return $own;

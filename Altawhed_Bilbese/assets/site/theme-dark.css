@@ -268,6 +268,7 @@
   .arow h2{color:#EDE6DA}
   .arow:hover h2{color:#E9C96A}
   .arow .go{color:#7CC79B}
+  .mlf-page .mlf-tabs button:not(.on), .mlf-page .mlf-it{background:#221B1A;border-color:rgba(255,255,255,.1)}
   .atabs button{color:#B9AFA3}
   .atabs button:hover{background:var(--burgundy);color:#fff}
   .atabs button.on{background:var(--green);color:#fff}

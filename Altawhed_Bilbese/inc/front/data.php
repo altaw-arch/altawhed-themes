@@ -961,6 +961,9 @@ function tawhed_front_page_groups() {
 	if ( 'series-index' === $page ) {
 		return array( 'plt' ); // المنصة العلمية: the list of series and their counts only
 	}
+	if ( 'season' === $page ) {
+		return tawhed_season_data_parts(); // a season's file: the sections it has items of
+	}
 	if ( $page || is_tax( 'tawhed_sheikh' ) ) {
 		return $all; // الدعاة, المنصة العلمية and a sheikh's page show every section
 	}
