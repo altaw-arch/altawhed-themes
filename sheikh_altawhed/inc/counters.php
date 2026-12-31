@@ -16,8 +16,8 @@ function tawhed_front_totals( $data ) {
 	$site  = $data['site'];
 	$audio = $data['audio'];
 	$sound = count( $audio['SINGLES'] );
-	foreach ( $audio['SERIES'] as $s ) { // the audio page lists the lessons too (archive-tawhed_audio.php)
-		$sound += count( array_filter( $s['lessons'], fn( $l ) => ! empty( $l['mp3'] ) || ! empty( $l['yt'] ) ) );
+	foreach ( $audio['SERIES'] as $s ) { // the audio page lists their audio lessons too (archive-tawhed_audio.php)
+		$sound += count( array_filter( $s['lessons'], fn( $l ) => ! empty( $l['snd'] ) ) );
 	}
 	return array(
 		'videos'        => count( $site['VIDEOS'] ),

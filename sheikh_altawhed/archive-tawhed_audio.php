@@ -133,16 +133,18 @@ addEventListener('pagehide', A.onChange(paintRows));
 // One way of filtering in every section (assets/site/filters.js): search · sheikh · category · order, a heading that
 // says what is shown, «مسح التصفية», «عرض المزيد». Every audio item, newest first.
 const F = TawhedFilters, ONE = !!window.TAWHED_ONE;
-const ALL = D.SERIES.flatMap(s => s.lessons.filter(l => l.mp3 || l.yt).map(l => Object.assign({ seriesTitle: s.title, series: s.id, sheikh: s.sheikh }, l)))
+const ALL = D.SERIES.flatMap(s => s.lessons.filter(l => l.snd).map(l => Object.assign({ seriesTitle: s.title, series: s.id, sheikh: s.sheikh }, l)))
   .concat(D.SINGLES).map((x, i) => [x, i]).sort((p, r) => String(r[0].date || '').localeCompare(String(p[0].date || '')) || p[1] - r[1]).map(p => p[0]);
 // A shared item's link (/aud/<id>/ → ?play=): that item first in the list, and marked.
 const PLAY = new URLSearchParams(location.search).get('play');
 { const i = PLAY ? ALL.findIndex(x => x.id === PLAY) : -1; if (i > 0) ALL.unshift(ALL.splice(i, 1)[0]); }
 let q = '', qRaw = '', cat = window.TAWHED_CAT || 'all', who = 'all', sort = 'new', shownList = ALL;
 const forms = ['مادة صوتية واحدة', 'مادتان صوتيتان', 'مواد صوتية', 'مادة صوتية'];
+// The series and the sheikhs that have audio: one of videos alone is not counted here.
+const SER = D.SERIES.filter(s => s.lessons.some(l => l.snd)).length, WHO = D.sheikhs.filter(s => ALL.some(x => x.sheikh === s));
 $('count').textContent = ONE
-  ? arCount(ALL.length, forms) + (D.SERIES.length ? ' · ' + arCount(D.SERIES.length, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']) : '')
-  : arCount(D.sheikhs.length, ['شيخ واحد', 'شيخان', 'مشايخ', 'شيخًا']) + ' · ' + arCount(D.SERIES.length, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']);
+  ? arCount(ALL.length, forms) + (SER ? ' · ' + arCount(SER, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']) : '')
+  : arCount(WHO.length, ['شيخ واحد', 'شيخان', 'مشايخ', 'شيخًا']) + ' · ' + arCount(SER, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']);
 const fWho = TawhedCombo.create($('fWho'), { label: 'الشيخ', placeholder: 'ابحث عن شيخ', onChange: v => { who = v; PR.set(v); pg.reset(); render(); },
   items: [{ value: 'all', label: 'كل المشايخ', icon: 'ti-users', count: ALL.length }, ...D.sheikhs.map(s => ({ value: s, sheikh: s, count: ALL.filter(x => x.sheikh === s).length })).filter(x => x.count)] });
 if (D.sheikhs.length < 2) $('fWho').remove(); // one sheikh: nothing to choose
@@ -170,7 +172,7 @@ function render() {
 }
 wireRows($('latest'), () => shownList);
 // The sheikhs of this section in a row of cards; a card filters like the list above.
-const PR = TawhedPeople.mount($('people'), { people: D.sheikhs.map(s => ({ name: s, count: ALL.filter(x => x.sheikh === s).length })),
+const PR = TawhedPeople.mount($('people'), { people: WHO.map(s => ({ name: s, count: ALL.filter(x => x.sheikh === s).length })),
   forms, total: ALL.length, all: 'كل المشايخ', value: who, onPick: v => { who = v; fWho.set(v); pg.reset(); render(); } });
 render();
 TawhedMark(PLAY);

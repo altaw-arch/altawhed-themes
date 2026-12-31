@@ -213,7 +213,7 @@ function holdings(sh) {
   const series = D.SERIES.filter(s => same(s.sheikh, sh));
   return {
     videos: T.VIDEOS.filter(v => same(v.sheikh, sh)),
-    audio: D.SINGLES.filter(x => same(x.sheikh, sh)).concat(series.flatMap(s => s.lessons)),
+    audio: D.SINGLES.filter(x => same(x.sheikh, sh)).concat(series.flatMap(s => s.lessons.filter(l => l.snd))), // a lesson that is a video alone is in his videos
     series,
     books: T.BOOKS.filter(b => b.author && same(b.author, sh)),
     qa: T.QA.filter(x => same(x.who, sh)),
@@ -252,7 +252,7 @@ function render() {
   const p = $('pane');
   if (!tab) { p.innerHTML = `<div class="empty">${MISC ? 'لا مواد بعد.' : 'لا مواد لهذا الشيخ بعد.'}</div>`; return; }
   if (tab === 'videos') p.innerHTML = '<div class="vgrid">' + h.videos.map(v => `<a class="vc" href="index.html#${v.id}"><div class="th" style="background-image:url(${v.img || (v.yt ? 'https://i.ytimg.com/vi/' + v.yt + '/hqdefault.jpg' : '')})">${TawhedNew.pic(v, 'video')}${v.dur && window.TawhedDur ? `<span class="vdur">${TawhedDur(v.dur)}</span>` : ''}<span class="play"><span><i class="ti ti-player-play"></i></span></span></div><div class="row"><div style="min-width:0"><h3>${v.title}</h3>${v.date ? `<div class="when">${v.date}${TawhedVw(v)}</div>` : ''}</div></div></a>`).join('') + '</div>';
-  if (tab === 'audio') { const singles = D.SINGLES.filter(x => same(x.sheikh, sh)); const lessons = h.series.flatMap(s => s.lessons);
+  if (tab === 'audio') { const singles = D.SINGLES.filter(x => same(x.sheikh, sh)); const lessons = h.series.flatMap(s => s.lessons.filter(l => l.snd));
     p.innerHTML = '<div class="tracks">' + singles.concat(lessons).slice(0, 12).map(x => rowHTML(x, { noSheikh: true })).join('') + '</div>' +
       `<a class="more" href="${sheikhUrl(sh)}">${MISC ? 'كل الصوتيات والسلاسل' : 'كل صوتيات الشيخ وسلاسله'} <i class="ti ti-chevron-left"></i></a>`; }
   if (tab === 'series') p.innerHTML = '<div class="sergrid">' + h.series.map(s => seriesCard(s)).join('') + '</div>';

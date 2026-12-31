@@ -405,6 +405,9 @@ function tawhed_front_build() {
 					$l['mp3'] = $murl( $p->ID );
 					$l['pa']  = $p->ID; // the audio item whose file it is (its duration is reported for it: inc/front/durations.php)
 				}
+				if ( $l['mp3'] || $l['yt'] ) {
+					$l['snd'] = 1; // it has an item in the audio section: only such a lesson is counted and listed as audio (31 Dec 2026)
+				}
 				$l['t']   = tawhed_data_title( $p ); // the audio title wins when both exist
 				$l['url'] = get_permalink( $p );
 			} else {
@@ -531,7 +534,7 @@ function tawhed_front_build() {
 	$latest = array();
 	foreach ( $series as $s ) {
 		foreach ( $s['lessons'] as $l ) {
-			if ( $l['mp3'] || $l['yt'] ) {
+			if ( ! empty( $l['snd'] ) ) {
 				$latest[] = $l + array( 'seriesTitle' => $s['title'] );
 			}
 		}
@@ -679,7 +682,7 @@ function tawhed_front_parts( $data ) {
 	foreach ( $audio['SERIES'] as $s ) {
 		$add( 'ser', $s['title'], $s['url'], $s['sheikh'], $s['img'], $s['last'] ?? '' );
 		foreach ( $s['lessons'] as $l ) {
-			if ( ! empty( $l['mp3'] ) || ! empty( $l['yt'] ) ) {
+			if ( ! empty( $l['snd'] ) ) { // a lesson that is a video alone is in the videos above
 				$add( 'aud', $l['t'], $s['url'] . ( false === strpos( $s['url'], '?' ) ? '?' : '&' ) . 'n=' . $l['n'], $l['sheikh'] ?? '', $l['img'] ?: $yt( $l['yt'] ), $l['date'] ?? '', $l['dur'] ?? 0 );
 			}
 		}
@@ -750,7 +753,7 @@ function tawhed_front_parts( $data ) {
 		$plus( $x['sheikh'] ?? '' );
 	}
 	foreach ( $audio['SERIES'] as $s ) {
-		$plus( $s['sheikh'] ?? '', 1 + count( $s['lessons'] ) );
+		$plus( $s['sheikh'] ?? '', 1 + count( array_filter( $s['lessons'], fn( $l ) => ! empty( $l['snd'] ) ) ) ); // its videos are counted above
 	}
 	foreach ( $site['BOOKS'] as $x ) {
 		$plus( $x['author'] ?? '' );

@@ -280,7 +280,7 @@ function holdings(sh) {
   const series = D.SERIES.filter(s => same(s.sheikh, sh));
   return {
     videos: T.VIDEOS.filter(v => same(v.sheikh, sh)),
-    audio: D.SINGLES.filter(x => same(x.sheikh, sh)).concat(series.flatMap(s => s.lessons)),
+    audio: D.SINGLES.filter(x => same(x.sheikh, sh)).concat(series.flatMap(s => s.lessons.filter(l => l.snd))),
     series,
     books: T.BOOKS.filter(b => b.author && same(b.author, sh)),
     qa: T.QA.filter(x => same(x.who, sh)),
