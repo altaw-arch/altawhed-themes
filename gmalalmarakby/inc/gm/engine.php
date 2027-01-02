@@ -67,6 +67,9 @@ add_filter(
 				$out['bar_on'] = array( 'إظهار شريط «ثبّت الموقع تطبيقًا» للزائر من الهاتف', 0, 0, 1, $g );
 				$v[0]          = 'ظهور الاقتراح أو الشريط بعد (ثوانٍ)';
 			}
+			if ( 'foot_min' === $k ) {
+				$v[1] = 1; // every section that has something is counted (owner, 2 Jan 2027)
+			}
 			if ( in_array( $k, array( 'bar_delay', 'bar_rest' ), true ) ) {
 				$v[4] = $g;
 			}

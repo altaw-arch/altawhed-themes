@@ -40,6 +40,7 @@ main.watch #desc{white-space:pre-line}
 :is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>:not(span)+.vw:not([hidden]),:is(.tr .who:not(:has(>.mini):has(>.ser)),.hq .m)>.vw:first-child:not([hidden]){margin-right:0}
 /* The sections' counters above the footer (the parent's .fcnt): the names whole in their columns on a phone, and the
    «to top» button steps up instead of covering the last one. */
+.fcnt{background:var(--surface,#fcf8ec);border:1px solid var(--line)} /* paper and edge as its cards */
 .fcnt a{border-color:var(--line)}
 @media(max-width:600px){.fcnt.many span{font-size:10.5px;white-space:nowrap}}
 @media(max-width:380px){.fcnt.many{--w:66px}} /* swiped sideways, still one row */

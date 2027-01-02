@@ -258,11 +258,15 @@ function tawhed_sheikh_pics( $fresh = false ) {
 }
 
 /**
- * The picture of a series that was given none: its sheikh's design for its kind, audio or video (owner, 2 Jan 2027). ''
- * when he has none, or when the lessons themselves carry one design of their own (then it is the series').
+ * The picture of a series that was given none (owner, 2 Jan 2027). $lesson: its first lesson's picture. One chosen for
+ * the lesson stays the series'; where there is none, or only YouTube's own, its sheikh's design for its kind, audio or
+ * video, comes before it.
  */
-function tawhed_series_sheikh_pic( $term_id ) {
-	$posts = get_posts(
+function tawhed_series_default_pic( $term_id, $lesson ) {
+	if ( '' !== $lesson && ! preg_match( '/^(?:(?:maxres|sd|hq|mq)?default)(?:-\d+)?(?:-\d+x\d+|-\d+w)?\.\w+$/i', wp_basename( (string) strtok( $lesson, '?' ) ) ) ) {
+		return $lesson;
+	}
+	$posts   = get_posts(
 		array(
 			'post_type'      => array( 'tawhed_audio', 'tawhed_video' ),
 			'post_status'    => 'publish',
@@ -273,7 +277,6 @@ function tawhed_series_sheikh_pic( $term_id ) {
 	);
 	$kinds   = array();
 	$sheikhs = array();
-	$designs = array();
 	foreach ( $posts as $p ) {
 		$kinds[ $p->post_type ] = ( $kinds[ $p->post_type ] ?? 0 ) + 1;
 		foreach ( (array) ( get_the_terms( $p->ID, 'tawhed_sheikh' ) ?: array() ) as $t ) {
@@ -281,24 +284,19 @@ function tawhed_series_sheikh_pic( $term_id ) {
 				$sheikhs[ $t->term_id ] = ( $sheikhs[ $t->term_id ] ?? 0 ) + 1;
 			}
 		}
-		$th = (int) get_post_thumbnail_id( $p );
-		$k  = $th ? tawhed_pic_key( get_post_meta( $th, '_wp_attached_file', true ) ) : '';
-		if ( '' !== $k ) {
-			$designs[ $k ] = ( $designs[ $k ] ?? 0 ) + 1;
-		}
 	}
-	if ( ! $sheikhs || ( $designs && max( $designs ) > 1 ) ) {
-		return '';
+	if ( ! $sheikhs ) {
+		return $lesson;
 	}
 	arsort( $sheikhs );
 	$kind = ( $kinds['tawhed_video'] ?? 0 ) > ( $kinds['tawhed_audio'] ?? 0 ) ? 'tawhed_video' : 'tawhed_audio';
 	$pic  = tawhed_sheikh_pics()[ array_key_first( $sheikhs ) ][ $kind ] ?? 0;
-	return $pic ? tawhed_img_url( $pic ) : '';
+	return ( $pic ? (string) tawhed_img_url( $pic ) : '' ) ?: $lesson;
 }
 
 /**
- * A series' picture: its own; else its sheikh's design for its kind; else its first lesson's (the lesson's own picture, else its YouTube picture). The owner's
- * rule, wherever a series is shown (cards, search, slider, link previews). '' when none of its lessons has one.
+ * A series' picture: its own; else tawhed_series_default_pic() from its first lesson's (the lesson's own picture, else
+ * its YouTube picture). The owner's rule, wherever a series is shown (cards, search, slider, link previews). '' when none of its lessons has one.
  */
 function tawhed_series_image( $term_id ) {
 	$own = (string) get_term_meta( $term_id, 'tawhed_image', true );
@@ -308,11 +306,6 @@ function tawhed_series_image( $term_id ) {
 	$cached = wp_cache_get( 'series_img_' . $term_id, 'tawhed' );
 	if ( false !== $cached ) {
 		return $cached;
-	}
-	$img = tawhed_series_sheikh_pic( $term_id );
-	if ( '' !== $img ) {
-		wp_cache_set( 'series_img_' . $term_id, $img, 'tawhed' );
-		return $img;
 	}
 	$posts = get_posts(
 		array(
@@ -335,6 +328,7 @@ function tawhed_series_image( $term_id ) {
 			break;
 		}
 	}
+	$img = tawhed_series_default_pic( $term_id, $img );
 	wp_cache_set( 'series_img_' . $term_id, $img, 'tawhed' );
 	return $img;
 }
@@ -606,7 +600,7 @@ function tawhed_front_build() {
 			'sheikh'  => $sheikh,
 			'topic'   => (string) get_term_meta( $t->term_id, 'tawhed_topic', true ),
 			'desc'    => $t->description,
-			'img'     => $simg ?: ( tawhed_safe_url( tawhed_series_sheikh_pic( $t->term_id ) ) ?: ( $first_pic ?: null ) ),
+			'img'     => $simg ?: ( tawhed_safe_url( tawhed_series_default_pic( $t->term_id, $first_pic ) ) ?: null ),
 			'url'     => is_wp_error( get_term_link( $t ) ) ? '' : get_term_link( $t ),
 			'last'    => substr( max( array_column( $lessons, '_t' ) ), 0, 10 ), // its newest lesson's date
 			// A lesson without its own picture shows the series' picture.
