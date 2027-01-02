@@ -443,6 +443,39 @@ function tawhed_social_links() {
 	return $out;
 }
 
+/**
+ * The same accounts as the floating suggestion shows them, one at a time (assets/site/install.js; owner, 2 Jan 2027):
+ * { k: its name, i: icon, u: address, w: the small line, t: the title }.
+ */
+function tawhed_social_picks() {
+	$say = array(
+		'fa-facebook'   => 'صفحتنا على فيسبوك',
+		'fa-youtube'    => 'قناتنا على يوتيوب',
+		'fa-telegram'   => 'قناتنا على تليجرام',
+		'fa-x-twitter'  => 'حسابنا على إكس',
+		'fa-instagram'  => 'حسابنا على إنستجرام',
+		'fa-tiktok'     => 'حسابنا على تيك توك',
+		'fa-soundcloud' => 'حسابنا على ساوند كلاود',
+	);
+	$out = array();
+	foreach ( tawhed_social_links() as list( $icon, $label, $url ) ) {
+		$url = esc_url_raw( $url, array( 'http', 'https' ) );
+		if ( '' === $url ) {
+			continue;
+		}
+		$why   = 'تابعنا';
+		$title = $say[ $icon ] ?? 'صفحتنا على ' . $label;
+		if ( 'fa-whatsapp' === $icon ) { // a channel, a group, or a number to write to
+			$channel = false !== stripos( $url, '/channel/' );
+			$group   = false !== stripos( $url, 'chat.whatsapp.com' );
+			$title   = $channel ? 'قناتنا على واتساب' : ( $group ? 'مجموعتنا على واتساب' : 'راسلنا على واتساب' );
+			$why     = $channel || $group ? $why : 'تواصل معنا';
+		}
+		$out[] = array( 'k' => substr( $icon, 3 ), 'i' => $icon, 'u' => $url, 'w' => $why, 't' => $title );
+	}
+	return $out;
+}
+
 /** A sheikh's audio page: /shk/20/aud/, or by its query with «Plain» permalinks. */
 function tawhed_sheikh_audio_url( $term ) {
 	$term = is_object( $term ) ? $term : get_term( (int) $term, 'tawhed_sheikh' );

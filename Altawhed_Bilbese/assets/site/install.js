@@ -10,6 +10,8 @@
       «أكمل الاستماع»   the next lesson of the series they were listening to (kept by the series page);
       «حسب اهتمامك»     an item they have not opened by the sheikh they listen to and watch most;
       «اخترنا لك»       the most played and viewed, the newest, or one at random (tawhed/v1/picks).
+      One time in four it shows instead one of the site's own accounts (YouTube, Facebook…: owner, 2 Jan 2027), each in
+      its turn; one the visitor has opened from here is not shown to them again.
       Its × closes it (the next opening of the site shows one again).
    It opens from its middle out to its edges, slowly, with a soft chime (once the visitor has touched the page: browsers
    allow sound only then). What the visitor listens to and watches is kept on the device only (localStorage); the
@@ -139,6 +141,8 @@
   .tw-inst a.tw-sg,.tw-inst button.tw-sg{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0;flex:1}
   .tw-inst .tw-th{width:52px;height:34px;border-radius:7px;flex:none;background:var(--deep, #3B0F0F) center/cover no-repeat;position:relative}
   .tw-inst .tw-th i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:rgba(0,0,0,.25);border-radius:inherit}
+  .tw-inst .tw-soc i{background:none;font-size:20px;text-shadow:none}
+  .tw-inst .tw-soc-youtube{background:#C4302B}.tw-inst .tw-soc-facebook{background:#1877F2}.tw-inst .tw-soc-telegram{background:#1F87BD}.tw-inst .tw-soc-whatsapp{background:#1A8D4A}.tw-inst .tw-soc-x-twitter{background:#111}.tw-inst .tw-soc-instagram{background:#C13584}.tw-inst .tw-soc-tiktok{background:#111}.tw-inst .tw-soc-soundcloud{background:#D94A00}
   .tw-inst .tw-tx{display:grid;min-width:0;line-height:1.35}
   .tw-inst .tw-why{font-size:11px;color:var(--gold-l, #F0D27A);font-weight:600}
   .tw-inst .tw-tt{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
@@ -260,9 +264,28 @@
     const it = j && any(j.pick);
     return it ? { it, why: 'اخترنا لك' } : null;
   }
+  // One of the site's accounts, one time in four, in turn. Kept on the device: n: windows shown, i: the last one's place
+  // in the list, off: the addresses already opened from here.
+  const SOC = 'tawhed-social', EVERY = 4;
+  const soc = () => { try { return JSON.parse(get(L, SOC)) || {}; } catch (_) { return {}; } };
+  function showSocial() {
+    const s = soc(), all = Array.isArray(window.TAWHED_SOCIAL) ? window.TAWHED_SOCIAL : [], off = Array.isArray(s.off) ? s.off : [];
+    if (((+s.n || 0) + 1) % EVERY) return false;
+    const last = Number.isInteger(s.i) ? s.i : -1;
+    const at = all.map((_, j) => (last + 1 + j) % all.length).find(j => !off.includes(all[j].u));
+    if (at === undefined) return false;
+    const a = all[at], link = `href="${esc(a.u)}" target="_blank" rel="noopener"`;
+    const b = open(`<a class="tw-sg" ${link}><span class="tw-th tw-soc tw-soc-${esc(a.k)}"><i class="fa-brands ${esc(a.i)}" aria-hidden="true"></i></span><span class="tw-tx"><span class="tw-why">${esc(a.w)}</span><span class="tw-tt">${esc(a.t)}</span></span></a><a class="tw-go" ${link} aria-label="${esc(a.t)}" title="فتح"><i class="ti ti-external-link" aria-hidden="true"></i></a><button type="button" class="tw-x" aria-label="إغلاق"><i class="ti ti-x" aria-hidden="true"></i></button>`, 'suggest', a.w);
+    put(L, SOC, JSON.stringify(Object.assign(s, { n: (+s.n || 0) + 1, i: at })));
+    b.querySelectorAll('a').forEach(x => x.addEventListener('click', () => { const t = soc(); t.off = (Array.isArray(t.off) ? t.off : []).concat(a.u).slice(-30); put(L, SOC, JSON.stringify(t)); setTimeout(() => hide(false), 50); }));
+    b.querySelector('.tw-x').addEventListener('click', () => hide(false));
+    return true;
+  }
   async function showSuggestion() {
+    if (showSocial()) return;
     const c = await choose();
     if (!c || bar || playing()) return;
+    const n = soc(); n.n = (+n.n || 0) + 1; put(L, SOC, JSON.stringify(n));
     const it = c.it, audio = it.k !== 'v';
     const icon = audio ? 'ti-headphones' : 'ti-player-play';
     // Audio with its file: the whole suggestion plays it here, in the site's player, without leaving the page (owner).

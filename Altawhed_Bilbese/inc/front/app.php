@@ -168,7 +168,7 @@ add_action(
 	'wp_enqueue_scripts',
 	function () {
 		wp_enqueue_script( 'tawhed-install', TAWHED_URI . '/assets/site/install.js', array(), tawhed_asset_ver( 'assets/site/install.js' ), true );
-		wp_add_inline_script( 'tawhed-install', 'window.TAWHED_SW=' . wp_json_encode( add_query_arg( 'tawhed_sw', '1', home_url( '/' ) ) ) . ';window.TAWHED_SW_SCOPE=' . wp_json_encode( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) . ';window.TAWHED_APP_ICON=' . wp_json_encode( tawhed_square_icon( 192 ) ?: ( tawhed_theme_mark() ? TAWHED_URI . '/assets/site/app-icon-192.png' : '' ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_PICKS=' . wp_json_encode( add_query_arg( 'v', TAWHED_VERSION, rest_url( 'tawhed/v1/picks' ) ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_COUNTM=' . wp_json_encode( rest_url( 'tawhed/v1/count-media' ), JSON_UNESCAPED_SLASHES ) . ';', 'before' );
+		wp_add_inline_script( 'tawhed-install', 'window.TAWHED_SW=' . wp_json_encode( add_query_arg( 'tawhed_sw', '1', home_url( '/' ) ) ) . ';window.TAWHED_SW_SCOPE=' . wp_json_encode( wp_parse_url( home_url( '/' ), PHP_URL_PATH ) ) . ';window.TAWHED_APP_ICON=' . wp_json_encode( tawhed_square_icon( 192 ) ?: ( tawhed_theme_mark() ? TAWHED_URI . '/assets/site/app-icon-192.png' : '' ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_PICKS=' . wp_json_encode( add_query_arg( 'v', TAWHED_VERSION, rest_url( 'tawhed/v1/picks' ) ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_COUNTM=' . wp_json_encode( rest_url( 'tawhed/v1/count-media' ), JSON_UNESCAPED_SLASHES ) . ';window.TAWHED_SOCIAL=' . wp_json_encode( tawhed_social_picks(), JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP ) . ';', 'before' );
 	},
 	30
 );
