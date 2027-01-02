@@ -45,7 +45,7 @@ if ( ! is_file( __DIR__ . '/functions-base.php' ) && get_template() === get_styl
 	return;
 }
 
-define( 'GM_VERSION', '2.0.12' ); // the same as style.css
+define( 'GM_VERSION', '2.0.13' ); // the same as style.css
 define( 'GM_DIR', get_stylesheet_directory() );
 define( 'GM_URI', get_stylesheet_directory_uri() );
 

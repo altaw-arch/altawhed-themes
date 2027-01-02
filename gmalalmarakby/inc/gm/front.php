@@ -81,7 +81,6 @@ function gm_head_values() {
 	);
 }
 
-add_filter( 'body_class', fn( $c ) => is_front_page() && ! tawhed_known_page() ? array_merge( $c, array( 'no-suggest' ) ) : $c );
 // The design is written for right to left, whatever language the site is set to.
 add_filter( 'language_attributes', fn( $out ) => is_admin() || false !== strpos( (string) $out, 'dir=' ) ? $out : trim( 'dir="rtl" ' . $out ) );
 add_filter( 'excerpt_length', fn() => 28 );
