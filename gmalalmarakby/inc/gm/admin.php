@@ -191,6 +191,9 @@ add_action(
 		if ( ( gm_legacy_any() || $old['post'] ) && current_user_can( 'manage_options' ) ) {
 			echo '<a class="tdb-note" href="' . esc_url( tawhed_manage_url( 'migrate' ) ) . '"><i class="ti ti-archive"></i><span><b>محتوى سابق لم يُنقل إلى الأقسام: ' . esc_html( number_format_i18n( array_sum( $old ) ) ) . '.</b> يظهر للزوار كما كان، ويُحرَّر من هنا بعد نقله (لا يُحذف شيء).</span><i class="ti ti-chevron-left"></i></a>';
 		}
+		if ( gm_mrk_left() && current_user_can( 'manage_options' ) ) { // inc/gm/mrk.php
+			echo '<a class="tdb-note" href="' . esc_url( tawhed_manage_url( 'migrate' ) ) . '"><i class="ti ti-archive"></i><span><b>مواد قديمة لا تظهر في الأقسام: ' . esc_html( number_format_i18n( gm_mrk_left() ) ) . '.</b> راجعها وانقلها من هنا (لا يُحذف شيء).</span><i class="ti ti-chevron-left"></i></a>';
+		}
 	}
 );
 add_action(

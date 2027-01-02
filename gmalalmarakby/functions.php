@@ -10,6 +10,7 @@
  *   inc/gm/admin.php        the dashboard: this site's screens and menu
  *   inc/gm/items.php        what the home page and the lists print of an item
  *   inc/gm/legacy*.php, migrate.php   the original theme's content, shown and moved («نقل المحتوى القديم»)
+ *   inc/gm/mrk.php          the items of the site's former tool (mrk_*), moved by the same screen
  *   inc/gm/live-search.php, seo.php   the header's live search; what search engines and shared links read
  *
  * WordPress loads this file before the parent's functions.php: nothing here calls the parent while loading.
@@ -44,7 +45,7 @@ if ( ! is_file( __DIR__ . '/functions-base.php' ) && get_template() === get_styl
 	return;
 }
 
-define( 'GM_VERSION', '2.0.10' ); // the same as style.css
+define( 'GM_VERSION', '2.0.11' ); // the same as style.css
 define( 'GM_DIR', get_stylesheet_directory() );
 define( 'GM_URI', get_stylesheet_directory_uri() );
 
@@ -54,7 +55,7 @@ function gm_asset_ver( $rel ) {
 	return GM_VERSION . ( is_file( $path ) ? '.' . filemtime( $path ) : '' );
 }
 
-foreach ( array( 'look', 'legacy', 'items', 'live-search', 'migrate', 'legacy-view', 'engine', 'front', 'home', 'seo', 'admin' ) as $gm_f ) {
+foreach ( array( 'look', 'legacy', 'items', 'live-search', 'migrate', 'mrk', 'legacy-view', 'engine', 'front', 'home', 'seo', 'admin' ) as $gm_f ) {
 	require GM_DIR . '/inc/gm/' . $gm_f . '.php';
 }
 
