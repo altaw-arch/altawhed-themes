@@ -1,12 +1,25 @@
-# Builds <theme>-<version>.zip from the theme folder (run from the repo root).
-# Usage: python tools/build.py <theme folder> <out.zip>
+# Builds a theme as it is released (run from the repo root).
+# Usage: python tools/build.py <theme folder> <out.zip>      the release
+#        python tools/build.py <theme folder> <out folder>   the same files in a folder, for the local site (dev/start)
 #
-# A theme in OVER is only what is its own (its look, its screens): the zip is ONE theme, made of the base theme's files with
-# its own over them. The base's functions.php goes in as functions-base.php (loaded by the theme's own functions.php), with
-# the theme's version in it, and its index.php as index-base.php: updates, «نسخ القالب» and the browsers' copies go by that one.
+# One base: Altawhed_Bilbese. A theme in OVER holds only what is its own; its zip is ONE theme, made of the base's files
+# with its own over them: sheikh_altawhed over Altawhed_Bilbese, and gmalalmarakby over that. A base file that is not for
+# the theme is named in WITHOUT. A file of the theme that is the same as the base's is refused: it would stay behind when
+# the base's is changed.
+# gmalalmarakby keeps the functions.php and index.php under it too (JOIN): as functions-base.php, loaded by its own
+# functions.php, with the theme's version in it, and index-base.php: updates, «نسخ القالب» and the browsers' copies go by it.
 import os, re, sys, zipfile
 
-OVER = {'gmalalmarakby': 'sheikh_altawhed'}
+OVER = {'sheikh_altawhed': 'Altawhed_Bilbese', 'gmalalmarakby': 'sheikh_altawhed'}
+JOIN = {'gmalalmarakby'}
+WITHOUT = {
+    'sheikh_altawhed': [
+        'archive-tawhed_magazine.php', 'single-tawhed_magazine.php',  # مجلة التوحيد
+        'assets/admin/manage-sheikhs.js', 'assets/admin/manage-sites.js', 'inc/admin/fix-sheikhs.php',  # many sheikhs
+        'assets/site/scheme.js', 'assets/site/theme-dark.css',  # the dark mode
+        'inc/brand.php',  # its own: inc/identity.php, inc/palette.php
+    ],
+}
 
 
 def files(src):
@@ -34,13 +47,52 @@ def merged(theme, own, base):
     return out
 
 
-src, out = sys.argv[1].rstrip('/\\'), sys.argv[2]
-name = os.path.basename(src)
-todo = files(src)
-if name in OVER:
-    # The base: beside it, or the folder named in BASE_DIR (tests).
-    todo = merged(name, todo, files(os.environ.get('BASE_DIR') or os.path.join(os.path.dirname(src), OVER[name])))
-with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
-    for f in sorted(todo):
-        z.writestr(name + '/' + f, todo[f])
-print(out, len(todo))
+def theme_files(src):
+    name = os.path.basename(src)
+    own = files(src)
+    if name not in OVER:
+        return own
+    # The base: beside it, or the whole theme in the folder named in BASE_DIR (tests).
+    base = files(os.environ['BASE_DIR']) if os.environ.get('BASE_DIR') else theme_files(os.path.join(os.path.dirname(src), OVER[name]))
+    for f in WITHOUT.get(name, []):
+        if f not in base:
+            sys.exit(f'{name}: WITHOUT names {f}, which is not in the base')
+        del base[f]
+    same = sorted(f for f in own if f in base and own[f] == base[f])
+    if same:
+        sys.exit(f'{name}: the same as in the base, delete them here: ' + ', '.join(same))
+    return merged(name, own, base) if name in JOIN else {**base, **own}
+
+
+def to_folder(out, todo):
+    # Only what changed is written, and what is no longer in the theme is taken out: the local site stays open meanwhile.
+    mark = os.path.join(out, '.built')
+    if os.path.isdir(out) and os.listdir(out) and not os.path.exists(mark):
+        sys.exit(out + ': a folder that was not made by this tool')
+    os.makedirs(out, exist_ok=True)
+    open(mark, 'w').close()
+    have = files(out)
+    for f in set(have) - set(todo) - {'.built'}:
+        os.remove(os.path.join(out, f))
+    for f, b in todo.items():
+        if have.get(f) != b:
+            p = os.path.join(out, f)
+            os.makedirs(os.path.dirname(p), exist_ok=True)
+            with open(p, 'wb') as h:
+                h.write(b)
+
+
+def main():
+    src, out = sys.argv[1].rstrip('/\\'), sys.argv[2]
+    name = os.path.basename(src)
+    todo = theme_files(src)
+    if out.endswith('.zip'):
+        with zipfile.ZipFile(out, 'w', zipfile.ZIP_DEFLATED) as z:
+            for f in sorted(todo):
+                z.writestr(name + '/' + f, todo[f])
+    else:
+        to_folder(out, todo)
+    print(out, len(todo))
+
+
+main()

@@ -3,7 +3,8 @@
 # Line endings of each file are kept as they are.
 #
 # Usage (from the repo root):
-#   python tools/bump.py <theme folder> -n "سطر للسجل" [-n "سطر آخر"] [--to 0.8.0] [--date 2026-12-16]
+#   python tools/bump.py <theme folder> -n "سطر للسجل" [-n "سطر آخر"] [--to 0.8.0] [--date 2026-12-16] [--only]
+# The themes built over it are raised with it (--only: not them, when the change is in none of their files).
 # Example:
 #   python tools/bump.py Altawhed_Bilbese -n "صفحة الفيديو: ..."
 import argparse, datetime, os, re, sys
@@ -15,7 +16,7 @@ THEMES = {
     'baraem-altawhed': r"(define\(\s*'BARAEM_VER',\s*')([0-9.]+)(')",
 }
 # Themes built over another one (tools/build.py): a new version of the base is a new version of them too, with its notes.
-OVER = {'sheikh_altawhed': ['gmalalmarakby']}
+OVER = {'Altawhed_Bilbese': ['sheikh_altawhed', 'gmalalmarakby'], 'sheikh_altawhed': ['gmalalmarakby']}
 
 
 def read(p):
@@ -38,9 +39,10 @@ def main():
     ap.add_argument('-n', '--note', action='append', required=True, help='a changelog line (repeat for more)')
     ap.add_argument('--to', help='exact new version instead of +1')
     ap.add_argument('--date', default=datetime.date.today().isoformat())
+    ap.add_argument('--only', action='store_true', help='this theme alone, not the ones built over it')
     a = ap.parse_args()
     bump(a.theme, a.note, a.to, a.date)
-    for t in OVER.get(a.theme, []):
+    for t in [] if a.only else OVER.get(a.theme, []):
         bump(t, a.note, None, a.date)
 
 
