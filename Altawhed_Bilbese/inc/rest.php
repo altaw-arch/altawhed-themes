@@ -3,6 +3,7 @@
  * REST endpoints used by the editors.
  *
  * POST tawhed/v1/inspect   { url, raw_title? } → what the link is, plus title/sheikh suggestions for YouTube.
+ *                          A file's link: file_name, its Arabic name when the site keeps one.
  *                          raw_title: the title the browser fetched itself, when the server cannot reach YouTube.
  * POST tawhed/v1/image     { url, title }   → imports an image into the media library (e.g. the video's thumbnail)
  */
@@ -50,6 +51,9 @@ add_action(
 function tawhed_rest_inspect( WP_REST_Request $req ) {
 	$url  = esc_url_raw( $req['url'] );
 	$info = tawhed_detect_link( $url );
+	if ( 'youtube' !== $info['kind'] ) {
+		$info['file_name'] = tawhed_names_of_url( $url ); // the Arabic name of a file kept with a Latin one (inc/admin/safe-names.php)
+	}
 	if ( 'youtube' === $info['kind'] ) {
 		$id       = $info['youtube_id'];
 		$watch    = 'https://www.youtube.com/watch?v=' . $id;

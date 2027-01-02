@@ -273,7 +273,10 @@
 	// ---------- Link: badge, preview, and what can be read from the file itself ----------
 	let inspectTimer = 0, inspectSeq = 0, mediaTimer = 0, mediaSeq = 0;
 	const mediaNote = t => { const el = $('#tveMediaNote'); if (el) el.textContent = t || ''; };
-	const titleFromFile = url => { try { return decodeURIComponent(url.split('?')[0].split('/').pop()).replace(/\.[a-z0-9]+$/i, '').replace(/[_-]+/g, ' ').trim(); } catch (_) { return ''; } };
+	const titleFromFile = url => { try { return decodeURIComponent(url.split('?')[0].split('/').pop()).replace(/\.[a-z0-9]+$/i, '').replace(/[\s_-]+/g, ' ').trim(); } catch (_) { return ''; } };
+	// A file kept with a Latin name has its Arabic one on the site (inc/admin/safe-names.php): a pasted link is asked for it.
+	const arabicName = async url => { try { return String((await api({ path: '/tawhed/v1/inspect', method: 'POST', data: { url } })).file_name || ''); } catch (_) { return ''; } };
+	const linkTitle = () => titleFromFile(state.fileName || '') || titleFromFile(state.link);
 	const fillTitle = t => { if (t && !state.title.trim()) { state.title = t; state.titleAuto = t; $('#tveTitle').value = t; } };
 	// Magazine: the issue's month and year from the file's name in its link («ramadan1447.pdf», «gomadaa5era1447.pdf»,
 	// «رجب-1447.pdf»), and its title from them: «عدد رمضان 1447 هـ» (owner's request, 11 Dec 2026).
@@ -473,7 +476,12 @@
 	}
 	async function gatherMedia(d) {
 		const seq = ++mediaSeq;
-		state.autoThumb = ''; state.autoBlob = null; paintImage(); mediaNote(''); linkInfo(''); state.date = ''; state.siteCover = false;
+		state.autoThumb = ''; state.autoBlob = null; paintImage(); mediaNote(''); linkInfo(''); state.date = ''; state.siteCover = false; state.fileName = '';
+		if (d.kind === 'video' || d.kind === 'audio' || d.kind === 'pdf') {
+			const name = await arabicName(state.link);
+			if (seq !== mediaSeq) return;
+			state.fileName = name;
+		}
 		if (d.kind === 'youtube') {
 			linkExtras(d, seq);
 			mediaNote('جارٍ جلب صورة الفيديو ومدته…');
@@ -484,7 +492,7 @@
 			if (s) setDur(s);
 			mediaNote(s ? '' : 'تعذّرت قراءة المدة، فاكتبها يدويًا إن أردت.');
 		} else if (d.kind === 'video' || d.kind === 'audio') {
-			fillTitle(titleFromFile(state.link));
+			fillTitle(linkTitle());
 			linkExtras(d, seq);
 			mediaNote('جارٍ قراءة الملف…');
 			const m = await fileMeta(state.link, d.kind === 'video');
@@ -495,20 +503,20 @@
 		} else if (d.kind === 'pdf') {
 			// A magazine is named by its month and year, never by the title stored in the PDF («مجلة التوحيد»).
 			const issue = issueFromLink(), MAG = !!D.fields.tawhed_hmonth;
-			if (!MAG) fillTitle(titleFromFile(state.link));
+			if (!MAG) fillTitle(linkTitle());
 			linkExtras(d, seq);
 			mediaNote('جارٍ قراءة ملف PDF…');
 			try {
 				const m = await pdfMeta(state.link);
 				if (seq !== mediaSeq) return;
-				if (!MAG) fillTitle(m.title || titleFromFile(state.link));
+				if (!MAG) fillTitle(m.title || linkTitle());
 				if ('tawhed_pages' in D.fields && m.pages) setField('tawhed_pages', m.pages);
 				if ('tawhed_file_size' in D.fields && m.size) setField('tawhed_file_size', m.size);
 				if (m.blob && !state.siteCover) { state.autoBlob = m.blob; state.autoThumb = URL.createObjectURL(m.blob); paintImage(); }
 				mediaNote(`قُرئ الملف: ${m.pages} صفحة${m.size ? '، ' + fmtSize(m.size) : ''}.` + (MAG ? (issue ? ' وعُرف الشهر والسنة من اسم الملف.' : ' ولم يُعرف الشهر من اسم الملف، فاختره.') : ''));
 			} catch (e) {
 				if (seq !== mediaSeq) return;
-				if (!MAG) fillTitle(titleFromFile(state.link));
+				if (!MAG) fillTitle(linkTitle());
 				mediaNote('تعذّرت قراءة الملف من هذا الرابط (قد يكون على موقع آخر يمنع القراءة). اكتب عدد الصفحات واختر الغلاف يدويًا.');
 			}
 		}
@@ -520,7 +528,7 @@
 	// is still empty, and says so under the link. ----------
 	const linkInfo = t => { const el = $('#tveLinkInfo'); if (el) el.innerHTML = t || ''; };
 	const nz = s => String(s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
-	const fileText = () => { let s = String(state.link || '').split(/[?#]/)[0]; try { s = decodeURIComponent(s); } catch (_) {} return s.replace(/^https?:\/\/[^/]+/i, '').replace(/\.[a-z0-9]+$/i, '').replace(/[\/_.\-]+/g, ' '); };
+	const fileText = () => { let s = String(state.link || '').split(/[?#]/)[0]; try { s = decodeURIComponent(s); } catch (_) {} return s.replace(/^https?:\/\/[^/]+/i, '').replace(/\.[a-z0-9]+$/i, '').replace(/[\/_.\-]+/g, ' ') + ' ' + titleFromFile(state.fileName || ''); };
 	// The sheikh whose name (two words at least, without «الشيخ» or «د/») is in the text; the longest name wins.
 	function sheikhInText(text) {
 		const T = ' ' + nz(text) + ' ';
@@ -645,7 +653,8 @@
 		$('#tveAttLib').addEventListener('click', () => pickMedia({ title: 'إرفاق ملف' }, a => { state.attachments.push({ title: a.title || a.filename, url: a.url }); paintAtt(); touch(); }));
 		$('#tveAttUrl').addEventListener('click', async () => {
 			const url = await TawhedAdmin.ask({ title: 'مرفق برابط', icon: 'ti-link', ok: 'إضافة', input: { label: 'رابط الملف', dir: 'ltr', check: v => /^https?:\/\/\S+$/i.test(v) ? '' : 'اكتب رابطًا كاملًا يبدأ بـ https://' } }); if (!url) return;
-			state.attachments.push({ title: titleFromFile(url), url }); paintAtt(); touch();
+			const name = await arabicName(url);
+			state.attachments.push({ title: titleFromFile(name) || titleFromFile(url), url }); paintAtt(); touch();
 		});
 		$('#tveAtt').addEventListener('input', e => { const i = e.target.dataset.attTitle; if (i != null) { state.attachments[+i].title = e.target.value; touch(); } });
 		$('#tveAtt').addEventListener('click', e => { const b = e.target.closest('[data-att-rm]'); if (b) { state.attachments.splice(+b.dataset.attRm, 1); paintAtt(); touch(); } });

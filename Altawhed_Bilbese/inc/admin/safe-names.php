@@ -121,6 +121,44 @@ function tawhed_names_original( $root, $rel ) {
 	return $orig !== $rel ? $orig : '';
 }
 
+/**
+ * The Arabic name of the file a link leads to, or "" when none was kept: a link copied from «الملفات» and pasted in an editor
+ * gives the item its Arabic title, as choosing the file there does. First the accounts' own names, then the names kept by
+ * «نقل الملفات» and «أسماء آمنة للملفات» (their root is the folder, its «/» written «__»: it must be in the link, before the
+ * file's path; «transfer» has no folder). Never by the file's name alone: «1.mp3» is in many folders.
+ */
+function tawhed_names_of_url( $url ) {
+	$path = trim( preg_replace( '#/{2,}#', '/', rawurldecode( (string) wp_parse_url( (string) $url, PHP_URL_PATH ) ) ), '/' );
+	if ( '' === $path ) {
+		return '';
+	}
+	$at   = tawhed_relink_account_of( $url );
+	$orig = $at ? basename( tawhed_names_original( $at[0], $at[1] ) ) : '';
+	if ( '' !== $orig && basename( $path ) !== $orig ) {
+		return $orig;
+	}
+	$parts = explode( '/', $path );
+	foreach ( (array) get_option( 'tawhed_safe_names', array() ) as $m ) {
+		$root = (string) ( $m['root'] ?? '' );
+		if ( '' === $root || 0 === strpos( $root, 'upload-' ) ) {
+			continue;
+		}
+		$names = (array) ( $m['names'] ?? array() );
+		$deep  = substr_count( $root, '__' ) + 1;
+		for ( $i = count( $parts ) - 1; $i >= 0; $i-- ) {
+			$rel = implode( '/', array_slice( $parts, $i ) );
+			if ( ! isset( $names[ $rel ] ) ) {
+				continue;
+			}
+			$in = $i >= $deep ? sanitize_file_name( implode( '__', array_slice( $parts, $i - $deep, $deep ) ) ) : '';
+			if ( $in === $root || ( 'transfer' === $root && $at && $rel === $at[1] ) ) {
+				return basename( (string) $names[ $rel ] );
+			}
+		}
+	}
+	return '';
+}
+
 /** Records the Arabic name of a path just made in Latin («upload-<account>» in tawhed_safe_names, merged). */
 function tawhed_names_remember( $root, $new_rel, $old_name ) {
 	$new_rel = trim( (string) $new_rel, '/' );
