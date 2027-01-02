@@ -11,7 +11,7 @@ get_header();
 .lcards{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-bottom:6px}
 .lcard{display:flex;align-items:center;gap:14px;padding:16px 18px;border-radius:16px;background:#fff;border:.5px solid var(--line);color:var(--ink);transition:border-color .15s,transform .15s}
 .lcard:hover{border-color:var(--gold);transform:translateY(-2px)}
-.lcard .ic{width:50px;height:50px;flex:none;border-radius:14px;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:25px;color:#E9D9A6}
+.lcard .ic{width:50px;height:50px;flex:none;border-radius:14px;background:var(--c);display:flex;align-items:center;justify-content:center;font-size:25px;color:var(--gold-t, #E9D9A6)}
 .lcard .tx{display:flex;flex-direction:column;gap:2px;min-width:0}
 .lcard b{font-size:18px;color:var(--ink)}
 .lcard small{color:var(--ink-2);font-size:13px}
@@ -23,7 +23,7 @@ get_header();
 .lsec .sec-h a{margin-inline-start:auto;font-size:13px;color:var(--green);font-weight:600}
 .lrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .lbook{display:flex;flex-direction:column;gap:6px;min-width:0}
-.lbook .cv{aspect-ratio:3/4;border-radius:10px;background:center/cover no-repeat var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;color:#E9D9A6;font-family:Amiri,serif;font-size:15px;line-height:1.6;border:.5px solid var(--line)}
+.lbook .cv{aspect-ratio:3/4;border-radius:10px;background:center/cover no-repeat var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--gold-t, #E9D9A6);font-family:Amiri,serif;font-size:15px;line-height:1.6;border:.5px solid var(--line)}
 .lbook .cv.gen{background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,var(--c,#7A1F1F) 0%,#2A0A0A 100%)}
 .lbook .cv.gen .orn{color:var(--gold);font-size:11px;letter-spacing:4px;margin-bottom:6px}
 .lbook h3{font-size:13px;line-height:1.6;margin:0;color:var(--ink)}
@@ -32,12 +32,12 @@ get_header();
 .larts{background:#fff;border:.5px solid var(--line);border-radius:16px;overflow:hidden}
 .lart{display:block;padding:14px 18px;border-top:.5px solid var(--line)}
 .lart:first-child{border-top:0}
-.lart:hover{background:#FBF8F1}
+.lart:hover{background:var(--cream-l, #FBF8F1)}
 .lart h3{font-size:16px;line-height:1.6;margin:0 0 4px;color:var(--ink)}
 .lart:hover h3{color:var(--burgundy)}
 .lart .ex{margin:0 0 6px;color:var(--ink-2);font-family:Amiri,serif;font-size:16px;line-height:1.8;display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden}
 .lart .by{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--ink-2);flex-wrap:nowrap}
-.lart .by .mini{width:22px;height:22px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:9px;display:flex;align-items:center;justify-content:center;flex:none}
+.lart .by .mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);font-size:9px;display:flex;align-items:center;justify-content:center;flex:none}
 .lempty{text-align:center;color:var(--ink-2);padding:40px 10px}
 @media(max-width:1000px){.lrow{grid-template-columns:repeat(4,minmax(0,1fr))}}
 @media(max-width:760px){.lcards{grid-template-columns:1fr;gap:10px}.lcard{padding:12px 14px}.lcard .ic{width:42px;height:42px;font-size:21px}
@@ -62,15 +62,15 @@ const arCount = (n, [one, two, few, many]) => n === 1 ? one : n === 2 ? two : (n
 const fmtDate = d => { if (!d || !/^\d{4}-/.test(d)) return d || ''; const [y, m, day] = d.split('-').map(Number); return day + '/\u200F' + m + '/\u200F' + y; };
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const T = window.TawhedSiteData || {}, U = window.TAWHED_URLS || {}, S = TawhedSheikhs, $ = id => document.getElementById(id);
-const COLORS = ['#7A1F1F', '#1F6B45', '#5A2020', '#6B4E16', '#3B0F0F', '#174F34'];
+const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--p-burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
 const BOOKS = (T.BOOKS || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 const ARTS = (T.ARTICLES || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 const MAG = (T.MAGAZINE || []).slice(); // already newest first (by Hijri year and month)
 
 // The three sections of the library, always all three (one still empty says so).
 const SECS = [
-  { k: 'books', label: 'الكتب', ic: 'ti-books', c: '#7A1F1F', n: BOOKS.length, url: U.books || 'books.html', forms: ['كتاب واحد', 'كتابان', 'كتب', 'كتابًا'], none: 'لا كتب بعد', box: 'sBooks' },
-  { k: 'articles', label: 'المقالات', ic: 'ti-article', c: '#1F6B45', n: ARTS.length, url: U.articles || 'articles.html', forms: ['مقال واحد', 'مقالان', 'مقالات', 'مقالًا'], none: 'لا مقالات بعد', box: 'sArts' },
+  { k: 'books', label: 'الكتب', ic: 'ti-books', c: 'var(--burgundy, #7A1F1F)', n: BOOKS.length, url: U.books || 'books.html', forms: ['كتاب واحد', 'كتابان', 'كتب', 'كتابًا'], none: 'لا كتب بعد', box: 'sBooks' },
+  { k: 'articles', label: 'المقالات', ic: 'ti-article', c: 'var(--green, #1F6B45)', n: ARTS.length, url: U.articles || 'articles.html', forms: ['مقال واحد', 'مقالان', 'مقالات', 'مقالًا'], none: 'لا مقالات بعد', box: 'sArts' },
   { k: 'magazine', label: 'مجلة التوحيد', ic: 'ti-news', c: '#6B4E16', n: MAG.length, url: U.magazine || 'magazine.html', forms: ['عدد واحد', 'عددان', 'أعداد', 'عددًا'], none: 'لا أعداد بعد', box: 'sMag' },
 ];
 $('count').textContent = SECS.filter(s => s.n).map(s => arCount(s.n, s.forms)).join(' · ');

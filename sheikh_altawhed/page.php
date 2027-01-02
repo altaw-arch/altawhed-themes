@@ -40,7 +40,7 @@ $tawhed_kids   = get_pages( array( 'child_of' => $tawhed_id, 'parent' => $tawhed
 .pg-body figcaption{font-size:13px;color:var(--ink-2);text-align:center}
 .pg-body table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
 .pg-body th,.pg-body td{border:.5px solid var(--line);padding:8px 10px;text-align:start}
-.pg-body th{background:var(--sand, #F6F2E8)}
+.pg-body th{background:var(--p-sand, #F6F2E8)}
 .pg-body hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
 .pg-body iframe{max-width:100%;border:0;border-radius:12px}
 .pg-kids{margin-top:16px}

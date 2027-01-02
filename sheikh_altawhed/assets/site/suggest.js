@@ -8,7 +8,7 @@ window.TawhedSuggest = (() => {
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
   const fmtDate = d => { if (!d || !/^\d{4}-/.test(d)) return d || ''; const [y, m, day] = d.split('-').map(Number); return day + '/\u200F' + m + '/\u200F' + y; };
   const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
-  const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
+  const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--p-burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
   // Each section's items in one shape: { id, title, who, topics, img, url, date }.
   const SECTIONS = {
     book: T => (T.BOOKS || []).map(b => ({ id: b.p, title: b.title, who: b.author || '', topics: b.cats || [], img: b.img, url: b.page, date: fmtDate(b.date), day: b.date, sec: 'book', cover: true })),
@@ -19,17 +19,17 @@ window.TawhedSuggest = (() => {
   };
   const style = document.createElement('style');
   style.textContent = `
-.sugg{background:#fff;border:.5px solid var(--line, #E7E0D0);border-radius:16px;overflow:hidden;margin-top:22px}
+.sugg{background:#fff;border:.5px solid var(--p-line, #E7E0D0);border-radius:16px;overflow:hidden;margin-top:22px}
 .sugg h2{display:flex;align-items:center;gap:8px;font-size:16px;margin:0;padding:12px 16px 0;color:var(--burgundy, #7A1F1F)}
 .sugg h2 i{color:var(--gold, #C9A24A)}
-.sg-tabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:.5px solid var(--line, #E7E0D0)}
+.sg-tabs{display:flex;gap:6px;padding:10px 16px;overflow-x:auto;scrollbar-width:none;border-bottom:.5px solid var(--p-line, #E7E0D0)}
 .sg-tabs::-webkit-scrollbar{display:none}
-.sg-tabs button{all:unset;cursor:pointer;white-space:nowrap;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:.5px solid var(--line, #E7E0D0);color:var(--ink-2,#4B5563)}
+.sg-tabs button{all:unset;cursor:pointer;white-space:nowrap;font-size:12.5px;font-weight:700;padding:5px 13px;border-radius:999px;border:.5px solid var(--p-line, #E7E0D0);color:var(--ink-2,#4B5563)}
 .sg-tabs button:hover{background:var(--burgundy, #7A1F1F);border-color:var(--burgundy, #7A1F1F);color:#fff}
 .sg-tabs button.on{background:var(--green, #1F6B45);border-color:var(--green, #1F6B45);color:#fff}
 .sg-tabs .n{font-weight:600;opacity:.75;margin-inline-start:4px;font-size:11px}
 .sg-list{max-height:min(460px,60vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(var(--burgundy-rgb, 122,31,31),.35) transparent}
-.sg-it{display:flex;gap:12px;align-items:center;padding:10px 16px;border-top:.5px solid var(--line, #E7E0D0);color:var(--ink,#1F2328)}
+.sg-it{display:flex;gap:12px;align-items:center;padding:10px 16px;border-top:.5px solid var(--p-line, #E7E0D0);color:var(--ink,#1F2328)}
 .sg-it:first-child{border-top:0}
 .sg-it:hover{background:var(--cream-l, #FBF8F1)}
 .sg-it .cv{width:46px;aspect-ratio:3/4;border-radius:6px;flex:none;background:center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:rgba(var(--gold-t-rgb, 233,217,166),.9);font-size:16px}

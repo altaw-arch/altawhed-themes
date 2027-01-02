@@ -23,17 +23,17 @@ get_header();
 .sgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px}
 @media(max-width:560px){.sgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
 .scard{background:#fff;border:.5px solid var(--line);border-radius:16px;padding:18px 12px 14px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px;transition:border-color .15s,transform .15s,box-shadow .15s}
-.scard:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 22px rgba(59,15,15,.10)}
-.scard .ph{width:86px;height:86px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:22px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 2px var(--gold)}
+.scard:hover{border-color:var(--gold);transform:translateY(-3px);box-shadow:0 10px 22px rgba(var(--deep-rgb, 59,15,15),.10)}
+.scard .ph{width:86px;height:86px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);font-size:22px;display:flex;align-items:center;justify-content:center;border:3px solid #fff;box-shadow:0 0 0 2px var(--gold)}
 .scard .nm{font-size:14.5px;font-weight:700;line-height:1.5;margin-top:6px}
 .scard .st{font-size:12px;color:var(--ink-2)}
 .scard .go{margin-top:6px;font-size:12px;font-weight:700;color:var(--burgundy);display:inline-flex;align-items:center;gap:4px}
 /* Audio rows */
 .tracks{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
-.tr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid #EFE9DC;transition:background .15s}
+.tr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid var(--p-sand, #EFE9DC);transition:background .15s}
 .tr:last-child{border-bottom:0}
-.tr:hover{background:#FBF8F1}
-.tr.now{background:#F6EFDD}
+.tr:hover{background:var(--cream-l, #FBF8F1)}
+.tr.now{background:var(--p-sand, #F6EFDD)}
 .tr .num{width:24px;text-align:center;font-size:12px;color:var(--ink-2);flex:none}
 .tr .pb{width:40px;height:40px;border-radius:50%;border:0;background:var(--burgundy);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 .tr.now .pb{background:var(--gold);color:#1C1C1C}
@@ -42,7 +42,7 @@ get_header();
 .tr .who{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:2px;flex-wrap:wrap}
 .tr .who a.ser{font-size:11.5px;color:#fff;background:var(--green);padding:1px 9px;border-radius:20px}
 .tr .who a.ser:hover{background:var(--gold,#C9A24A);color:#2A1E05}.tr .who a.ser i{color:inherit}
-.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:#E9D9A6;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
+.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .tr .eq{display:none;align-items:flex-end;gap:2px;height:14px;margin-inline-start:4px}
 .tr.now.playing .eq{display:inline-flex}
 .tr .eq i{width:3px;background:var(--green);animation:eq .9s ease-in-out infinite}
@@ -57,12 +57,12 @@ get_header();
 .sercard{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .sercard:hover{border-color:var(--gold);transform:translateY(-2px)}
 .sercard .top{background:linear-gradient(0deg,rgba(20,6,6,.88) 0%,rgba(20,6,6,.35) 70%,rgba(20,6,6,.15) 100%),var(--img,#5A1414);background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
-.sercard .top i{position:absolute;top:12px;left:12px;font-size:22px;color:#E9C96A}
+.sercard .top i{position:absolute;top:12px;left:12px;font-size:22px;color:var(--gold-l, #E9C96A)}
 .sercard .top b{font-size:15.5px;line-height:1.55}
 .sercard .bot{padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
 .sercard .bot .play{margin-inline-start:auto;display:inline-flex;align-items:center;gap:5px;background:var(--burgundy);color:#fff;border-radius:20px;padding:4px 12px;font-weight:700;font-size:12px}
 .sercard:hover .bot .play{background:var(--green)}
-.sercard.empty-s .bot .play{background:#E7E0D0;color:var(--ink-2)}
+.sercard.empty-s .bot .play{background:var(--p-line, #E7E0D0);color:var(--ink-2)}
 /* Tabs (solid, light) */
 .tabs{display:flex;gap:6px;margin:6px 0 14px;border-bottom:.5px solid var(--line)}
 .tabs button{all:unset;cursor:pointer;padding:9px 14px;font-size:14px;font-weight:600;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-.5px}
@@ -82,13 +82,13 @@ get_header();
 .player-wrap{background:#000;aspect-ratio:16/9;position:relative}
 .player-wrap .plyr{--plyr-color-main:var(--gold);height:100%}
 .listen{padding:30px 20px;min-height:200px;display:flex;align-items:center;gap:18px;color:#fff;background:linear-gradient(270deg,rgba(20,6,6,.9) 0%,rgba(20,6,6,.72) 55%,rgba(20,6,6,.45) 100%),var(--img,#5A1414);background-size:cover;background-position:center}
-.listen .ph{width:92px;height:92px;border-radius:50%;flex:none;background:#3B0F0F;color:#E9D9A6;display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid rgba(255,255,255,.85)}
+.listen .ph{width:92px;height:92px;border-radius:50%;flex:none;background:var(--deep, #3B0F0F);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid rgba(255,255,255,.85)}
 .listen .lt{flex:1;min-width:0}
-.listen .lt small{color:#E9C96A;font-size:12.5px}
+.listen .lt small{color:var(--gold-l, #E9C96A);font-size:12.5px}
 .listen .lt b{display:block;font-size:20px;line-height:1.5;margin:2px 0}
-.listen .lt .sk-t,.listen .lt .sk-r{color:rgba(255,255,255,.75)}.listen .lt .sk-n{color:#E9C96A}
+.listen .lt .sk-t,.listen .lt .sk-r{color:rgba(255,255,255,.75)}.listen .lt .sk-n{color:var(--gold-l, #E9C96A)}
 .listen .big{width:62px;height:62px;border-radius:50%;border:0;background:var(--gold);color:#1C1C1C;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
-.listen .big:hover{background:#DDBB66}
+.listen .big:hover{background:var(--gold-l, #DDBB66)}
 @media(max-width:560px){.listen{padding:16px 14px;min-height:0;gap:12px;background:linear-gradient(rgba(20,6,6,.84),rgba(20,6,6,.84)),var(--img,#5A1414);background-size:cover;background-position:center}.listen .ph{width:58px;height:58px}.listen .lt b{font-size:16px}.listen .lt span{font-size:13px}.listen .big{width:48px;height:48px;font-size:20px}}
 .info{padding:14px 16px}
 .info h1{margin:0 0 6px;font-size:20px;line-height:1.5}
@@ -103,13 +103,13 @@ get_header();
    screen; the rest scrolls inside it. On a long lesson it stays in view while the page scrolls (sticky). */
 .plist{background:#fff;border:.5px solid var(--line);border-radius:16px;overflow:hidden;position:sticky;top:14px;display:flex;flex-direction:column;max-height:min(var(--stage-h,100vh),calc(100vh - 28px - var(--player-h,0px)))}
 @media(max-width:960px){.plist{position:static;max-height:70vh}}
-.plist .ph2{padding:12px 14px;background:#5A1414;color:#fff}
+.plist .ph2{padding:12px 14px;background:var(--p-burgundy-d, #5A1414);color:#fff}
 .plist .ph2 b{display:block;font-size:15px;line-height:1.5}
-.plist .ph2 small{font-size:12px;color:#E9C96A}
+.plist .ph2 small{font-size:12px;color:var(--gold-l, #E9C96A)}
 .plist ol{list-style:none;margin:0;padding:4px;flex:1;min-height:0;overflow:auto;scrollbar-width:thin}
 .plist li{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:10px;cursor:pointer;font-size:13.5px;line-height:1.5}
-.plist li:hover{background:#FBF6EA}
-.plist li.cur{background:#EAF3EE;color:var(--green);font-weight:700}
+.plist li:hover{background:var(--cream-l, #FBF6EA)}
+.plist li.cur{background:var(--green-t, #EAF3EE);color:var(--green);font-weight:700}
 .plist li .n{width:26px;height:26px;border-radius:50%;background:var(--sand);color:var(--ink-2);display:flex;align-items:center;justify-content:center;font-size:12px;flex:none}
 .plist li.cur .n{background:var(--green);color:#fff}
 /* Each lesson's duration (owner's request), numbers left to right, before the audio / video icons. */

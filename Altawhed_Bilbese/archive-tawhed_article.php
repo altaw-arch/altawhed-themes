@@ -21,7 +21,7 @@ get_header();
 .alist{display:block}
 .arow{display:block;padding:18px 20px;background:#fff;border:.5px solid var(--line);border-radius:14px;margin-bottom:12px;position:relative;overflow:hidden;transition:background .15s,border-color .15s}
 .arow:hover{border-color:var(--gold)}
-.arow:hover{background:#FBF8F1}
+.arow:hover{background:var(--cream-l, #FBF8F1)}
 .arow::before{content:"";position:absolute;inset-block:18px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--gold);opacity:0;transition:opacity .15s}
 .arow:hover::before{opacity:1}
 .arow .top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--ink-2)}
@@ -32,7 +32,7 @@ get_header();
 .arow .ex{margin:0;color:var(--ink-2);font-family:Amiri,serif;font-size:17px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .bot{display:flex;align-items:center;gap:8px 12px;margin-top:10px} /* the writer and «اقرأ المقال»: a line of their own, never over the excerpt */
 .arow .by{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
-.arow .by .av{width:30px;height:30px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.arow .by .av{width:30px;height:30px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);font-size:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .arow .by small{color:var(--ink-2)}
 .arow .go{margin-inline-start:auto;flex:none;color:var(--green);font-size:13px;font-weight:700;display:flex;align-items:center;gap:2px}
 .amore{display:block;margin:20px auto 0;font-family:Cairo;font-size:14px;font-weight:700;padding:9px 26px;border-radius:999px;border:.5px solid var(--line);background:#fff;color:var(--burgundy);cursor:pointer}

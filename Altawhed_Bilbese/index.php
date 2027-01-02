@@ -11,7 +11,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
 .gen-wrap{max-width:900px;margin:22px auto;padding:0 16px}
 .gen-wrap h1{font-size:24px;margin:0 0 14px}
 .gen-card{background:#fff;border:.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:10px;display:flex;gap:12px;align-items:center}
-.gen-card .th{width:110px;aspect-ratio:16/9;border-radius:10px;background:#3B0F0F center/cover;flex:none}
+.gen-card .th{width:110px;aspect-ratio:16/9;border-radius:10px;background:var(--deep, #3B0F0F) center/cover;flex:none}
 .gen-card b{display:block;font-size:15.5px;line-height:1.6}
 .gen-card small{color:var(--ink-2);font-size:12px}
 .gen-card:hover b{color:var(--burgundy)}
@@ -30,7 +30,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
 .lsp-f[hidden]{display:none}
 .lsp-f button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
 .lsp-f button i{font-size:16px;color:#8A6A1F} /* a darker gold: the site's gold on white was too faint for an icon */
-.lsp-f button span{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:#F1ECDF;color:var(--ink-2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.lsp-f button span{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--p-sand, #F1ECDF);color:var(--ink-2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
 .lsp-f button:hover{border-color:var(--gold)}
 .lsp-f button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .lsp-f button[aria-pressed="true"] i{color:#fff}.lsp-f button[aria-pressed="true"] span{background:rgba(0,0,0,.22);color:#fff}
@@ -38,16 +38,16 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
 .lsr{display:flex;align-items:center;gap:14px;background:#fff;border:.5px solid var(--line);border-radius:14px;padding:10px;transition:border-color .15s,box-shadow .15s}
 .lsr:hover{border-color:var(--gold);box-shadow:0 6px 16px rgba(0,0,0,.06)}
 .lsr:hover b{color:var(--burgundy)}
-.lsr-pic{flex:none;width:132px;aspect-ratio:16/9;border-radius:10px;background:#3B0F0F center/cover no-repeat}
+.lsr-pic{flex:none;width:132px;aspect-ratio:16/9;border-radius:10px;background:var(--deep, #3B0F0F) center/cover no-repeat}
 .lsr-pic.round{width:64px;aspect-ratio:1;border-radius:50%;margin-inline:34px}
-.lsr-pic.none{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#7A1F1F,#2A0A0A);color:#E9C96A;font-size:30px}
+.lsr-pic.none{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,var(--burgundy, #7A1F1F),var(--deep-2, #2A0A0A));color:var(--gold-l, #E9C96A);font-size:30px}
 .lsr-tx{min-width:0;flex:1;display:grid;gap:6px}
 .lsr-tx b{font-size:15.5px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .lsr-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12.5px;color:var(--ink-2)}
 .lsr-m > span{display:inline-flex;align-items:center;gap:5px}
 .lsr-m i{font-size:15px;color:var(--gold)}
-.lsr-k{background:#F6F1E6;border-radius:12px;padding:2px 10px;color:var(--ink);font-weight:600}
-.lsr-av{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;background:#3B0F0F;color:#E9D9A6;font-size:9px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold)}
+.lsr-k{background:var(--p-sand, #F6F1E6);border-radius:12px;padding:2px 10px;color:var(--ink);font-weight:600}
+.lsr-av{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;background:var(--deep, #3B0F0F);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold)}
 .lsr-av img{width:100%;height:100%;object-fit:cover}
 .lsr-more{display:block;margin:14px auto 0;height:42px;padding:0 24px;border-radius:12px;border:1px solid var(--line);background:#fff;font:700 14px Cairo,sans-serif;color:var(--ink);cursor:pointer}
 .lsr-more:hover{border-color:var(--gold)}

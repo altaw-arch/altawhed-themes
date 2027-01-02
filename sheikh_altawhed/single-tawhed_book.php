@@ -57,7 +57,7 @@ button{font-family:inherit}
 .cover{container-type:inline-size;aspect-ratio:3/4.2;border-radius:6px 10px 10px 6px;position:relative;overflow:hidden;box-shadow:0 10px 24px rgba(var(--deep-rgb, 59,15,15),.25),inset 6px 0 0 rgba(0,0,0,.18)}
 .cover.gen{background:
   radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(var(--gold-rgb, 201,162,74),.10) 47% 49%,transparent 50%) 0 0/46px 46px,
-  linear-gradient(160deg,var(--burgundy, #7A1F1F) 0%,var(--burgundy-d, #4A1212) 100%);
+  linear-gradient(160deg,var(--burgundy, #7A1F1F) 0%,var(--p-burgundy-d, #4A1212) 100%);
   display:flex;flex-direction:column;align-items:center;justify-content:center;padding:0;color:var(--gold-t, #F3E6C4)}
 .cover.img>*,.cover.gen.img::before,.cover.gen.img::after{display:none}
 .cover.gen::before{content:"";position:absolute;inset:3.7cqw;border:1.5px solid var(--gold);border-radius:4px}
@@ -88,7 +88,7 @@ button{font-family:inherit}
 .btn-share{width:100%;background:#fff;color:var(--green);border:1px solid var(--green);font-weight:700}
 /* .acts: above ui.css's shared hover (burgundy background), which left burgundy text on a burgundy button. */
 .acts .btn-share:hover{background:var(--green);border-color:var(--green);color:#fff}
-.share{display:flex;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:.5px solid var(--sand, #EFE9DC)}
+.share{display:flex;justify-content:center;gap:8px;margin-top:14px;padding-top:12px;border-top:.5px solid var(--p-sand, #EFE9DC)}
 @media(max-width:860px){.share{justify-content:flex-start}}
 .share a,.share button{width:34px;height:34px;border-radius:50%;border:.5px solid var(--line);background:#fff;display:inline-flex;align-items:center;justify-content:center;color:var(--ink-2);cursor:pointer;font-size:15px;transition:all .15s}
 .share a:hover,.share button:hover{color:#fff;background:var(--green);border-color:var(--green)}
@@ -96,14 +96,14 @@ button{font-family:inherit}
 /* Details */
 .details{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 24px}
 @media(max-width:560px){.details{grid-template-columns:1fr}}
-.dr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:.5px solid var(--sand, #EFE9DC);font-size:13.5px}
+.dr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:.5px solid var(--p-sand, #EFE9DC);font-size:13.5px}
 .dr i{color:var(--green);font-size:17px}
 .dr span{color:var(--ink-2)}
 .dr b{margin-inline-start:auto;font-weight:600}
 .dr b a{color:var(--burgundy)}
 .tags{display:flex;gap:6px;flex-wrap:wrap}
 .tag{font-size:12px;background:var(--sand);padding:3px 10px;border-radius:20px;color:var(--ink-2)}
-.tag:hover{background:var(--line, #E9E0C9);color:var(--burgundy)}
+.tag:hover{background:var(--p-line, #E9E0C9);color:var(--burgundy)}
 .about{font-size:15px;line-height:2;margin:0}
 
 /* Files */
@@ -129,7 +129,7 @@ button{font-family:inherit}
 /* Reader (PDF.js) */
 .reader{position:fixed;inset:0;background:#2B2626;z-index:50;display:none;flex-direction:column}
 .reader.open{display:flex}
-.rbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--burgundy-d, #5A1414);color:var(--gold-t, #F3E6C4);flex-wrap:wrap;border-bottom:2px solid var(--gold)}
+.rbar{display:flex;align-items:center;gap:6px;padding:8px 12px;background:var(--p-burgundy-d, #5A1414);color:var(--gold-t, #F3E6C4);flex-wrap:wrap;border-bottom:2px solid var(--gold)}
 .rbar .rt{flex:1;min-width:120px;font-size:15px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .rgrp{display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.08);border-radius:10px;padding:3px}
 .rbtn{background:transparent;border:0;color:#fff;border-radius:8px;min-width:32px;height:32px;padding:0 8px;cursor:pointer;font-size:13px;display:inline-flex;gap:5px;align-items:center;justify-content:center}
@@ -168,7 +168,7 @@ button{font-family:inherit}
 .ft{background:linear-gradient(230deg,var(--ft-a, #8B0000) 0%,var(--ft-b, #007F29) 100%);padding:9px 18px;display:flex;gap:16px;justify-content:center}
 .ft a{color:#fff;font-size:17px;transition:opacity .15s}
 .ft a:hover{opacity:.85}
-.copy{background:#000;color:var(--line, #E9E4D6);text-align:center;font-size:12px;padding:7px 18px}
+.copy{background:#000;color:var(--p-line, #E9E4D6);text-align:center;font-size:12px;padding:7px 18px}
 </style>
 <?php get_template_part( 'parts/book' ); ?>
 <?php

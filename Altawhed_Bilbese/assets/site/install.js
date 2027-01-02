@@ -107,7 +107,7 @@
     -webkit-backdrop-filter:blur(16px) saturate(1.4);backdrop-filter:blur(16px) saturate(1.4);
     border:1px solid rgba(255,255,255,.18);box-shadow:inset 0 1px 0 rgba(255,255,255,.14),0 12px 30px rgba(0,0,0,.28);color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.35);font:600 14px/1.5 Cairo,sans-serif;white-space:nowrap;
     /* Opens from its middle out to its edges, slowly (owner's request): a thin gold line first, then the whole window. */
-    clip-path:inset(0 50% 0 50% round 18px);border-color:#E9C96A;
+    clip-path:inset(0 50% 0 50% round 18px);border-color:var(--gold-l, #E9C96A);
     transition:clip-path 1.1s cubic-bezier(.25,.8,.25,1),border-color .6s ease .7s}
   .tw-inst.on{clip-path:inset(0 0 0 0 round 18px);border-color:rgba(255,255,255,.18)}
   /* Once open, no clip at all (owner saw rough edges): the clip cut the outer shadow and roughened the rounded rim. */
@@ -119,7 +119,7 @@
   .tw-inst span{overflow:hidden;text-overflow:ellipsis}
   .tw-inst button,.tw-inst a.tw-go{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;transition:background .15s,color .15s,transform .15s}
   .tw-inst button:focus-visible,.tw-inst a:focus-visible{outline:2px solid #fff;outline-offset:2px}
-  .tw-inst .tw-go,.tw-inst a.tw-go{width:36px;height:36px;background:#C9A24A;color:#1C1C1C;font-size:19px;text-shadow:none}
+  .tw-inst .tw-go,.tw-inst a.tw-go{width:36px;height:36px;background:var(--gold, #C9A24A);color:#1C1C1C;font-size:19px;text-shadow:none}
   .tw-inst .tw-go:hover,.tw-inst .tw-go:focus-visible,.tw-inst a.tw-go:hover,.tw-inst a.tw-go:focus-visible{background:#fff;color:#1C1C1C;transform:scale(1.06)} /* white on hover (owner's choice, 10 Dec 2026) */
   .tw-inst .tw-x{width:26px;height:26px;color:rgba(255,255,255,.8);font-size:16px}
   .tw-inst .tw-x:hover,.tw-inst .tw-x:focus-visible{background:rgba(255,255,255,.12);color:#fff}
@@ -136,14 +136,14 @@
   /* A suggestion: picture, why it is suggested, title. */
   .tw-inst.tw-sug{width:min(420px,calc(100vw - 24px))} /* its own width: the title is not cut down to a few letters */
   .tw-inst a.tw-sg,.tw-inst button.tw-sg{all:unset;cursor:pointer;display:flex;align-items:center;gap:10px;min-width:0;flex:1}
-  .tw-inst .tw-th{width:52px;height:34px;border-radius:7px;flex:none;background:#3B0F0F center/cover no-repeat;position:relative}
+  .tw-inst .tw-th{width:52px;height:34px;border-radius:7px;flex:none;background:var(--deep, #3B0F0F) center/cover no-repeat;position:relative}
   .tw-inst .tw-th i{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:15px;color:#fff;background:rgba(0,0,0,.25);border-radius:inherit}
   .tw-inst .tw-tx{display:grid;min-width:0;line-height:1.35}
-  .tw-inst .tw-why{font-size:11px;color:#F0D27A;font-weight:600}
+  .tw-inst .tw-why{font-size:11px;color:var(--gold-l, #F0D27A);font-weight:600}
   .tw-inst .tw-tt{font-size:13.5px;overflow:hidden;text-overflow:ellipsis}
   .tw-inst-tip{position:fixed;z-index:996;left:50%;bottom:calc(78px + var(--player-h,0px) + var(--page-pad,0px) + env(safe-area-inset-bottom,0px));transform:translateX(-50%);width:min(340px,calc(100vw - 24px));padding:14px 16px;border-radius:14px;background:#fff;color:#1F2328;
     box-shadow:0 14px 34px rgba(0,0,0,.25);font:500 14px/1.9 Cairo,sans-serif;text-align:center}
-  .tw-inst-tip b{color:#7A1F1F}.tw-inst-tip i{color:#1F6B45;font-size:18px;vertical-align:-3px}
+  .tw-inst-tip b{color:var(--burgundy, #7A1F1F)}.tw-inst-tip i{color:var(--green, #1F6B45);font-size:18px;vertical-align:-3px}
   @media (prefers-color-scheme: dark){.tw-inst-tip{background:#221B1A;color:#EDE6DA}.tw-inst-tip b{color:#E9C96A}}
   /* A phone: the window takes the screen's width, so it sits above the round buttons at the bottom left (back to top, search). */
   @media(max-width:600px){.tw-inst{bottom:calc(118px + var(--player-h,0px) + var(--page-pad,0px) + env(safe-area-inset-bottom,0px))}.tw-inst-tip{bottom:calc(178px + var(--player-h,0px) + var(--page-pad,0px) + env(safe-area-inset-bottom,0px))}}

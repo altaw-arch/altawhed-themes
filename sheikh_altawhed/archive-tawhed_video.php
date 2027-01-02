@@ -27,7 +27,7 @@ get_header();
 .side-box{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
 .side-box h3{margin:0;padding:12px 14px;font-size:15px;color:var(--burgundy);border-bottom:.5px solid var(--line);display:flex;align-items:center;gap:8px}
 .side-box h3 i{color:var(--gold);font-size:18px}
-.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;font-size:13.5px;cursor:pointer;border-bottom:.5px solid var(--sand, #EFE9DC)}
+.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;font-size:13.5px;cursor:pointer;border-bottom:.5px solid var(--p-sand, #EFE9DC)}
 .flist button:last-child{border-bottom:0}
 .flist button:hover{background:var(--cream-l, #FBF8F1)}
 .flist button.on{background:var(--green);color:#fff}

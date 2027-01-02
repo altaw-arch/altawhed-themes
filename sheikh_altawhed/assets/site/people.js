@@ -15,7 +15,7 @@ window.TawhedPeople = (() => {
 .prow{display:flex;gap:10px;overflow-x:auto;scrollbar-width:none;padding:2px 2px 6px;cursor:grab;scroll-behavior:smooth;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
 .prow::-webkit-scrollbar{display:none}
 .prow.drag{cursor:grabbing;scroll-behavior:auto;user-select:none}
-.pc{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:10px;width:250px;height:94px;padding:12px 12px;padding-inline-end:14px;background:#fff;border:.5px solid var(--line, #E7E0D0);border-radius:14px;transition:border-color .15s,background .15s}
+.pc{all:unset;box-sizing:border-box;cursor:pointer;flex:none;display:flex;align-items:center;gap:10px;width:250px;height:94px;padding:12px 12px;padding-inline-end:14px;background:#fff;border:.5px solid var(--p-line, #E7E0D0);border-radius:14px;transition:border-color .15s,background .15s}
 .pc:hover{border-color:var(--gold, #C9A24A)}
 .pc.on{border-color:var(--green, #1F6B45);background:var(--green-t, #EEF6F0)}
 .pc .ph{width:52px;height:52px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:15px;flex:none;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--gold, #C9A24A);overflow:hidden}

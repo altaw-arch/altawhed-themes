@@ -61,7 +61,7 @@ const arCount = (n, [one, two, few, many]) => n === 1 ? one : n === 2 ? two : (n
 const fmtDate = d => { if (!d || !/^\d{4}-/.test(d)) return d || ''; const [y, m, day] = d.split('-').map(Number); return day + '/\u200F' + m + '/\u200F' + y; };
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const T = window.TawhedSiteData || {}, U = window.TAWHED_URLS || {}, S = TawhedSheikhs, $ = id => document.getElementById(id);
-const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
+const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--p-burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
 const BOOKS = (T.BOOKS || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 const ARTS = (T.ARTICLES || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 

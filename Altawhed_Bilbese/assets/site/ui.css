@@ -6,33 +6,33 @@
 
 a, button, .btn, .sbtn, [role="button"] { transition: background-color .15s, color .15s, border-color .15s, filter .15s; }
 
-:focus-visible { outline: 2px solid #C9A24A; outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--gold, #C9A24A); outline-offset: 2px; }
 
 /* Dark burgundy buttons -> green */
 .btn-primary:hover, .tr .pb:hover, .qcard .cat:hover, .head .cat:hover,
-.file .n:hover { background: #1F6B45; color: #fff; }
+.file .n:hover { background: var(--green, #1F6B45); color: #fff; }
 
 /* Dark green buttons -> burgundy */
-.sbtn.d:hover, .chips button.on:hover, .flist button.on:hover { background: #7A1F1F; border-color: #7A1F1F; color: #fff; }
+.sbtn.d:hover, .chips button.on:hover, .flist button.on:hover { background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff; }
 
 /* Gold buttons -> lighter gold, dark text */
 .btn-gold:hover, .search button:hover, .ask a:hover,
-.resume-pill:hover, .rbtn.close:hover { background: #DDBB66; color: #1C1C1C; filter: none; }
+.resume-pill:hover, .rbtn.close:hover { background: var(--gold-l, #DDBB66); color: #1C1C1C; filter: none; }
 
 /* Light / outline buttons -> burgundy with white text */
 .btn-line:hover, .btn-ghost:hover, .btn-share:hover, .sbtn.r:hover,
 .filters button:not(.on):hover, .helpful button:hover, .chips button:not(.on):hover,
 .tag:hover, .side .chip:hover, .chip:hover, .tsh-x:hover {
-  background: #7A1F1F; border-color: #7A1F1F; color: #fff;
+  background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff;
 }
 .chips button:not(.on):hover .sk-t, .chips button:not(.on):hover .sk-n, .chips button:not(.on):hover .sk-r { color: #fff; }
 
 /* Copy-link button in the share sheet */
-.tsh-copy button:hover { background: #1F6B45; }
+.tsh-copy button:hover { background: var(--green, #1F6B45); }
 
 /* Cards and rows: a light tint, text stays dark */
-.nextprev a:hover { background: #FBF6EA; }
-.lsearch:focus-within, .csearch input:focus { border-color: #C9A24A; }
+.nextprev a:hover { background: var(--cream-l, #FBF6EA); }
+.lsearch:focus-within, .csearch input:focus { border-color: var(--gold, #C9A24A); }
 
 /* Audio bar (dark background): lighter translucent fills, text stays white */
 .tap .tap-sp:hover { background: rgba(255, 255, 255, .24); }
@@ -70,8 +70,8 @@ body:has(#reader.open) .hdr.stuck .nav-go { display: none; }
 @media (prefers-reduced-motion: reduce) { .hdr.stuck .nav-go { animation: none; } }
 @media print { .nav-go { display: none; } .hdr .nav .nav-in { -webkit-mask: none !important; mask: none !important; } }
 .ft a.ft-about { font-size: 14px; font-weight: 600; display: inline-flex; align-items: center; gap: 6px; margin-inline-end: auto; color: #fff; }
-.ft a.ft-about i { font-size: 18px; color: #E9C96A; }
-.ft a.ft-about:hover { opacity: 1; color: #E9C96A; }
+.ft a.ft-about i { font-size: 18px; color: var(--gold-l, #E9C96A); }
+.ft a.ft-about:hover { opacity: 1; color: var(--gold-l, #E9C96A); }
 
 /* Header on phones: the search box stays beside the site name on one row. */
 @media (max-width: 620px) {
@@ -87,7 +87,7 @@ body:has(#reader.open) .hdr.stuck .nav-go { display: none; }
 
 /* Play / pause on gold buttons: white icon; hover keeps it white on a deeper gold. */
 .tap .tap-pp, .tr.now .pb, .listen .big, .plyr__control--overlaid { color: #fff !important; }
-.tap .tap-pp:hover, .tr.now .pb:hover, .listen .big:hover { background: #B18A33 !important; color: #fff !important; }
+.tap .tap-pp:hover, .tr.now .pb:hover, .listen .big:hover { background: var(--gold-d, #B18A33) !important; color: #fff !important; }
 
 /* Video cards: hollow white play mark, darker veil on hover, corners stay as they are. */
 .vc .th{transition:none !important}
@@ -124,7 +124,7 @@ body:has(#reader.open) .hdr.stuck .nav-go { display: none; }
 .vc .th .play span > *, .tap .tap-pp > *, .listen .big > *, .plyr__control--overlaid > *, .tr .pb > *, .mz .mz-pp > * { visibility: hidden; }
 .vc .th .play span, .tap .tap-pp, .listen .big, .plyr__control--overlaid { background: #fff !important; }
 /* The white play button turns gold on hover (on its dark background), in both modes. */
-.tap .tap-pp:hover, .listen .big:hover { background: #E9C96A !important; }
+.tap .tap-pp:hover, .listen .big:hover { background: var(--gold-l, #E9C96A) !important; }
 /* On a video's picture the play button stays white, also on hover. */
 .vc:hover .th .play span, .plyr__control--overlaid:hover { background: #fff !important; }
 /* One size in every player (videos, series, uploaded files), whatever order the player's own styles load in. */
@@ -133,11 +133,11 @@ body:has(#reader.open) .hdr.stuck .nav-go { display: none; }
 .tr .pb, .mz .mz-pp { background: var(--burgundy, #7A1F1F) !important; }
 .tr.now .pb, .tr .pb:hover, .mz .mz-pp:hover, .mz .mz-pp:has(.ti-player-pause) { background: var(--green, #1F6B45) !important; }
 /* On a light background (the lists, light mode) the play button turns green on hover. */
-.tr.now .pb:hover { background: #174F34 !important; }
+.tr.now .pb:hover { background: var(--green-d, #174F34) !important; }
 
 /* Home swipe arrows: white circle, burgundy chevron; on hover burgundy with a white chevron. */
-.vnext { background: #fff !important; color: #7A1F1F !important; box-shadow: 0 3px 12px rgba(0,0,0,.25) !important; }
-.vnext:hover { background: #7A1F1F !important; color: #fff !important; }
+.vnext { background: #fff !important; color: var(--burgundy, #7A1F1F) !important; box-shadow: 0 3px 12px rgba(0,0,0,.25) !important; }
+.vnext:hover { background: var(--burgundy, #7A1F1F) !important; color: #fff !important; }
 
 /* A sheikh's photo always stays beside his name, never below it: the row does not wrap and the photo does not shrink;
    on narrow screens the name gets a little smaller instead. */
@@ -212,12 +212,12 @@ main.watch h1#title, .stage .info h1, .bhead .btitle{font-size:24px;font-weight:
 .rec-t small { color: var(--ink-2, #4B5563); font-size: 12.5px; display: inline-flex; align-items: center; gap: 4px; }
 .rec-dl { flex: none; width: 40px; height: 40px; border-radius: 50%; border: .5px solid var(--line, #E7E0D0); background: #fff; color: var(--ink-2, #4B5563); display: inline-flex; align-items: center; justify-content: center; font-size: 18px; }
 .rec-dl:hover { background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff; }
-.qcard .meta .rec { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px; border-radius: 999px; background: #EAF3EE; color: var(--green, #1F6B45); font-size: 12px; font-weight: 700; }
+.qcard .meta .rec { display: inline-flex; align-items: center; gap: 4px; padding: 1px 10px; border-radius: 999px; background: var(--green-t, #EAF3EE); color: var(--green, #1F6B45); font-size: 12px; font-weight: 700; }
 /* Book and issue cards on hover: they stay in place, with a gold outline of a whole pixel that cannot vanish. */
-.bc:hover{transform:none!important;border-color:var(--gold,#C9A24A)!important;box-shadow:0 0 0 1px var(--gold,#C9A24A),0 8px 20px rgba(122,31,31,.08)}
+.bc:hover{transform:none!important;border-color:var(--gold, #C9A24A)!important;box-shadow:0 0 0 1px var(--gold, #C9A24A),0 8px 20px rgba(var(--burgundy-rgb, 122,31,31),.08)}
 /* «كل مواد الشيخ» beside a sheikh's name on an item's page (books, consultations, articles, series; videos have their own). */
-.all-sk{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:999px;border:.5px solid var(--line,#E7E0D0);background:#fff;color:var(--burgundy,#7A1F1F);font:700 12.5px Cairo,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle}
-.all-sk:hover{background:var(--burgundy,#7A1F1F);border-color:var(--burgundy,#7A1F1F);color:#fff}
+.all-sk{display:inline-flex;align-items:center;gap:4px;padding:3px 12px;border-radius:999px;border:.5px solid var(--p-line, #E7E0D0);background:#fff;color:var(--burgundy, #7A1F1F);font:700 12.5px Cairo,sans-serif;text-decoration:none;white-space:nowrap;vertical-align:middle}
+.all-sk:hover{background:var(--burgundy, #7A1F1F);border-color:var(--burgundy, #7A1F1F);color:#fff}
 .all-sk i{font-size:15px}
 /* The icon follows the button's text in both modes and on hover (the info line's rule made it green on any background). */
 .all-sk i,.meta .all-sk i,.info .meta .all-sk i{color:inherit}
@@ -225,10 +225,10 @@ main.watch h1#title, .stage .info h1, .bhead .btitle{font-size:24px;font-weight:
 /* Placeholders while the page's data loads (0.6.8): an empty list shows three soft cards with a slow shine, until the
    page is ready (header.php removes .tw-ld at DOMContentLoaded, after the data and the page's own script). */
 .tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{position:relative;min-height:220px;border-radius:16px;overflow:hidden;
-  background:linear-gradient(90deg,#EFE8D9 0 31.5%,transparent 0 34.25%,#EFE8D9 0 65.75%,transparent 0 68.5%,#EFE8D9 0) top/100% 200px no-repeat}
+  background:linear-gradient(90deg,var(--p-sand, #EFE8D9) 0 31.5%,transparent 0 34.25%,var(--p-sand, #EFE8D9) 0 65.75%,transparent 0 68.5%,var(--p-sand, #EFE8D9) 0) top/100% 200px no-repeat}
 .tw-ld #pane:empty::after,.tw-ld #list:empty::after,.tw-ld #grid:empty::after,.tw-ld #latest:empty::after,.tw-ld #cards:empty::after,.tw-ld #surahs:empty::after,.tw-ld #view:empty::after,.tw-ld #hVideos:empty::after,.tw-ld #hSeries:empty::after,.tw-ld #hBooks:empty::after,.tw-ld #hAudio:empty::after,.tw-ld #hRecit:empty::after,.tw-ld #hQa:empty::after,.tw-ld #hArts:empty::after,.tw-ld #hMag:empty::after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,transparent 30%,rgba(255,255,255,.55) 50%,transparent 70%);background-size:200% 100%;animation:twShine 1.4s linear infinite}
 @keyframes twShine{from{background-position:150% 0}to{background-position:-50% 0}}
-@media(max-width:700px){.tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{background:linear-gradient(#EFE8D9 0 0) top/100% 96px no-repeat,linear-gradient(#EFE8D9 0 0) 0 112px/100% 96px no-repeat}}
+@media(max-width:700px){.tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{background:linear-gradient(var(--p-sand, #EFE8D9) 0 0) top/100% 96px no-repeat,linear-gradient(var(--p-sand, #EFE8D9) 0 0) 0 112px/100% 96px no-repeat}}
 @media(prefers-reduced-motion:reduce){.tw-ld #pane:empty::after,.tw-ld #list:empty::after,.tw-ld #grid:empty::after,.tw-ld #latest:empty::after,.tw-ld #cards:empty::after,.tw-ld #surahs:empty::after,.tw-ld #view:empty::after,.tw-ld #hVideos:empty::after,.tw-ld #hSeries:empty::after,.tw-ld #hBooks:empty::after,.tw-ld #hAudio:empty::after,.tw-ld #hRecit:empty::after,.tw-ld #hQa:empty::after,.tw-ld #hArts:empty::after,.tw-ld #hMag:empty::after{animation:none}}
 
 /* Section titles: the icon as tall as the title's tall letters (ا ل) and centred on them, measured (9 Dec 2026): at

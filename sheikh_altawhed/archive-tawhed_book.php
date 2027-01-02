@@ -27,7 +27,7 @@ get_header();
 .side-box{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
 .side-box h3{margin:0;padding:12px 14px;font-size:15px;color:var(--burgundy);border-bottom:.5px solid var(--line);display:flex;align-items:center;gap:8px}
 .side-box h3 i{color:var(--gold);font-size:18px}
-.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;font-size:13.5px;cursor:pointer;border-bottom:.5px solid var(--sand, #EFE9DC)}
+.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;font-size:13.5px;cursor:pointer;border-bottom:.5px solid var(--p-sand, #EFE9DC)}
 .flist button:last-child{border-bottom:0}
 .flist button:hover{background:var(--cream-l, #FBF8F1)}
 .flist button.on{background:var(--green);color:#fff}
@@ -47,13 +47,13 @@ get_header();
 .cover .orn{color:var(--gold);font-size:6.7cqw;letter-spacing:1.5cqw;position:relative}
 .cover .ct{font-family:Amiri,serif;font-weight:700;font-size:11cqw;line-height:1.35;margin:3.7cqw 0;padding:0 10cqw;position:relative;color:#fff}
 .cover .ca{font-size:5cqw;padding:0 10cqw;position:relative}
-.cover.img{background-size:cover;background-position:center;background-color:var(--sand, #F1ECDF)}
+.cover.img{background-size:cover;background-position:center;background-color:var(--p-sand, #F1ECDF)}
 .cover.img::before,.cover.img::after{display:none}
 .cover .sk-t{color:rgba(var(--gold-t-rgb, 233,217,166),.75)}.cover .sk-n{color:var(--gold-t, #F3E6C4)}
 .bc h3{margin:10px 2px 2px;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .bc .who{font-size:12px;margin:0 2px;display:flex;align-items:center;gap:6px;min-height:22px}
 .bc .who.none{color:#A8A29A}
-.bc .acts{display:flex;align-items:center;gap:4px;margin-top:10px;padding-top:8px;border-top:.5px solid var(--sand, #EFE9DC)}
+.bc .acts{display:flex;align-items:center;gap:4px;margin-top:10px;padding-top:8px;border-top:.5px solid var(--p-sand, #EFE9DC)}
 .bc .acts a.det{flex:1;font-size:12.5px;font-weight:700;color:var(--burgundy);display:inline-flex;align-items:center;gap:4px}
 .bc .acts .ic{width:32px;height:32px;border-radius:50%;border:.5px solid var(--line);background:#fff;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
 .bc .acts .ic:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
@@ -83,7 +83,7 @@ const arCount = (n, [one, two, few, many]) => n === 1 ? one : n === 2 ? two : (n
 // Real books from the site's كتب section (titles, dates and PDF links as on altawhed.net).
 // The site gives an author for only two of them, so the rest show no author.
 const BOOKS = window.TawhedSiteData.BOOKS; // a category page chooses its category in the list below
-const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
+const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--p-burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').toLowerCase(); // «الايمان» finds «الإيمان»
 let who = 'all', q = '', sort = 'new', cat = window.TAWHED_CAT || 'all';

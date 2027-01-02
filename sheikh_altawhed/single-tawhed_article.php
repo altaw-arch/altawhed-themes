@@ -50,7 +50,7 @@ get_header();
 .art-head.has-pic .art-cat{align-self:flex-start;background:var(--green);border:0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .15s,color .15s}
 .art-head.has-pic .art-cat:hover,.art-head.has-pic .art-cat:focus-visible{background:var(--gold-l, #E9C96A);color:rgb(var(--night-rgb, 20,6,6))}
 .art-head.has-pic h1{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.art-head.has-pic .art-lede{color:var(--sand, #F1E9D2)}
+.art-head.has-pic .art-lede{color:var(--p-sand, #F1E9D2)}
 .art-head.has-pic .art-who{color:#fff}
 .art-head.has-pic .art-who small,.art-head.has-pic .art-date{color:rgba(255,255,255,.82)}
 .art-head.has-pic .art-date i{color:var(--gold-l, #E9C96A)}

@@ -16,7 +16,7 @@ $tawhed_kids   = get_pages( array( 'child_of' => $tawhed_id, 'parent' => $tawhed
 <style>
 .pg{max-width:900px}
 .pg-head{display:flex;align-items:flex-start;gap:14px;margin:4px 0 16px}
-.pg-head .ic{width:48px;height:48px;flex:none;border-radius:14px;background:var(--burgundy);color:#E9D9A6;display:flex;align-items:center;justify-content:center;font-size:24px}
+.pg-head .ic{width:48px;height:48px;flex:none;border-radius:14px;background:var(--burgundy);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:24px}
 .pg-head h1{margin:0;font-size:26px;line-height:1.5;color:var(--ink)}
 .pg-head small{display:block;color:var(--ink-2);font-size:12.5px;margin-top:2px}
 .pg-card{background:#fff;border:.5px solid var(--line);border-radius:16px;overflow:hidden}
@@ -34,13 +34,13 @@ $tawhed_kids   = get_pages( array( 'child_of' => $tawhed_id, 'parent' => $tawhed
 .pg-body ul,.pg-body ol{margin:0 0 1em;padding-inline-start:1.4em}
 .pg-body li{margin:.25em 0}
 .pg-body li::marker{color:var(--gold)}
-.pg-body blockquote{margin:1.2em 0;padding:12px 18px;border-inline-start:4px solid var(--gold);background:#FBF6EA;border-radius:0 12px 12px 0;font-family:Amiri,serif;font-size:18px}
+.pg-body blockquote{margin:1.2em 0;padding:12px 18px;border-inline-start:4px solid var(--gold);background:var(--cream-l, #FBF6EA);border-radius:0 12px 12px 0;font-family:Amiri,serif;font-size:18px}
 .pg-body img{max-width:100%;height:auto;border-radius:12px}
 .pg-body figure{margin:1.2em 0}
 .pg-body figcaption{font-size:13px;color:var(--ink-2);text-align:center}
 .pg-body table{width:100%;border-collapse:collapse;margin:1em 0;font-size:15px}
 .pg-body th,.pg-body td{border:.5px solid var(--line);padding:8px 10px;text-align:start}
-.pg-body th{background:#F6F2E8}
+.pg-body th{background:var(--p-sand, #F6F2E8)}
 .pg-body hr{border:0;border-top:1px solid var(--line);margin:1.6em 0}
 .pg-body iframe{max-width:100%;border:0;border-radius:12px}
 .pg-kids{margin-top:16px}

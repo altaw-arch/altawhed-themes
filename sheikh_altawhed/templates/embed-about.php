@@ -18,7 +18,7 @@ $tawhed_about = function_exists( 'tawhed_about_get' ) ? tawhed_about_get() : nul
 <link rel="stylesheet" href="<?php echo esc_url( TAWHED_URI . '/assets/site/about.css?ver=' . ( function_exists( 'tawhed_asset_ver' ) ? tawhed_asset_ver( 'assets/site/about.css' ) : TAWHED_VERSION ) ); ?>">
 <?php if ( function_exists( 'tawhed_palette_css' ) ) { echo '<style>' . tawhed_palette_css() . '</style>'; } // phpcs:ignore -- the site's colours (inc/palette.php) ?>
 <style>
-body{margin:0;font-family:Cairo,sans-serif;background:var(--cream, #FAF7F0);color:#1F2328;line-height:2;font-size:15.5px}
+body{margin:0;font-family:Cairo,sans-serif;background:var(--p-cream, #FAF7F0);color:#1F2328;line-height:2;font-size:15.5px}
 main{max-width:780px;margin:0 auto;padding:22px 20px 34px}
 img{max-width:100%;height:auto}
 a{color:var(--burgundy, #7A1F1F)}

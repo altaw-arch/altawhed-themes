@@ -17,7 +17,7 @@ get_header();
 .art-lede{font-family:Amiri,serif;font-size:19px;line-height:1.9;color:var(--ink-2);margin:0 0 12px}
 .art-by{display:flex;align-items:center;justify-content:space-between;gap:10px 22px;flex-wrap:wrap;margin-top:6px}
 .art-who{display:flex;align-items:center;gap:10px;color:var(--ink);text-align:start}
-.art-who .av{width:46px;height:46px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--gold);overflow:hidden}
+.art-who .av{width:46px;height:46px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:14px;flex:none;border:2px solid #fff;box-shadow:0 0 0 1.5px var(--gold);overflow:hidden}
 .art-who small{display:block;font-size:11px;color:var(--ink-2)}
 .art-who>span:last-child{font-size:15px;font-weight:700}
 .art-meta{display:flex;gap:14px;font-size:13px;color:var(--ink-2)}
@@ -36,25 +36,25 @@ get_header();
 /* With a picture (option د, the owner's choice): it is the darkened background of the head (category, title, writer,
    date), as the slider and the listening head do; the text over it is light and in the vertical middle (owner's
    request), on an even shade. The tools stay under it. */
-.art-head.has-pic .art-hi{position:relative;border-radius:16px;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:26px 28px;color:#fff;background:linear-gradient(rgba(20,6,6,.18),rgba(20,6,6,.18)),var(--img) center/cover no-repeat,#3B0F0F}
+.art-head.has-pic .art-hi{position:relative;border-radius:16px;overflow:hidden;min-height:250px;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;padding:26px 28px;color:#fff;background:linear-gradient(rgba(var(--night-rgb, 20,6,6),.18),rgba(var(--night-rgb, 20,6,6),.18)),var(--img) center/cover no-repeat,var(--deep, #3B0F0F)}
 /* Each text on the picture in its own see-through box, square-cornered and as long as the text (owner's request):
    a title of two lines gets a box per line (box-decoration-break). The picture shows everywhere else. */
 .art-head.has-pic .art-hbox{display:flex;flex-direction:column;align-items:flex-start;gap:8px;max-width:100%}
 .art-head.has-pic h1,.art-head.has-pic .art-lede{margin:0;line-height:1.9}
-.art-head.has-pic h1>span,.art-head.has-pic .art-lede>span{background:rgba(20,6,6,.88);padding:2px 12px;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none}
+.art-head.has-pic h1>span,.art-head.has-pic .art-lede>span{background:rgba(var(--night-rgb, 20,6,6),.88);padding:2px 12px;-webkit-box-decoration-break:clone;box-decoration-break:clone;text-shadow:none}
 .art-head.has-pic .art-by{margin:0}
 /* The writer's box holds his picture with his name and the date (owner's request). */
-.art-head.has-pic .art-who{background:rgba(20,6,6,.88);padding:8px 12px 8px 14px}
-.art-head.has-pic .art-who .av{box-shadow:0 0 0 1.5px #E9C96A}
+.art-head.has-pic .art-who{background:rgba(var(--night-rgb, 20,6,6),.88);padding:8px 12px 8px 14px}
+.art-head.has-pic .art-who .av{box-shadow:0 0 0 1.5px var(--gold-l, #E9C96A)}
 /* The category capsule in green (gold under the pointer), apart from the title's dark box (owner, 13 Dec 2026: the pale one vanished on a light picture). */
 .art-head.has-pic .art-cat{align-self:flex-start;background:var(--green);border:0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .15s,color .15s}
 .art-head.has-pic .art-cat:hover,.art-head.has-pic .art-cat:focus-visible{background:#E9C96A;color:#3B0F0F}
 .art-head.has-pic h1{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
-.art-head.has-pic .art-lede{color:#F1E9D2}
+.art-head.has-pic .art-lede{color:var(--p-sand, #F1E9D2)}
 .art-head.has-pic .art-who{color:#fff}
 .art-head.has-pic .art-who small,.art-head.has-pic .art-date{color:rgba(255,255,255,.82)}
-.art-head.has-pic .art-date i{color:#E9C96A}
-.art-head.has-pic .art-line>a,.art-head.has-pic .art-line .sk-n{color:#E9C96A}
+.art-head.has-pic .art-date i{color:var(--gold-l, #E9C96A)}
+.art-head.has-pic .art-line>a,.art-head.has-pic .art-line .sk-n{color:var(--gold-l, #E9C96A)}
 .art-head.has-pic .art-line .sk-t,.art-head.has-pic .art-line .sk-r{color:rgba(255,255,255,.8)}
 @media(max-width:620px){.art-head.has-pic .art-hi{min-height:220px;padding:16px 14px;border-radius:14px}}
 @media print{.art-head.has-pic .art-hi,.art-head.has-pic .art-hbox,.art-head.has-pic h1>span,.art-head.has-pic .art-who>span,.art-head.has-pic .art-cat{background:none;border:0;color:#000;padding:0;min-height:0}.art-head.has-pic .art-hi *{color:#000 !important;text-shadow:none}}
@@ -65,7 +65,7 @@ get_header();
 /* Headings inside the article stay well below its title (owner's request): about 23px against the title's 28. */
 .art-body h2{font-size:1.05em}.art-body h3{font-size:.98em}.art-body h4{font-size:.92em}
 .art-body a{color:var(--green);text-decoration:underline;text-underline-offset:3px}
-.art-body blockquote{margin:1.2em 0;padding:12px 18px;border-inline-start:4px solid var(--gold);background:#FBF6EA;border-radius:8px;font-size:1.04em}
+.art-body blockquote{margin:1.2em 0;padding:12px 18px;border-inline-start:4px solid var(--gold);background:var(--cream-l, #FBF6EA);border-radius:8px;font-size:1.04em}
 .art-body ul,.art-body ol{padding-inline-start:1.4em;margin:0 0 1.1em}
 .art-body img{max-width:100%;height:auto;border-radius:10px}
 /* Arabic has no italics: a browser slants the letters and they look broken. Emphasis stays upright, in colour. */
@@ -82,7 +82,7 @@ get_header();
 .art-att a i{color:var(--green);font-size:18px}
 .art-att a:hover{color:var(--burgundy)}
 .art-author{display:flex;align-items:center;gap:14px;margin:28px 0 0;padding:16px 18px;border-radius:16px;background:#fff;border:.5px solid var(--line)}
-.art-author .av{width:64px;height:64px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;border:3px solid #fff;box-shadow:0 0 0 2px var(--gold);overflow:hidden}
+.art-author .av{width:64px;height:64px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:18px;flex:none;border:3px solid #fff;box-shadow:0 0 0 2px var(--gold);overflow:hidden}
 .art-author>div{min-width:0;flex:1}
 .art-author small{display:block;font-size:12px;color:var(--ink-2)}
 .art-author b{display:block;font-size:17px;white-space:nowrap}
@@ -94,11 +94,11 @@ get_header();
 .art-list{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
 .art-list a{display:block;padding:12px 16px;border-top:.5px solid var(--line)}
 .art-list a:first-child{border-top:0}
-.art-list a:hover{background:#FBF8F1}
+.art-list a:hover{background:var(--cream-l, #FBF8F1)}
 .art-list b{display:block;font-size:15px;line-height:1.6;color:var(--ink)}
 .art-list a:hover b{color:var(--burgundy)}
 .art-list a>span{display:flex;align-items:center;gap:6px;margin-top:4px;font-size:12px;color:var(--ink-2);flex-wrap:nowrap}
-.art-list .mini{width:22px;height:22px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:9px;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
+.art-list .mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);font-size:9px;display:flex;align-items:center;justify-content:center;flex:none;overflow:hidden}
 .art-nav{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:22px 0 10px}
 .art-nav a{display:block;padding:12px 16px;border-radius:14px;background:#fff;border:.5px solid var(--line)}
 .art-nav a.nx{text-align:end}

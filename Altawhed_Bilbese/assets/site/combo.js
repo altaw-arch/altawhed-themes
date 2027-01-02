@@ -10,30 +10,30 @@ window.TawhedCombo = (() => {
   style.textContent = `
   .tcb{position:relative;font-family:Cairo,sans-serif;min-width:0}
   .tcb-btn{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;height:38px;padding:0 12px;width:100%;min-width:190px;
-    background:#fff;border:.5px solid #E7E0D0;border-radius:10px;cursor:pointer;font-size:13px;color:#1F2328;transition:background-color .15s,border-color .15s}
-  .tcb-btn:hover,.tcb.open .tcb-btn{border-color:#7A1F1F;background:#FBF6EA}
-  .tcb-btn:focus-visible{outline:2px solid #C9A24A;outline-offset:2px}
+    background:#fff;border:.5px solid var(--p-line, #E7E0D0);border-radius:10px;cursor:pointer;font-size:13px;color:#1F2328;transition:background-color .15s,border-color .15s}
+  .tcb-btn:hover,.tcb.open .tcb-btn{border-color:var(--burgundy, #7A1F1F);background:var(--cream-l, #FBF6EA)}
+  .tcb-btn:focus-visible{outline:2px solid var(--gold, #C9A24A);outline-offset:2px}
   .tcb-btn .lab{color:#4B5563;white-space:nowrap}
   .tcb-btn .val{flex:1;min-width:0;display:flex;align-items:center;gap:6px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tcb-btn .val>span:last-child{overflow:hidden;text-overflow:ellipsis}
-  .tcb-btn .chev{color:#7A1F1F;transition:transform .2s}
+  .tcb-btn .chev{color:var(--burgundy, #7A1F1F);transition:transform .2s}
   .tcb.open .tcb-btn .chev{transform:rotate(180deg)}
-  .tcb-pop{position:absolute;top:calc(100% + 6px);right:0;min-width:100%;width:max-content;max-width:min(340px,90vw);background:#fff;border:.5px solid #E7E0D0;
+  .tcb-pop{position:absolute;top:calc(100% + 6px);right:0;min-width:100%;width:max-content;max-width:min(340px,90vw);background:#fff;border:.5px solid var(--p-line, #E7E0D0);
     border-radius:12px;box-shadow:0 14px 34px rgba(31,35,40,.14);z-index:60;display:none;overflow:hidden}
   .tcb.open .tcb-pop{display:block}
-  .tcb-s{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:.5px solid #EFE9DC}
+  .tcb-s{display:flex;align-items:center;gap:6px;padding:8px 10px;border-bottom:.5px solid var(--p-sand, #EFE9DC)}
   .tcb-s i{color:#4B5563}
   .tcb-s input{all:unset;flex:1;font-size:13px;min-width:0}
   .tcb-ul{list-style:none;margin:0;padding:4px;max-height:280px;overflow:auto}
   .tcb-li{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;cursor:pointer;font-size:13.5px;color:#1F2328}
-  .tcb-li.act{background:#FBF6EA}
-  .tcb-li.sel{background:#EAF3EE;color:#1F6B45;font-weight:600}
-  .tcb-li.sel.act{background:#DCEDE3}
+  .tcb-li.act{background:var(--cream-l, #FBF6EA)}
+  .tcb-li.sel{background:var(--green-t, #EAF3EE);color:var(--green, #1F6B45);font-weight:600}
+  .tcb-li.sel.act{background:var(--green-t, #DCEDE3)}
   .tcb-li.dim{color:#A8A29A}
-  .tcb-li .n{margin-inline-start:auto;font-size:11.5px;padding:1px 8px;border-radius:20px;background:#F1ECDF;color:#4B5563;font-weight:400}
-  .tcb-li .ok{margin-inline-start:6px;color:#1F6B45;visibility:hidden}
+  .tcb-li .n{margin-inline-start:auto;font-size:11.5px;padding:1px 8px;border-radius:20px;background:var(--p-sand, #F1ECDF);color:#4B5563;font-weight:400}
+  .tcb-li .ok{margin-inline-start:6px;color:var(--green, #1F6B45);visibility:hidden}
   .tcb-li.sel .ok{visibility:visible}
-  .tcb-mini{width:22px;height:22px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid #C9A24A}
+  .tcb-mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold, #C9A24A)}
   .tcb-empty{padding:14px;text-align:center;color:#4B5563;font-size:13px}`;
   document.head.appendChild(style);
 
@@ -48,7 +48,7 @@ window.TawhedCombo = (() => {
     host.classList.add('tcb');
     host.innerHTML = `
       <button type="button" class="tcb-btn" aria-haspopup="listbox" aria-expanded="false">
-        ${o.icon ? `<i class="ti ${o.icon}" aria-hidden="true" style="color:#7A1F1F"></i>` : ''}
+        ${o.icon ? `<i class="ti ${o.icon}" aria-hidden="true" style="color:var(--burgundy, #7A1F1F)"></i>` : ''}
         ${o.label ? `<span class="lab">${o.label}:</span>` : ''}<span class="val"></span><i class="ti ti-chevron-down chev" aria-hidden="true"></i>
       </button>
       <div class="tcb-pop">

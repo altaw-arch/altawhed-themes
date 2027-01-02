@@ -92,7 +92,7 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
   <div class="layout">
     <aside class="card side">
       <!-- The item's own designed image; the decorated cover is only for items without one. -->
-      <div class="cover gen<?php echo $tawhed_img ? ' img' : ''; ?>"<?php echo $tawhed_img ? ' style="background:url(\'' . esc_url( $tawhed_img ) . '\') center/cover var(--sand, #F1ECDF)"' : ''; ?> aria-label="<?php echo esc_attr( 'غلاف ' . $tawhed_title ); ?>">
+      <div class="cover gen<?php echo $tawhed_img ? ' img' : ''; ?>"<?php echo $tawhed_img ? ' style="background:url(\'' . esc_url( $tawhed_img ) . '\') center/cover var(--p-sand, #F1ECDF)"' : ''; ?> aria-label="<?php echo esc_attr( 'غلاف ' . $tawhed_title ); ?>">
         <div class="orn">✦ ✦ ✦</div>
         <div class="ct"><?php echo esc_html( $tawhed_short ); ?></div>
         <?php if ( $tawhed_full || $tawhed_auth ) : ?><div class="ca"><?php echo $tawhed_author_html; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?></div><?php endif; ?>

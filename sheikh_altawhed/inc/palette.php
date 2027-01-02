@@ -168,13 +168,21 @@ function tawhed_palette_vars( $p = null ) {
 	return $vars;
 }
 
+/**
+ * Names of their own for four of them (--p-sand …): the shared stylesheets ask for these where موقع التوحيد keeps a fixed
+ * colour that is not its --sand, --line … (and its dark mode changes those); it does not set them, so its own colour stays.
+ */
+function tawhed_palette_alias() {
+	return '--p-sand:var(--sand);--p-line:var(--line);--p-cream:var(--cream);--p-burgundy-d:var(--burgundy-d);';
+}
+
 /** The variables as one CSS rule. */
 function tawhed_palette_css( $p = null ) {
 	$out = '';
 	foreach ( tawhed_palette_vars( $p ) as $k => $v ) {
 		$out .= "--{$k}:{$v};";
 	}
-	return ':root{' . $out . '}';
+	return ':root{' . $out . tawhed_palette_alias() . '}';
 }
 
 /** The colour of the phone's status bar in the installed app, and of the app's splash screen. */

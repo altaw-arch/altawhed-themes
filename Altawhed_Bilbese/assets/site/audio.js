@@ -102,29 +102,29 @@
   const style = document.createElement('style');
   style.textContent = `
   /* Translucent black that floats over the page, with the page blurred behind it. */
-  .tap{font-family:Cairo,sans-serif;color:#fff;background:rgba(14,10,10,.82);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
-    border-top:2px solid #C9A24A;display:none;align-items:center;gap:14px;padding:8px 16px;box-shadow:0 -6px 20px rgba(0,0,0,.18);
+  .tap{font-family:Cairo,sans-serif;color:#fff;background:rgba(var(--night-rgb, 14,10,10),.82);-webkit-backdrop-filter:blur(14px) saturate(1.2);backdrop-filter:blur(14px) saturate(1.2);
+    border-top:2px solid var(--gold, #C9A24A);display:none;align-items:center;gap:14px;padding:8px 16px;box-shadow:0 -6px 20px rgba(0,0,0,.18);
     position:fixed;right:0;left:0;bottom:0;z-index:80}
   .tap.show{display:flex}
   /* Anything the player hides stays hidden: «.tap button{display:inline-flex}» outweighed the hidden attribute, so the
      playlist button showed for a single lecture too (owner saw it); it is meant only for a series lesson or a recitation. */
   .tap [hidden]{display:none!important}
-  .tap .tap-av{width:44px;height:44px;border-radius:50%;flex:none;background:#3B0F0F;color:#E9D9A6;display:flex;align-items:center;justify-content:center;font-size:13px;border:1.5px solid #C9A24A}
+  .tap .tap-av{width:44px;height:44px;border-radius:50%;flex:none;background:var(--deep, #3B0F0F);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:13px;border:1.5px solid var(--gold, #C9A24A)}
   /* The title takes the room it needs where the screen allows (up to 40% of the bar), and is cut with «…» only when
      it does not fit (owner, 12 Dec 2026: before, it was cut at 260px however wide the screen); the controls keep 200px. */
   .tap .tap-info{min-width:0;flex:0 1 auto;max-width:40%}
   @media(min-width:701px){.tap.show .tap-mid{min-width:200px}}
   .tap .tap-t{font-size:14px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tap .tap-s{font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  .tap .sk-t,.tap .sk-r{color:rgba(255,255,255,.8)!important}.tap .sk-n{color:#E9C96A!important}
+  .tap .sk-t,.tap .sk-r{color:rgba(255,255,255,.8)!important}.tap .sk-n{color:var(--gold-l, #E9C96A)!important}
   .tap .tap-mid{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0}
   .tap .tap-ctl{display:flex;align-items:center;gap:10px}
   .tap button{border:0;background:none;color:#fff;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;font-family:inherit;padding:0}
   .tap .tap-sk{width:34px;height:34px;border-radius:50%;font-size:19px;opacity:.9}
   .tap .tap-sk:hover{background:rgba(255,255,255,.12)}
-  .tap .tap-pp{width:42px;height:42px;border-radius:50%;background:#C9A24A;color:#fff;font-size:20px}
+  .tap .tap-pp{width:42px;height:42px;border-radius:50%;background:var(--gold, #C9A24A);color:#fff;font-size:20px}
   .tap .tap-bar{display:flex;align-items:center;gap:8px;width:100%;max-width:560px;font-size:11px;color:rgba(255,255,255,.8)}
-  .tap input[type=range]{flex:1;height:4px;accent-color:#C9A24A;cursor:pointer}
+  .tap input[type=range]{flex:1;height:4px;accent-color:var(--gold, #C9A24A);cursor:pointer}
   .tap .tap-end{display:flex;align-items:center;gap:6px}
   .tap .tap-sp{font-size:12px;font-weight:700;min-width:40px;height:30px;border-radius:8px;background:rgba(255,255,255,.12)}
   .tap .tap-ic{width:34px;height:34px;border-radius:50%;font-size:18px}
@@ -154,7 +154,7 @@
   }
   /* Collapsed: one slim row with photo, title, play/pause and the arrow; a thin progress line on top. */
   .tap .tap-line{display:none;position:absolute;top:-2px;right:0;left:0;height:2px;background:rgba(255,255,255,.18)}
-  .tap .tap-line i{display:block;height:100%;width:0;background:#E9C96A}
+  .tap .tap-line i{display:block;height:100%;width:0;background:var(--gold-l, #E9C96A)}
   .tap.min .tap-line{display:block}
   .tap.min{padding-top:6px;padding-bottom:6px}
   .tap.min .tap-sk,.tap.min .tap-bar,.tap.min .tap-sp,.tap.min a.tap-dl{display:none}
@@ -165,9 +165,9 @@
     .tap.min{grid-template-columns:auto minmax(0,1fr) auto auto;grid-template-areas:"av info mid end"}
   }
   /* The reciter's playlist: his recitations in the order of the Mushaf, above the bar. */
-  .tap .tap-pl.on{background:rgba(201,162,74,.25);color:#E9C96A}
+  .tap .tap-pl.on{background:rgba(var(--gold-rgb, 201,162,74),.25);color:var(--gold-l, #E9C96A)}
   .tap-plb{position:absolute;bottom:calc(100% + 8px);inset-inline-end:12px;width:min(380px,calc(100vw - 24px));max-height:min(62vh,480px);display:flex;flex-direction:column;
-    background:rgba(14,10,10,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(201,162,74,.45);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.35);overflow:hidden}
+    background:rgba(var(--night-rgb, 14,10,10),.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(var(--gold-rgb, 201,162,74),.45);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.35);overflow:hidden}
   .tap-plb[hidden]{display:none}
   .tap-plb .h{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid rgba(255,255,255,.1)}
   .tap-plb .h b{flex:1;min-width:0;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -176,9 +176,9 @@
   .tap-plb ol{list-style:none;margin:0;padding:6px;overflow-y:auto;overscroll-behavior:contain}
   .tap-plb li button{width:100%;display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;text-align:start;font-size:13.5px;line-height:1.5;min-height:42px}
   .tap-plb li button:hover{background:rgba(255,255,255,.08)}
-  .tap-plb li.now button{background:rgba(201,162,74,.18);color:#E9C96A}
+  .tap-plb li.now button{background:rgba(var(--gold-rgb, 201,162,74),.18);color:var(--gold-l, #E9C96A)}
   .tap-plb .n{flex:none;min-width:32px;height:24px;padding:0 6px;border-radius:12px;background:rgba(255,255,255,.1);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
-  .tap-plb li.now .n{background:#C9A24A;color:#1C1C1C}
+  .tap-plb li.now .n{background:var(--gold, #C9A24A);color:#1C1C1C}
   .tap-plb .t{min-width:0;flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
   .tap-plb .rw{flex:none;font-size:11px;color:rgba(255,255,255,.65)}
   .tap-plb .d{flex:none;font-size:11px;color:rgba(255,255,255,.65)}
@@ -186,13 +186,13 @@
   /* The sheikh's name opens his page (owner's request). */
   .tap .tap-s a{color:inherit;text-decoration:none}
   .tap .tap-s a:hover .sk-n,.tap .tap-s a:focus-visible .sk-n{text-decoration:underline;text-underline-offset:3px}
-  .tap .tap-s a:focus-visible{outline:2px solid #C9A24A;outline-offset:2px;border-radius:4px}
+  .tap .tap-s a:focus-visible{outline:2px solid var(--gold, #C9A24A);outline-offset:2px;border-radius:4px}
   /* Volume (owner's request): the icon opens a column above it with a vertical slider, the level and a mute button. */
   .tap .tap-volw{position:relative;display:inline-flex}
   .tap .tap-volw[hidden]{display:none}
-  .tap .tap-vol.on{background:rgba(201,162,74,.25);color:#E9C96A}
+  .tap .tap-vol.on{background:rgba(var(--gold-rgb, 201,162,74),.25);color:var(--gold-l, #E9C96A)}
   .tap-volb{position:absolute;bottom:calc(100% + 12px);left:50%;transform:translateX(-50%);width:52px;padding:12px 0 8px;display:flex;flex-direction:column;align-items:center;gap:8px;
-    background:rgba(14,10,10,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(201,162,74,.45);border-radius:26px;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:2;
+    background:rgba(var(--night-rgb, 14,10,10),.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border:1px solid rgba(var(--gold-rgb, 201,162,74),.45);border-radius:26px;box-shadow:0 12px 30px rgba(0,0,0,.35);z-index:2;
     transform-origin:50% calc(100% + 12px);
     /* Closed (and while closing): small, low, see-through; it shrinks back into the button, quickly. */
     opacity:0;transform:translateX(-50%) translateY(10px) scale(.55,.25);transition:transform .18s cubic-bezier(.4,0,1,1),opacity .14s ease-in}
@@ -205,11 +205,11 @@
   .tap-volb.open > :nth-child(1){transition-delay:.08s}.tap-volb.open > :nth-child(2){transition-delay:.13s}.tap-volb.open > :nth-child(3){transition-delay:.18s}
   .tap .tap-vol i{transition:transform .2s}.tap .tap-vol.on i{transform:scale(1.12)}
   .tap-volb[hidden]{display:none}
-  .tap-volb input[type=range]{writing-mode:vertical-lr;direction:rtl;width:22px;height:120px;flex:none;margin:0;accent-color:#C9A24A;cursor:pointer}
+  .tap-volb input[type=range]{writing-mode:vertical-lr;direction:rtl;width:22px;height:120px;flex:none;margin:0;accent-color:var(--gold, #C9A24A);cursor:pointer}
   .tap-volb .tap-volp{font-size:11px;color:rgba(255,255,255,.8);direction:ltr;min-height:15px}
   .tap-volb button{width:34px;height:34px;border-radius:50%;font-size:17px}.tap-volb button:hover{background:rgba(255,255,255,.12)}
   /* Muted: the button shows the state (the muted speaker, lit), as the player's own button does (owner, 12 Dec 2026). */
-  .tap-volb button.off{background:rgba(201,162,74,.25);color:#E9C96A}
+  .tap-volb button.off{background:rgba(var(--gold-rgb, 201,162,74),.25);color:var(--gold-l, #E9C96A)}
   @media (hover: hover) and (pointer: fine){.tap-volb [data-a="mute"]{display:none}}
   @media(prefers-reduced-motion:reduce){.tap-volb,.tap-volb.open,.tap-volb > *,.tap-volb.open > *{transition:opacity .12s!important;transform:translateX(-50%)!important}.tap-volb > *,.tap-volb.open > *{transform:none!important}}`;
   document.head.appendChild(style);

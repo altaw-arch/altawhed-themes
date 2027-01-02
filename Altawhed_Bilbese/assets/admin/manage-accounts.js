@@ -76,7 +76,7 @@
 			q('[data-res]').textContent = 'جارٍ الاتصال…';
 			try {
 				const r = await api({ path: '/tawhed/v1/files/accounts/test', method: 'POST', data: { account: v }, headers: pass ? { 'X-Tawhed-Ftp-Pass': pass } : {} });
-				q('[data-res]').innerHTML = `<i class="ti ti-circle-check" style="color:#1F6B45"></i> يعمل: ${r.folders} مجلد و${r.files} ملف في المجلد الأول.`;
+				q('[data-res]').innerHTML = `<i class="ti ti-circle-check" style="color:var(--green, #1F6B45)"></i> يعمل: ${r.folders} مجلد و${r.files} ملف في المجلد الأول.`;
 			} catch (e) { q('[data-res]').innerHTML = `<span class="err">${esc(e.message || 'تعذّر')}</span>`; }
 			pass = ''; q('[data-test-pass]').value = '';
 		});

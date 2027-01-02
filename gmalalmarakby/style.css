@@ -32,7 +32,7 @@ Update URI: false
 *, *::before, *::after { box-sizing: border-box; }
 html { font-size: var(--gfs, 18px); -webkit-text-size-adjust: 100%; } /* --gfs: the visitor's size (أ− أ+), the inner pages follow it with --fz */
 body { margin: 0; background: var(--bg); -webkit-font-smoothing: antialiased; }
-.gm { --gold: #8f6a1f; --line: #ddd0b0; color: var(--text); font-family: var(--font-body); line-height: 1.85; font-size: 1rem; }
+.gm { --gold: #8f6a1f; --line: #ddd0b0; --p-line: #ddd0b0; color: var(--text); font-family: var(--font-body); line-height: 1.85; font-size: 1rem; }
 :where(.gm) :where(img, video, iframe, svg) { max-width: 100%; }
 :where(.gm) img { height: auto; display: block; }
 :where(.gm) a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: 3px; }

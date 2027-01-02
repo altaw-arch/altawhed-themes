@@ -30,7 +30,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
 .lsp-f[hidden]{display:none}
 .lsp-f button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
 .lsp-f button i{font-size:16px;color:var(--gold-d, #8A6A1F)} /* the darker gold: the gold on white was too faint for an icon */
-.lsp-f button span{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--sand, #F1ECDF);color:var(--ink-2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
+.lsp-f button span{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--p-sand, #F1ECDF);color:var(--ink-2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
 .lsp-f button:hover{border-color:var(--gold)}
 .lsp-f button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
 .lsp-f button[aria-pressed="true"] i{color:#fff}.lsp-f button[aria-pressed="true"] span{background:rgba(0,0,0,.22);color:#fff}
@@ -46,7 +46,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
 .lsr-m{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;font-size:12.5px;color:var(--ink-2)}
 .lsr-m > span{display:inline-flex;align-items:center;gap:5px}
 .lsr-m i{font-size:15px;color:var(--gold)}
-.lsr-k{background:var(--sand, #F6F1E6);border-radius:12px;padding:2px 10px;color:var(--ink);font-weight:600}
+.lsr-k{background:var(--p-sand, #F6F1E6);border-radius:12px;padding:2px 10px;color:var(--ink);font-weight:600}
 .lsr-av{width:22px;height:22px;border-radius:50%;overflow:hidden;flex:none;background:var(--deep, #3B0F0F);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;border:1px solid var(--gold)}
 .lsr-av img{width:100%;height:100%;object-fit:cover}
 .lsr-more{display:block;margin:14px auto 0;height:42px;padding:0 24px;border-radius:12px;border:1px solid var(--line);background:#fff;font:700 14px Cairo,sans-serif;color:var(--ink);cursor:pointer}

@@ -1,5 +1,5 @@
 /* «لوحة التوحيد»: the dashboard's own frame (inc/admin/shell.php). Menu on the right, our top bar, no WordPress toolbar. */
-body.tawhed-shell{--tsb-w:264px;--burgundy:#7A1F1F;--green:#1F6B45;--gold:#C9A24A;--ink:#1F2328;--ink-2:#5B6370;--line:#E6E0D3;background:var(--sand, #F5F2EB);font-family:Cairo,sans-serif}
+body.tawhed-shell{--tsb-w:264px;--burgundy:#7A1F1F;--green:#1F6B45;--gold:#C9A24A;--ink:#1F2328;--ink-2:#5B6370;--line:#E6E0D3;background:var(--p-sand, #F5F2EB);font-family:Cairo,sans-serif}
 html.wp-toolbar:has(body.tawhed-shell){padding-top:0!important}
 body.tawhed-shell .tsb-open{position:absolute!important;width:1px!important;height:1px!important;opacity:0!important;pointer-events:none;margin:0!important;display:block!important;top:0;right:0}
 body.tawhed-shell #wpadminbar,body.tawhed-shell #adminmenumain,body.tawhed-shell #screen-meta-links,body.tawhed-shell #wpfooter{display:none!important}
@@ -68,7 +68,7 @@ summary.tsb-g i{font-size:15px;opacity:.7;transform:rotate(90deg);transition:tra
 .ttb-menu-l{position:absolute;top:calc(100% + 6px);left:0;min-width:220px;background:#fff;border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 30px rgba(0,0,0,.12);padding:6px;display:grid;z-index:10}
 .ttb-menu-l a{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:8px;color:var(--ink);text-decoration:none;font-size:13.5px;font-weight:600}
 .ttb-menu-l a i{font-size:18px;color:var(--gold)}
-.ttb-menu-l a:hover{background:var(--sand, #F5F2EB);color:var(--burgundy)}
+.ttb-menu-l a:hover{background:var(--p-sand, #F5F2EB);color:var(--burgundy)}
 
 /* WordPress's own screens inside our frame: a softer look */
 body.tawhed-shell .wrap>h1,body.tawhed-shell .wrap h1.wp-heading-inline{font-family:Cairo,sans-serif;font-weight:700}
@@ -100,7 +100,7 @@ body.tawhed-shell .notice{border-radius:10px}
 .tdb-box h3{margin:0;display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);font:700 15px Cairo,sans-serif}
 .tdb-box h3 i{color:var(--gold);font-size:19px}
 .tdb-list{list-style:none;margin:0;padding:0}
-.tdb-list li{margin:0;border-top:1px solid var(--sand, #F0EBE0)}
+.tdb-list li{margin:0;border-top:1px solid var(--p-sand, #F0EBE0)}
 .tdb-list li:first-child{border-top:0}
 .tdb-list a{display:flex;align-items:center;gap:10px;padding:10px 16px;color:var(--ink);text-decoration:none}
 .tdb-list a:hover{background:var(--cream-l, #FBF8F1)}
@@ -108,7 +108,7 @@ body.tawhed-shell .notice{border-radius:10px}
 .tdb-list i{font-size:18px;color:var(--gold);flex:none}
 .tdb-list .t{flex:1;min-width:0;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tdb-list small{font-size:12px;color:var(--ink-2);white-space:nowrap}
-.tdb-st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--sand, #F1ECDF);color:var(--ink-2)}
+.tdb-st{font-size:11px;font-weight:700;padding:1px 8px;border-radius:20px;background:var(--p-sand, #F1ECDF);color:var(--ink-2)}
 .tdb-empty{padding:16px;color:var(--ink-2);margin:0}
 .tdb-quick{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px}
 .tdb-quick a{display:flex;align-items:center;gap:8px;padding:10px;border-radius:10px;border:1px solid var(--line);color:var(--ink);text-decoration:none;font-size:13px;font-weight:700}

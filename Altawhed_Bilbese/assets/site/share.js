@@ -10,21 +10,21 @@
 
   const style = document.createElement('style');
   style.textContent = `
-  .tsh-back{position:fixed;inset:0;background:rgba(20,8,8,.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
+  .tsh-back{position:fixed;inset:0;background:rgba(var(--night-rgb, 20,8,8),.55);z-index:90;display:none;align-items:center;justify-content:center;padding:16px}
   .tsh-back.open{display:flex}
-  .tsh{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:16px 16px 18px;font-family:Cairo,sans-serif;color:#1F2328;box-shadow:0 18px 40px rgba(0,0,0,.25);border-top:4px solid #C9A24A}
+  .tsh{background:#fff;border-radius:16px;width:100%;max-width:380px;padding:16px 16px 18px;font-family:Cairo,sans-serif;color:#1F2328;box-shadow:0 18px 40px rgba(0,0,0,.25);border-top:4px solid var(--gold, #C9A24A)}
   .tsh-h{display:flex;align-items:center;gap:8px;margin-bottom:4px}
-  .tsh-h b{flex:1;font-size:16px;color:#7A1F1F}
-  .tsh-x{border:0;background:#F1ECDF;width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;color:#4B5563;display:flex;align-items:center;justify-content:center}
+  .tsh-h b{flex:1;font-size:16px;color:var(--burgundy, #7A1F1F)}
+  .tsh-x{border:0;background:var(--p-sand, #F1ECDF);width:32px;height:32px;border-radius:50%;cursor:pointer;font-size:16px;color:#4B5563;display:flex;align-items:center;justify-content:center}
   .tsh-t{font-size:13px;color:#4B5563;margin:0 0 14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .tsh-g{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
   .tsh-g a,.tsh-g button{border:0;background:none;cursor:pointer;font-family:inherit;display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:#1F2328;text-decoration:none;padding:0}
   .tsh-g span{width:50px;height:50px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;transition:transform .15s}
   .tsh-g a:hover span,.tsh-g button:hover span{transform:scale(1.07)}
-  .tsh-copy{display:flex;margin-top:16px;border:.5px solid #E7E0D0;border-radius:10px;overflow:hidden}
-  .tsh-copy input{flex:1;min-width:0;border:0;padding:0 10px;font-size:12px;font-family:inherit;color:#4B5563;background:#FAF7F0;direction:ltr;outline:none}
-  .tsh-copy button{border:0;background:#7A1F1F;color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:5px}
-  .tsh-copy button.done{background:#1F6B45}
+  .tsh-copy{display:flex;margin-top:16px;border:.5px solid var(--p-line, #E7E0D0);border-radius:10px;overflow:hidden}
+  .tsh-copy input{flex:1;min-width:0;border:0;padding:0 10px;font-size:12px;font-family:inherit;color:#4B5563;background:var(--p-cream, #FAF7F0);direction:ltr;outline:none}
+  .tsh-copy button{border:0;background:var(--burgundy, #7A1F1F);color:#fff;font-family:inherit;font-size:13px;font-weight:700;padding:9px 14px;cursor:pointer;display:flex;align-items:center;gap:5px}
+  .tsh-copy button.done{background:var(--green, #1F6B45)}
   @media(max-width:620px){.tsh-back{align-items:flex-end;padding:0}.tsh{max-width:none;border-radius:18px 18px 0 0;padding-bottom:26px}}`;
   document.head.appendChild(style);
 
@@ -35,10 +35,10 @@
       <div class="tsh-h"><b>مشاركة</b><button class="tsh-x" aria-label="إغلاق"><i class="ti ti-x"></i></button></div>
       <p class="tsh-t"></p>
       <div class="tsh-g">
-        <a data-net="wa" target="_blank" rel="noopener"><span style="background:#1F6B45"><i class="fa-brands fa-whatsapp"></i></span>واتساب</a>
-        <a data-net="tg" target="_blank" rel="noopener"><span style="background:#7A1F1F"><i class="fa-brands fa-telegram"></i></span>تليجرام</a>
-        <a data-net="fb" target="_blank" rel="noopener"><span style="background:#1F6B45"><i class="fa-brands fa-facebook-f"></i></span>فيسبوك</a>
-        <a data-net="x" target="_blank" rel="noopener"><span style="background:#7A1F1F"><i class="fa-brands fa-x-twitter"></i></span>إكس</a>
+        <a data-net="wa" target="_blank" rel="noopener"><span style="background:var(--green, #1F6B45)"><i class="fa-brands fa-whatsapp"></i></span>واتساب</a>
+        <a data-net="tg" target="_blank" rel="noopener"><span style="background:var(--burgundy, #7A1F1F)"><i class="fa-brands fa-telegram"></i></span>تليجرام</a>
+        <a data-net="fb" target="_blank" rel="noopener"><span style="background:var(--green, #1F6B45)"><i class="fa-brands fa-facebook-f"></i></span>فيسبوك</a>
+        <a data-net="x" target="_blank" rel="noopener"><span style="background:var(--burgundy, #7A1F1F)"><i class="fa-brands fa-x-twitter"></i></span>إكس</a>
       </div>
       <div class="tsh-copy"><input readonly aria-label="رابط الصفحة"><button><i class="ti ti-copy"></i><em style="font-style:normal">نسخ</em></button></div>
     </div>`;
@@ -117,14 +117,14 @@ window.TawhedAboutOpen = () => { const u = (window.TAWHED_URLS && TAWHED_URLS.ab
   .ask-in{box-sizing:border-box;width:100%;max-width:792px;margin:22px auto;padding:0 16px;display:none}
   body.ask-open .ask-in{display:block}
   body.ask-open #tawhed-page>*:not(.ask-in){display:none!important}
-  .ask-box{box-sizing:border-box;position:relative;background:#fff;border:.5px solid var(--line,#E7E0D0);border-radius:18px;padding:22px 22px 24px}
+  .ask-box{box-sizing:border-box;position:relative;background:#fff;border:.5px solid var(--p-line, #E7E0D0);border-radius:18px;padding:22px 22px 24px}
   .ask-box h2{margin:0 0 4px;font-size:22px;color:var(--ink,#1F2328);display:flex;align-items:center;gap:8px}
-  .ask-box h2 i{color:var(--gold,#C9A24A)}
+  .ask-box h2 i{color:var(--gold, #C9A24A)}
   .ask-box>p{margin:0 0 16px;color:var(--ink-2,#4B5563);font-size:14px;line-height:1.9}
   .ask-box label{display:grid;gap:6px;font-size:13.5px;font-weight:600;color:var(--ink-2,#4B5563);margin-bottom:12px}
-  .ask-box input,.ask-box textarea{font:15px Cairo,sans-serif;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--line,#E7E0D0);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
+  .ask-box input,.ask-box textarea{font:15px Cairo,sans-serif;color:var(--ink,#1F2328);background:#fff;border:1px solid var(--p-line, #E7E0D0);border-radius:12px;padding:10px 12px;width:100%;box-sizing:border-box}
   .ask-box textarea{min-height:170px;line-height:1.9;resize:vertical}
-  .ask-box input:focus,.ask-box textarea:focus{outline:none;border-color:var(--gold,#C9A24A);box-shadow:0 0 0 1px var(--gold,#C9A24A)}
+  .ask-box input:focus,.ask-box textarea:focus{outline:none;border-color:var(--gold, #C9A24A);box-shadow:0 0 0 1px var(--gold, #C9A24A)}
   .ask-box .two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .ask-box .hint{font-weight:400;font-size:12px}
   /* A label's words and its note on one line, the field under them (the note used to drop to a line of its own). */
@@ -132,15 +132,15 @@ window.TawhedAboutOpen = () => { const u = (window.TAWHED_URLS && TAWHED_URLS.ab
   /* The trap field: hidden without moving it off-screen (on a right-to-left page, far left widens the page). */
   .ask-box .hp{position:absolute;width:1px;height:1px;margin:0;padding:0;overflow:hidden;clip-path:inset(50%);white-space:nowrap;opacity:0;pointer-events:none}
   .ask-box .acts{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:6px}
-  .ask-box button.send{font:700 15px Cairo,sans-serif;border:0;border-radius:12px;padding:10px 22px;background:var(--green,#1F6B45);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
-  .ask-box button.send:hover{background:#174F34}
+  .ask-box button.send{font:700 15px Cairo,sans-serif;border:0;border-radius:12px;padding:10px 22px;background:var(--green, #1F6B45);color:#fff;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+  .ask-box button.send:hover{background:var(--green-d, #174F34)}
   .ask-box button.send[disabled]{opacity:.6;cursor:wait}
   .ask-box .msg{font-size:14px;font-weight:600}
   .ask-box .msg.bad{color:#B3261E}
   .ask-done{text-align:center;padding:30px 10px}
-  .ask-done i{font-size:46px;color:var(--green,#1F6B45)}
-  .ask-x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:.5px solid var(--line,#E7E0D0);background:#fff;color:#7A1F1F;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
-  .ask-x:hover{background:#1F6B45;border-color:#1F6B45;color:#fff}
+  .ask-done i{font-size:46px;color:var(--green, #1F6B45)}
+  .ask-x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:.5px solid var(--p-line, #E7E0D0);background:#fff;color:var(--burgundy, #7A1F1F);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+  .ask-x:hover{background:var(--green, #1F6B45);border-color:var(--green, #1F6B45);color:#fff}
   @media(max-width:620px){.ask-in{margin:14px auto;padding:0 10px}.ask-box{padding:18px 14px}.ask-box .two{grid-template-columns:1fr}}
   @media (prefers-color-scheme: dark){
     .ask-box{background:#221B1A;border-color:rgba(255,255,255,.12)}

@@ -16,7 +16,7 @@ get_header();
 .chips button{flex:none;white-space:nowrap;font-family:Cairo;font-size:12.5px;padding:5px 13px;border-radius:20px;border:.5px solid var(--line);background:#fff;color:var(--ink-2);cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chips button.on{background:var(--green);border-color:var(--green);color:#fff}
 .chips button.on .sk-t,.chips button.on .sk-n,.chips button.on .sk-r{color:#fff}
-.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:#E9D9A6;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
+.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .empty{padding:40px 16px;text-align:center;color:var(--ink-2);font-size:14px}
 .filters-row{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px;position:relative;z-index:5}
 /* Search and dropdowns share one row; on narrow screens the search takes a row and the dropdowns sit side by side. */
@@ -27,9 +27,9 @@ get_header();
 .side-box{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
 .side-box h3{margin:0;padding:12px 14px;font-size:15px;color:var(--burgundy);border-bottom:.5px solid var(--line);display:flex;align-items:center;gap:8px}
 .side-box h3 i{color:var(--gold);font-size:18px}
-.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;font-size:13.5px;cursor:pointer;border-bottom:.5px solid #EFE9DC}
+.flist button{all:unset;box-sizing:border-box;display:flex;align-items:center;gap:8px;width:100%;padding:9px 14px;font-size:13.5px;cursor:pointer;border-bottom:.5px solid var(--p-sand, #EFE9DC)}
 .flist button:last-child{border-bottom:0}
-.flist button:hover{background:#FBF8F1}
+.flist button:hover{background:var(--cream-l, #FBF8F1)}
 .flist button.on{background:var(--green);color:#fff}
 .flist button.on .sk-t,.flist button.on .sk-n,.flist button.on .sk-r{color:#fff}
 .flist button.zero{color:#A8A29A}
@@ -42,8 +42,8 @@ get_header();
 @media(max-width:920px){.cons aside{display:none}}
 .csearch{padding:10px 12px;border-bottom:.5px solid var(--line)}
 .csearch input{width:100%;height:34px;border:.5px solid var(--line);border-radius:8px;padding:0 10px;font-family:Cairo;font-size:13px;outline:none;box-sizing:border-box}
-.ask{border-radius:14px;padding:16px;color:#fff;background:#5A1414}
-.ask h3{margin:0 0 4px;font-size:16px}.ask p{margin:0 0 10px;font-size:12.5px;color:#F1E9D2;line-height:1.8}
+.ask{border-radius:14px;padding:16px;color:#fff;background:var(--p-burgundy-d, #5A1414)}
+.ask h3{margin:0 0 4px;font-size:16px}.ask p{margin:0 0 10px;font-size:12.5px;color:var(--p-sand, #F1E9D2);line-height:1.8}
 .ask a{display:inline-flex;align-items:center;gap:6px;background:var(--gold);color:#1C1C1C;font-weight:700;font-size:13px;padding:7px 14px;border-radius:10px}
 .qcard{background:#fff;border:.5px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:12px;transition:border-color .15s}
 .qcard:hover{border-color:var(--gold)}

@@ -52,25 +52,25 @@ $tawhed_card = function ( $it, $c ) use ( $tawhed_date ) {
 <?php if ( $tawhed_file ) : ?>
 <style>
 /* The sections' own items: the same rules as in archive-tawhed_*.php (keep them in step). */
-.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:#E9D9A6;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
+.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .vgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:22px 16px}
 .vc{display:block;cursor:pointer}
-.vc .th{aspect-ratio:16/9;border-radius:12px;background:#3B0F0F center/cover;position:relative;overflow:hidden;transition:border-radius .2s}
+.vc .th{aspect-ratio:16/9;border-radius:12px;background:var(--deep, #3B0F0F) center/cover;position:relative;overflow:hidden;transition:border-radius .2s}
 .vc:hover .th{border-radius:4px}
 .vc .th .badge{position:absolute;bottom:6px;left:6px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:1px 6px;border-radius:5px}
 .vc .th .play{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;opacity:0;transition:opacity .2s;background:rgba(0,0,0,.25)}
 .vc .th .play span{width:52px;height:52px;border-radius:50%;background:var(--gold);color:#1C1C1C;display:flex;align-items:center;justify-content:center;font-size:24px}
 .vc:hover .th .play{opacity:1}
 .vc .row{display:flex;gap:10px;margin-top:10px}
-.vc .av{width:36px;height:36px;border-radius:50%;background:var(--burgundy);color:#E9D9A6;font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;border:1.5px solid var(--gold)}
+.vc .av{width:36px;height:36px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:11px;display:flex;align-items:center;justify-content:center;flex:none;border:1.5px solid var(--gold)}
 .vc h3{margin:0 0 3px;font-size:15px;line-height:1.55;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .vc .who{font-size:12.5px}
 .vc .when{font-size:12px;color:var(--ink-2)}
 .tracks{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden}
-.tr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid #EFE9DC;transition:background .15s}
+.tr{display:flex;align-items:center;gap:12px;padding:11px 16px;border-bottom:.5px solid var(--p-sand, #EFE9DC);transition:background .15s}
 .tr:last-child{border-bottom:0}
-.tr:hover{background:#FBF8F1}
-.tr.now{background:#F6EFDD}
+.tr:hover{background:var(--cream-l, #FBF8F1)}
+.tr.now{background:var(--p-sand, #F6EFDD)}
 .tr .num{width:24px;text-align:center;font-size:12px;color:var(--ink-2);flex:none}
 .tr .pb{width:40px;height:40px;border-radius:50%;border:0;background:var(--burgundy);color:#fff;font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 .tr.now .pb{background:var(--gold);color:#1C1C1C}
@@ -88,25 +88,25 @@ $tawhed_card = function ( $it, $c ) use ( $tawhed_date ) {
 .tr .acts a,.tr .acts button{width:34px;height:34px;border-radius:50%;border:.5px solid var(--line);background:#fff;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
 .tr .acts a:hover,.tr .acts button:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
 @media(max-width:560px){.tr{padding:10px 12px;gap:9px}.tr .acts .hide-sm{display:none}}
-.tr .rw{display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;background:#F7F3EA;border:.5px solid var(--line);font-size:11.5px;font-weight:700;color:var(--burgundy)}
+.tr .rw{display:inline-flex;align-items:center;padding:0 9px;border-radius:999px;background:var(--p-sand, #F7F3EA);border:.5px solid var(--line);font-size:11.5px;font-weight:700;color:var(--burgundy)}
 .bgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:16px}
 @media(max-width:560px){.bgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}}
 .bc{background:#fff;border:.5px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .bc:hover{border-color:var(--gold);transform:translateY(-2px)}
-.cover{container-type:inline-size;aspect-ratio:3/4.2;border-radius:5px 9px 9px 5px;position:relative;overflow:hidden;box-shadow:0 8px 18px rgba(59,15,15,.2),inset 5px 0 0 rgba(0,0,0,.18);
-  display:flex;flex-direction:column;align-items:center;justify-content:center;color:#F3E6C4;text-align:center}
+.cover{container-type:inline-size;aspect-ratio:3/4.2;border-radius:5px 9px 9px 5px;position:relative;overflow:hidden;box-shadow:0 8px 18px rgba(var(--deep-rgb, 59,15,15),.2),inset 5px 0 0 rgba(0,0,0,.18);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--gold-t, #F3E6C4);text-align:center}
 .cover::before{content:"";position:absolute;inset:3.7cqw;border:1.5px solid var(--gold);border-radius:4px}
-.cover::after{content:"";position:absolute;inset:5.6cqw;border:.5px solid rgba(201,162,74,.55);border-radius:3px}
+.cover::after{content:"";position:absolute;inset:5.6cqw;border:.5px solid rgba(var(--gold-rgb, 201,162,74),.55);border-radius:3px}
 .cover .orn{color:var(--gold);font-size:6.7cqw;letter-spacing:1.5cqw;position:relative}
 .cover .ct{font-family:Amiri,serif;font-weight:700;font-size:11cqw;line-height:1.35;margin:3.7cqw 0;padding:0 10cqw;position:relative;color:#fff}
 .cover .ca{font-size:5cqw;padding:0 10cqw;position:relative}
-.cover.img{background-size:cover;background-position:center;background-color:#F1ECDF}
+.cover.img{background-size:cover;background-position:center;background-color:var(--p-sand, #F1ECDF)}
 .cover.img::before,.cover.img::after{display:none}
-.cover .sk-t{color:rgba(233,217,166,.75)}.cover .sk-n{color:#F3E6C4}
+.cover .sk-t{color:rgba(var(--gold-t-rgb, 233,217,166),.75)}.cover .sk-n{color:var(--gold-t, #F3E6C4)}
 .bc h3{margin:10px 2px 2px;font-size:14px;line-height:1.6;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;min-height:2.6em}
 .bc .who{font-size:12px;margin:0 2px;display:flex;align-items:center;gap:6px;min-height:22px}
 .bc .who.none{color:#A8A29A}
-.bc .acts{display:flex;align-items:center;gap:4px;margin-top:10px;padding-top:8px;border-top:.5px solid #EFE9DC}
+.bc .acts{display:flex;align-items:center;gap:4px;margin-top:10px;padding-top:8px;border-top:.5px solid var(--p-sand, #EFE9DC)}
 .bc .acts a.det{flex:1;font-size:12.5px;font-weight:700;color:var(--burgundy);display:inline-flex;align-items:center;gap:4px}
 .bc .acts .ic{width:32px;height:32px;border-radius:50%;border:.5px solid var(--line);background:#fff;color:var(--ink-2);display:inline-flex;align-items:center;justify-content:center;font-size:16px;cursor:pointer}
 .bc .acts .ic:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
@@ -114,7 +114,7 @@ $tawhed_card = function ( $it, $c ) use ( $tawhed_date ) {
 .alist{display:block}
 .arow{display:block;padding:18px 20px;background:#fff;border:.5px solid var(--line);border-radius:14px;margin-bottom:12px;position:relative;overflow:hidden;transition:background .15s,border-color .15s}
 .arow:hover{border-color:var(--gold)}
-.arow:hover{background:#FBF8F1}
+.arow:hover{background:var(--cream-l, #FBF8F1)}
 .arow::before{content:"";position:absolute;inset-block:18px;inset-inline-start:0;width:3px;border-radius:3px;background:var(--gold);opacity:0;transition:opacity .15s}
 .arow:hover::before{opacity:1}
 .arow .top{display:flex;align-items:center;gap:6px 12px;flex-wrap:wrap;margin-bottom:10px;font-size:12px;color:var(--ink-2)}
@@ -125,7 +125,7 @@ $tawhed_card = function ( $it, $c ) use ( $tawhed_date ) {
 .arow .ex{margin:0;color:var(--ink-2);font-family:Amiri,serif;font-size:17px;line-height:1.9;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .arow .bot{display:flex;align-items:center;gap:8px 12px;margin-top:10px} /* the writer and «اقرأ المقال»: a line of their own, never over the excerpt */
 .arow .by{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px}
-.arow .by .av{width:30px;height:30px;border-radius:50%;background:#7A1F1F;color:#E9D9A6;font-size:10px;display:flex;align-items:center;justify-content:center;flex:none}
+.arow .by .av{width:30px;height:30px;border-radius:50%;background:var(--burgundy, #7A1F1F);color:var(--gold-t, #E9D9A6);font-size:10px;display:flex;align-items:center;justify-content:center;flex:none}
 .arow .by small{color:var(--ink-2)}
 .arow .go{margin-inline-start:auto;flex:none;color:var(--green);font-size:13px;font-weight:700;display:flex;align-items:center;gap:2px}
 @media(max-width:620px){.arow{padding:14px}.arow h2{font-size:17px}.arow .go,.arow .bot.solo{display:none}}
@@ -249,7 +249,7 @@ add_action(
     book: () => byP(T.BOOKS), consult: () => byP(T.QA), magazine: () => byP(T.MAGAZINE), article: () => byP(T.ARTICLES), msh: () => byP(T.MSH),
   };
   const maps = {}, get = (k, id) => FIND[k] && (maps[k] = maps[k] || FIND[k]()).get(+id);
-  const COLORS = ['#7A1F1F', '#1F6B45', '#5A2020', '#6B4E16', '#3B0F0F', '#174F34'];
+  const COLORS = ['var(--burgundy, #7A1F1F)', 'var(--green, #1F6B45)', 'var(--p-burgundy-d, #5A2020)', 'var(--gold-d, #6B4E16)', 'var(--deep, #3B0F0F)', 'var(--green-d, #174F34)'];
   const coverTitle = t => { const w = dec(t).replace(/^كتاب\s+/, '').split(' '), h = Math.ceil(w.length / 2); return w.length > 2 ? ex(w.slice(0, h).join(' ')) + '<br>' + ex(w.slice(h).join(' ')) : ex(w.join(' ')); };
   const saved = () => { try { return JSON.parse(localStorage.getItem('tawhed-saved') || '[]'); } catch (_) { return []; } };
 
@@ -268,7 +268,7 @@ add_action(
       <button type="button" class="hide-sm" data-share data-share-title="${t}" data-share-url="${ex(x.url)}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`; };
   const bookCard = (b, i, kind) => `<div class="bc">
-      <div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(&quot;' + ex(b.img) + '&quot;)' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[i % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(b, kind)}
+      <div class="cover${b.img ? ' img' : ''}" style="${b.img ? 'background-image:url(&quot;' + ex(b.img) + '&quot;)' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(var(--gold-rgb, 201,162,74),.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[i % COLORS.length] + ' 0%,var(--deep-2, #2A0A0A) 100%)'}">${TawhedNew.pic(b, kind)}
         ${b.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${coverTitle(b.title)}</div>${b.author && !ONE ? `<div class="ca" data-sheikh-name="${ex(b.author)}" data-plain></div>` : ''}`}</div>
       <h3><a href="${ex(b.page)}">${ex(b.title)}</a></h3>${TawhedVw(b, 'r')}
       ${ONE || kind === 'mag' ? '' : b.author ? `<div class="who${S.find(b.author)?.link ? ' sk-go' : ''}">${who(b.author)}<span>${S.displayHTML(b.author)}</span></div>` : '<div class="who none">—</div>'}

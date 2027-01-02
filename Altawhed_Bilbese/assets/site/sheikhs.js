@@ -42,7 +42,7 @@ window.TawhedSheikhs = (() => {
   const style = document.createElement('style');
   // The title ("الشيخ/" or "د/") and "(رحمه الله)" are black; the name itself is in the site's burgundy.
   style.textContent = '[data-sheikh].sk-misc{background:#FAF7F0!important;color:transparent}[data-sheikh].sk-misc img{object-fit:contain!important;object-position:center!important;padding:14%;box-sizing:border-box}[data-sheikh]{overflow:hidden}[data-sheikh] img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:inherit;display:block}[data-sheikh].sk-ph{background-size:cover!important;background-position:center top!important;background-repeat:no-repeat!important}[data-sheikh].sk-misc.sk-ph{background-size:72%!important;background-position:center!important}'
-    + '.sk-t,.sk-r{color:#1F2328;font-weight:400}.sk-n{color:#7A1F1F}.sk-r{font-size:.85em}'
+    + '.sk-t,.sk-r{color:#1F2328;font-weight:400}.sk-n{color:var(--burgundy, #7A1F1F)}.sk-r{font-size:.85em}'
     + '[data-sk],.mini[data-sheikh]{cursor:pointer}.sk-n[data-sk]:hover{text-decoration:underline}button [data-sk],button .mini[data-sheikh]{cursor:inherit}button .sk-n[data-sk]:hover{text-decoration:none}.sk-here,.sk-here *,.sk-own [data-sk],.sk-own .mini[data-sheikh]{cursor:inherit!important;text-decoration:none!important}[role=option] [data-sk],[role=option] .mini[data-sheikh]{cursor:inherit}[role=option] .sk-n[data-sk]:hover{text-decoration:none}';
   document.head.appendChild(style);
 

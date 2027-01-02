@@ -21,7 +21,7 @@ a{color:inherit;text-decoration:none}
 /* Water-drop logo, shown alone. The demo crops it from the site header image; the theme uses its own file. */
 .logo-drop{display:block;height:54px;aspect-ratio:140/243;flex:none;background:url("<?php echo esc_url( TAWHED_URI . '/assets/site/logo-mark.png' ); ?>") no-repeat center/contain;filter:drop-shadow(0 1px 2px rgba(0,0,0,.25))}
 .logo-name{font-family:Cairo,sans-serif;font-size:21px;font-weight:700;color:#fff;line-height:1.25}
-.logo-sub{font-family:Cairo,sans-serif;font-size:13px;font-weight:600;color:#E9C96A;line-height:1.2}
+.logo-sub{font-family:Cairo,sans-serif;font-size:13px;font-weight:600;color:var(--gold-l, #E9C96A);line-height:1.2}
 .search{display:flex;background:#fff;border-radius:8px;overflow:hidden;flex:0 1 280px}
 .search input{border:0;flex:1;font-family:Cairo;font-size:13px;padding:0 10px;height:36px;outline:none}
 .search button{border:0;background:var(--gold);padding:0 12px;cursor:pointer}
@@ -29,7 +29,7 @@ a{color:inherit;text-decoration:none}
 .nav{overflow-x:auto;scrollbar-width:none;white-space:nowrap;cursor:grab;user-select:none;padding:6px 10px;background:rgba(0,0,0,.18);border-top:.5px solid rgba(255,255,255,.18)}
 .nav::-webkit-scrollbar{display:none}
 .nav-in{max-width:1180px;margin:auto;display:flex;gap:2px}
-.nav a{flex:none;padding:5px 13px;font-size:13px;color:#E9DFC4;border-radius:20px;-webkit-user-drag:none}
+.nav a{flex:none;padding:5px 13px;font-size:13px;color:var(--gold-t, #E9DFC4);border-radius:20px;-webkit-user-drag:none}
 .nav a:hover{color:#fff;background:rgba(255,255,255,.07)}
 .nav a.on{color:#fff;font-weight:600;background:rgba(255,255,255,.18)}
 .gold-line{height:3px;background:var(--gold)}
@@ -44,8 +44,8 @@ a{color:inherit;text-decoration:none}
 @media(max-width:900px){.watch{grid-template-columns:1fr}}
 /* The suggestions list scrolls inside itself and never makes the page longer: on wide screens it is as tall as the video
    column; on narrow screens, below the video, it has a fixed height. */
-@media(max-width:900px){.watch>aside #list{max-height:min(520px,65vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(122,31,31,.35) transparent}}
-@media(min-width:901px){.watch>aside{contain:size;display:flex;flex-direction:column;min-height:0}.watch>aside #list{flex:1 1 0;min-height:0;overflow-y:auto;padding-inline-end:4px;scrollbar-width:thin;scrollbar-color:rgba(122,31,31,.35) transparent}}
+@media(max-width:900px){.watch>aside #list{max-height:min(520px,65vh);overflow-y:auto;scrollbar-width:thin;scrollbar-color:rgba(var(--burgundy-rgb, 122,31,31),.35) transparent}}
+@media(min-width:901px){.watch>aside{contain:size;display:flex;flex-direction:column;min-height:0}.watch>aside #list{flex:1 1 0;min-height:0;overflow-y:auto;padding-inline-end:4px;scrollbar-width:thin;scrollbar-color:rgba(var(--burgundy-rgb, 122,31,31),.35) transparent}}
 
 /* Player theme (Plyr) */
 /* The player's frame is there from the first paint, before the player library has loaded (it pushed the page down when
@@ -100,7 +100,7 @@ a{color:inherit;text-decoration:none}
 
 h1{font-size:20px;font-weight:600;margin:14px 0 10px;line-height:1.5}
 .channel{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-.avatar{width:46px;height:46px;border-radius:50%;background:var(--burgundy);color:#E9D9A6;display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid var(--gold);flex:none}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:15px;border:2px solid var(--gold);flex:none}
 .ch-name{font-size:15px;font-weight:600}.ch-meta{font-size:12px;color:var(--ink-2)}
 /* More than one sheikh: each one's photo and name side by side, each leading to his page (as in a shared YouTube channel). */
 .ch-one{display:flex;align-items:center;gap:12px;flex:1;min-width:140px}
@@ -133,12 +133,12 @@ h1{font-size:20px;font-weight:600;margin:14px 0 10px;line-height:1.5}
 .sg{display:flex;gap:10px;padding:6px;border-radius:10px;cursor:pointer;margin-bottom:4px}
 .sg:hover{background:var(--sand)}
 .sg.playing{background:var(--sand);outline:1px solid var(--gold)}
-.thumb{width:150px;flex:none;aspect-ratio:16/9;border-radius:8px;position:relative;overflow:hidden;background:#3B0F0F center/cover}
+.thumb{width:150px;flex:none;aspect-ratio:16/9;border-radius:8px;position:relative;overflow:hidden;background:var(--deep, #3B0F0F) center/cover}
 .thumb .dur{position:absolute;bottom:4px;left:4px;background:rgba(0,0,0,.8);color:#fff;font-size:11px;padding:0 5px;border-radius:4px}
 .sg p{margin:0 0 2px;font-size:13px;font-weight:600;line-height:1.5}
 .sg small{display:block;font-size:12px;color:var(--ink-2)}
 .sg .sgch{display:flex;align-items:center;gap:6px;margin:2px 0}
-.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:#E9D9A6;font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
+.mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 
 /* The suggestions' places while the site's data comes (owner, 15 Dec 2026: the page showed empty first). */
 .sg.sk{cursor:default}.sg.sk:hover{background:none}
@@ -442,7 +442,7 @@ const escH = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&l
 function renderList(){
   const list = lists[filter] || [];
   $('list').innerHTML = list.map(i => {
-    const bg = i.img ? `background-image:url(${i.img})` : i.type === 'youtube' ? `background-image:url(https://i.ytimg.com/vi/${i.src}/mqdefault.jpg)` : 'background:linear-gradient(135deg,#1F6B45,#3B0F0F)';
+    const bg = i.img ? `background-image:url(${i.img})` : i.type === 'youtube' ? `background-image:url(https://i.ytimg.com/vi/${i.src}/mqdefault.jpg)` : 'background:linear-gradient(135deg,var(--green, #1F6B45),var(--deep, #3B0F0F))';
     return `<div class="sg" data-id="${escH(i.id)}">
       <div class="thumb" style="${bg}"></div>
       <div style="min-width:0"><p>${i.title}</p><small class="sgch"><span class="mini" data-sheikh="${String(i.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${TawhedSheikhs.displayHTML(i.sheikh)}</span></small>${i.date ? `<small>${escH(i.date)}</small>` : ''}</div></div>`;
