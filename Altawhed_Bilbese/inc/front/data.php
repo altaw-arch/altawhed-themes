@@ -187,7 +187,117 @@ function tawhed_video_type( $post_id, $dur = null, $in_series = null ) { // phpc
 }
 
 /**
- * A series' picture: its own; else its first lesson's (the lesson's own picture, else its YouTube picture). The owner's
+ * A picture's name without the numbers WordPress adds to copies («صوتيات-جمال-7.png» → «صوتيات-جمال»): the same design
+ * uploaded again. '' for names that say nothing (YouTube's own, photos named by their date, numbers alone).
+ */
+function tawhed_pic_key( $file ) {
+	$n = mb_strtolower( preg_replace( '/\.[^.]+$/', '', wp_basename( (string) $file ) ) );
+	$n = preg_replace( array( '/-(?:scaled|\d+x\d+|\d+w)$/', '/-\d{1,3}$/' ), '', $n );
+	return preg_match( '/^(?:(?:maxres|sd|hq|mq)?default|photo_|image|img|screenshot|whatsapp|capture|video-\d|audio-\d)|^[\d\-_. ]*$/u', $n ) ? '' : $n;
+}
+
+/**
+ * Each sheikh's own design for his audio and for his videos (owner, 2 Jan 2027): the picture most of his items of that kind
+ * carry. One item, or one whole series, is one vote, so a long series' design is not taken for the sheikh's; two votes
+ * at least; a design used more in the other kind belongs there. [ sheikh term id => [ 'tawhed_audio' | 'tawhed_video' =>
+ * attachment id ] ], kept an hour and made again with the site's data (tawhed_front_build).
+ */
+function tawhed_sheikh_pics( $fresh = false ) {
+	static $now = null;
+	if ( ! $fresh && null !== $now ) {
+		return $now;
+	}
+	$kept = $fresh ? false : get_transient( 'tawhed_sheikh_pics' );
+	if ( is_array( $kept ) ) {
+		$now = $kept;
+		return $now;
+	}
+	global $wpdb;
+	// phpcs:disable WordPress.DB.DirectDatabaseQuery
+	$rows = (array) $wpdb->get_results(
+		"SELECT p.ID AS id, p.post_type AS type, tt.term_id AS sheikh, m.meta_value AS pic, f.meta_value AS file
+		FROM {$wpdb->posts} p
+		JOIN {$wpdb->postmeta} m ON m.post_id = p.ID AND m.meta_key = '_thumbnail_id'
+		JOIN {$wpdb->postmeta} f ON f.post_id = m.meta_value AND f.meta_key = '_wp_attached_file'
+		JOIN {$wpdb->term_relationships} r ON r.object_id = p.ID
+		JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id AND tt.taxonomy = 'tawhed_sheikh'
+		WHERE p.post_type IN ('tawhed_audio','tawhed_video') AND p.post_status = 'publish'"
+	);
+	$in = array(); // item => its series
+	foreach ( (array) $wpdb->get_results( "SELECT r.object_id AS id, tt.term_id AS series FROM {$wpdb->term_relationships} r JOIN {$wpdb->term_taxonomy} tt ON tt.term_taxonomy_id = r.term_taxonomy_id AND tt.taxonomy = 'tawhed_series'" ) as $r ) {
+		$in[ (int) $r->id ] = (int) $r->series;
+	}
+	// phpcs:enable
+	$votes = array(); // sheikh => design => kind => voters
+	$files = array(); // sheikh => design => attachment => items
+	foreach ( $rows as $r ) {
+		$k = tawhed_pic_key( $r->file );
+		if ( '' === $k ) {
+			continue;
+		}
+		$s = (int) $r->sheikh;
+		$votes[ $s ][ $k ][ $r->type ][ isset( $in[ (int) $r->id ] ) ? 's' . $in[ (int) $r->id ] : 'p' . (int) $r->id ] = 1;
+		$files[ $s ][ $k ][ (int) $r->pic ] = ( $files[ $s ][ $k ][ (int) $r->pic ] ?? 0 ) + 1;
+	}
+	$now = array();
+	foreach ( $votes as $s => $designs ) {
+		foreach ( array( 'tawhed_audio' => 'tawhed_video', 'tawhed_video' => 'tawhed_audio' ) as $kind => $other ) {
+			$best = 1;
+			foreach ( $designs as $k => $v ) {
+				$n = count( $v[ $kind ] ?? array() );
+				if ( $n > $best && $n >= count( $v[ $other ] ?? array() ) ) {
+					$best = $n;
+					arsort( $files[ $s ][ $k ] );
+					$now[ $s ][ $kind ] = (int) array_key_first( $files[ $s ][ $k ] );
+				}
+			}
+		}
+	}
+	set_transient( 'tawhed_sheikh_pics', $now, HOUR_IN_SECONDS );
+	return $now;
+}
+
+/**
+ * The picture of a series that was given none: its sheikh's design for its kind, audio or video (owner, 2 Jan 2027). ''
+ * when he has none, or when the lessons themselves carry one design of their own (then it is the series').
+ */
+function tawhed_series_sheikh_pic( $term_id ) {
+	$posts = get_posts(
+		array(
+			'post_type'      => array( 'tawhed_audio', 'tawhed_video' ),
+			'post_status'    => 'publish',
+			'posts_per_page' => 200,
+			'no_found_rows'  => true,
+			'tax_query'      => array( array( 'taxonomy' => 'tawhed_series', 'terms' => (int) $term_id ) ), // phpcs:ignore WordPress.DB.SlowDBQuery
+		)
+	);
+	$kinds   = array();
+	$sheikhs = array();
+	$designs = array();
+	foreach ( $posts as $p ) {
+		$kinds[ $p->post_type ] = ( $kinds[ $p->post_type ] ?? 0 ) + 1;
+		foreach ( (array) ( get_the_terms( $p->ID, 'tawhed_sheikh' ) ?: array() ) as $t ) {
+			if ( $t instanceof WP_Term ) {
+				$sheikhs[ $t->term_id ] = ( $sheikhs[ $t->term_id ] ?? 0 ) + 1;
+			}
+		}
+		$th = (int) get_post_thumbnail_id( $p );
+		$k  = $th ? tawhed_pic_key( get_post_meta( $th, '_wp_attached_file', true ) ) : '';
+		if ( '' !== $k ) {
+			$designs[ $k ] = ( $designs[ $k ] ?? 0 ) + 1;
+		}
+	}
+	if ( ! $sheikhs || ( $designs && max( $designs ) > 1 ) ) {
+		return '';
+	}
+	arsort( $sheikhs );
+	$kind = ( $kinds['tawhed_video'] ?? 0 ) > ( $kinds['tawhed_audio'] ?? 0 ) ? 'tawhed_video' : 'tawhed_audio';
+	$pic  = tawhed_sheikh_pics()[ array_key_first( $sheikhs ) ][ $kind ] ?? 0;
+	return $pic ? tawhed_img_url( $pic ) : '';
+}
+
+/**
+ * A series' picture: its own; else its sheikh's design for its kind; else its first lesson's (the lesson's own picture, else its YouTube picture). The owner's
  * rule, wherever a series is shown (cards, search, slider, link previews). '' when none of its lessons has one.
  */
 function tawhed_series_image( $term_id ) {
@@ -198,6 +308,11 @@ function tawhed_series_image( $term_id ) {
 	$cached = wp_cache_get( 'series_img_' . $term_id, 'tawhed' );
 	if ( false !== $cached ) {
 		return $cached;
+	}
+	$img = tawhed_series_sheikh_pic( $term_id );
+	if ( '' !== $img ) {
+		wp_cache_set( 'series_img_' . $term_id, $img, 'tawhed' );
+		return $img;
 	}
 	$posts = get_posts(
 		array(
@@ -225,6 +340,7 @@ function tawhed_series_image( $term_id ) {
 }
 
 function tawhed_front_build() {
+	tawhed_sheikh_pics( true ); // each sheikh's designs, from the items as they are now
 	$first = function ( $post_id, $tax ) {
 		$t = get_the_terms( $post_id, $tax );
 		return ( $t && ! is_wp_error( $t ) ) ? $t : array();
@@ -490,7 +606,7 @@ function tawhed_front_build() {
 			'sheikh'  => $sheikh,
 			'topic'   => (string) get_term_meta( $t->term_id, 'tawhed_topic', true ),
 			'desc'    => $t->description,
-			'img'     => $simg ?: ( $first_pic ?: null ),
+			'img'     => $simg ?: ( tawhed_safe_url( tawhed_series_sheikh_pic( $t->term_id ) ) ?: ( $first_pic ?: null ) ),
 			'url'     => is_wp_error( get_term_link( $t ) ) ? '' : get_term_link( $t ),
 			'last'    => substr( max( array_column( $lessons, '_t' ) ), 0, 10 ), // its newest lesson's date
 			// A lesson without its own picture shows the series' picture.

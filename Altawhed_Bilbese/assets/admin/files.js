@@ -2,7 +2,7 @@
    files or a whole folder (with its sub-folders) into the folder you are in, copy a file's link.
    TawhedFiles.upload(file, folder, { onProgress(sent, total), stopped() }) → { url, id, path }
      a file of any size, in pieces of 4 MB; a broken connection resumes from the last piece (also after a reload).
-   TawhedFiles.browser(host, { mode: 'manage' | 'folder' | 'file', accept: ['mp3', …], start: 'path', root: '', onPick(x) })
+   TawhedFiles.browser(host, { mode: 'manage' | 'folder' | 'file', accept: ['mp3', …], start: 'path', root: '', startRoot: '' (the accounts stay open to choose), onPick(x) })
      root: "" = the site's «media»; else one of «حسابات الملفات» (inc/admin/file-accounts.php). A remote (FTP) account's
      password is asked once a page opening and kept in the page's memory only (an hour at most), never on the site.
      'manage': the full screen; 'file' (editors): choose a file already on the site, or upload one into the folder
@@ -85,7 +85,7 @@ window.TawhedFiles = (function () {
 	function browser(host, o = {}) {
 		const mode = o.mode || 'manage';
 		const LASTROOT = 'tawhed-files-root';
-		let root = o.root != null ? o.root : (mode === 'manage' ? localStorage.getItem(LASTROOT) || '' : '');
+		let root = o.root != null ? o.root : o.startRoot != null ? o.startRoot : (mode === 'manage' ? localStorage.getItem(LASTROOT) || '' : '');
 		let path = o.start != null ? o.start : (localStorage.getItem(LAST + (root ? '-' + root : '')) || ''), data = null, q = '', stop = false, busy = false, accounts = [];
 		const can = mode === 'manage';
 		host.innerHTML = `<div class="tvf">
@@ -301,7 +301,7 @@ window.TawhedFiles = (function () {
 		$('[data-files]').addEventListener('change', e => { const l = [...e.target.files]; e.target.value = ''; run(l); });
 		$('[data-dir]').addEventListener('change', e => { const l = [...e.target.files].filter(f => !/(^|\/)\./.test(f.webkitRelativePath)); e.target.value = ''; run(l); });
 		loadAccounts().then(() => load(path));
-		return { reload: () => load(path) };
+		return { reload: () => load(path), at: () => ({ root, path }), busy: () => busy };
 	}
 
 	/** The browser in a window (from the editors). Resolves with what was picked, or null. */

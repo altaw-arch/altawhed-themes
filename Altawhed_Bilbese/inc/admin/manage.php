@@ -135,6 +135,9 @@ add_action(
 		if ( in_array( $key, array( 'files', 'transfer', 'relink' ), true ) ) {
 			wp_enqueue_script( 'tawhed-files', TAWHED_URI . '/assets/admin/files.js', array( 'wp-api-fetch', 'tawhed-admin-common' ), TAWHED_VERSION, true );
 		}
+		if ( 'files' === $key ) {
+			wp_enqueue_script( 'tawhed-files-drop', TAWHED_URI . '/assets/admin/files-drop.js', array( 'tawhed-files', 'tawhed-manage-common' ), TAWHED_VERSION, true );
+		}
 		if ( in_array( $key, array( 'mirror', 'sites' ), true ) ) { // inc/admin/sync.php
 			wp_enqueue_script( 'tawhed-mirror-list', TAWHED_URI . '/assets/admin/mirror-list.js', array( 'wp-api-fetch', 'tawhed-admin-common', 'tawhed-manage-common' ), TAWHED_VERSION, true );
 		}
@@ -218,7 +221,7 @@ function tawhed_manage_data_media() {
 
 function tawhed_manage_data_files() {
 	list( , , $label ) = tawhed_upload_base();
-	return array( 'base' => $label, 'accounts' => array_map( fn( $a ) => array( 'id' => $a['id'], 'name' => $a['name'], 'kind' => $a['kind'] ), tawhed_file_accounts() ), 'canAccounts' => current_user_can( 'manage_options' ), 'accountsUrl' => tawhed_manage_url( 'accounts' ) );
+	return array( 'base' => $label, 'accounts' => array_map( fn( $a ) => array( 'id' => $a['id'], 'name' => $a['name'], 'kind' => $a['kind'] ), tawhed_file_accounts() ), 'canAccounts' => current_user_can( 'manage_options' ), 'accountsUrl' => tawhed_manage_url( 'accounts' ), 'sheikhs' => tawhed_admin_sheikhs(), 'canReplace' => tawhed_files_can( '', 'change' ) );
 }
 
 function tawhed_manage_data_accounts() {
@@ -263,6 +266,7 @@ function tawhed_manage_data_series() {
 	$list   = array();
 	$terms  = get_terms( array( 'taxonomy' => 'tawhed_series', 'hide_empty' => false ) );
 	$who    = tawhed_series_sheikhs();
+	tawhed_sheikh_pics( true ); // as the items are now, not as kept an hour ago
 	update_termmeta_cache( wp_list_pluck( $terms, 'term_id' ) );
 	foreach ( $terms as $t ) {
 		$list[] = array(

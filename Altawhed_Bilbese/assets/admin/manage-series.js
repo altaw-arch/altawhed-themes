@@ -86,7 +86,8 @@
 			${hasLessons ? `<label class="f">الشيخ<select data-k="sheikh">${st.sheikh ? '' : '<option value="0">بلا شيخ</option>'}${SK.map(p => `<option value="${p.id}"${p.id === st.sheikh ? ' selected' : ''}>${esc((p.title ? p.title + ' ' : '') + p.name)}</option>`).join('')}</select>
 				<small class="hint">يُكتب على كل دروس السلسلة، صوتًا ومرئيًا (${lessonsWord(total(s))})${s.sheikhs > 1 ? '، وفي بعضها الآن شيخ آخر' : ''}.</small></label>` : ''}
 			<div class="f"><span>صورة السلسلة</span><div class="tve-img tvm-img" data-img>اختر صورة السلسلة المصممة</div>
-				<div class="tve-row"><button type="button" class="tve-btn" data-photo><i class="ti ti-photo"></i>اختيار صورة</button><button type="button" class="tve-btn" data-nophoto><i class="ti ti-x"></i>إزالة الصورة</button></div></div>
+				<div class="tve-row"><button type="button" class="tve-btn" data-photo><i class="ti ti-photo"></i>اختيار صورة</button><button type="button" class="tve-btn" data-nophoto><i class="ti ti-x"></i>إزالة الصورة</button></div>
+				<small class="hint">بلا صورة: تأخذ صورة الشيخ المعتادة في قسمها، صورة صوتياته للسلسلة الصوتية، وصورة مرئياته للمرئية. فإن لم تكن له صورة معتادة فصورة أول درس.</small></div>
 			<label class="f">نبذة عن السلسلة (اختياري)<textarea data-k="description" rows="3">${esc(st.description)}</textarea></label>
 			<p class="err" data-err></p>
 			<div class="tve-row end"><button type="button" class="tve-btn" data-close>إلغاء</button><button type="button" class="tve-btn pri" data-save><i class="ti ti-check"></i>${isNew ? 'إضافة' : 'حفظ'}</button></div>`,

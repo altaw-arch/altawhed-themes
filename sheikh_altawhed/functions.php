@@ -6,7 +6,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-define( 'TAWHED_VERSION', '0.2.108' ); // raise with every release so browsers fetch the new files
+define( 'TAWHED_VERSION', '0.2.109' ); // raise with every release so browsers fetch the new files
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
@@ -64,6 +64,7 @@ require TAWHED_DIR . '/inc/admin/safe-names.php';
 require TAWHED_DIR . '/inc/admin/file-accounts.php';
 require TAWHED_DIR . '/inc/admin/transfer.php'; // «نقل الملفات» from share links, server to server
 require TAWHED_DIR . '/inc/admin/relink.php';
+require TAWHED_DIR . '/inc/admin/drop-place.php'; // «الملفات»: whose a dropped file is, and its usual folder
 require TAWHED_DIR . '/inc/admin/sync.php'; // «مواقع المشايخ»: what is published here reaches the sheikh's own site by itself
 require TAWHED_DIR . '/inc/admin/mirror.php'; // «استيراد من موقع التوحيد»: the export (altawhed.net) and the import (a sheikh's site) // «تحديث الروابط»: items follow their moved files
 require TAWHED_DIR . '/inc/admin/shell.php';

@@ -200,6 +200,45 @@ body.tawhed-screen #wpbody-content{padding-bottom:30px}
 .tvf-ops{display:flex;gap:4px;opacity:.35;transition:opacity .15s}
 .tvf-row:hover .tvf-ops,.tvf-ops:focus-within{opacity:1}
 @media(hover:none){.tvf-ops{opacity:1}}
+/* «الملفات ← الرفع بالسحب» (files-drop.js) */
+.tvd-zone{display:flex;flex-direction:column;align-items:center;gap:6px;padding:22px 16px;border:2px dashed #D9CFB8;border-radius:14px;text-align:center;transition:border-color .15s,background-color .15s}
+.tvd-zone>i{font-size:34px;color:#C9A24A}
+.tvd-zone>b{font-size:15.5px}
+.tvd-zone>small{color:#5E5546;font-size:12.5px;max-width:560px}
+.tvd-zone .tve-row{justify-content:center;margin-top:4px}
+.tvd-zone.over{border-color:#1F6B45;background:#EEF6F0}
+.tvd-zone.work{opacity:.7}
+.tvd-box{margin-top:14px;container-type:inline-size}
+.tvd-head,.tvd-bulk{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px;font-size:13.5px}
+.tvd-all{display:inline-flex;align-items:center;gap:6px;font-weight:700}
+.tvd-sum{color:#5E5546}
+.tvd-bulk select{max-width:230px}
+.tvd-list{border:1px solid #E7E0D0;border-radius:12px;max-height:62vh;overflow:auto;background:#fff;margin-bottom:12px}
+.tvd-row{display:grid;grid-template-columns:22px minmax(0,1.3fr) minmax(0,1fr) minmax(0,1.5fr) 150px;gap:12px;align-items:start;padding:10px 12px;border-top:1px solid #F1ECDF;font-size:13.5px}
+.tvd-row:not(:has(.sk)){grid-template-columns:22px minmax(0,1.4fr) minmax(0,1.6fr) 150px}
+.tvd-row:first-child{border-top:0}
+.tvd-row.off{opacity:.5}
+.tvd-row.done{background:#F6FAF7}
+.tvd-row>input{margin-top:9px}
+.tvd-row small{display:block;color:#6B6557;font-size:12px;margin-top:3px;overflow-wrap:anywhere}
+.tvd-row .nm{position:relative;padding-inline-start:26px;min-height:34px}
+.tvd-row .nm>i{position:absolute;inset-inline-start:0;top:4px;font-size:19px;color:#7A1F1F}
+.tvd-row .nm b{display:block;overflow-wrap:anywhere;line-height:1.6}
+.tvd-row select{width:100%;min-width:0}
+.tvd-row .to small i{margin-inline-end:4px}
+.tvd-row .to .in{display:flex;gap:6px}
+.tvd-row .to input{flex:1;min-width:0;text-align:left}
+.tvd-row .to small button{all:unset;cursor:pointer;color:#B3261E;padding:0 4px}
+.tvd-row .st{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-height:34px;font-size:12.5px}
+.tvd-row .st small{margin:0}
+.tvd-row .ok{color:#1F6B45;font-weight:700;display:inline-flex;gap:4px;align-items:center}
+.tvd-row .bad,.tvd-row small.bad{color:#B3261E}
+.tvd-row .warn,.tvd-row small.warn{color:#8A5A00;font-weight:700}
+.tvd-bar{flex:1;min-width:60px;height:7px;border-radius:7px;background:#EFE9DC;overflow:hidden}
+.tvd-bar span{display:block;height:100%;background:#1F6B45;transition:width .2s}
+/* Narrower: the name and the state on one line, the sheikh and the folder under them; on a phone one under the other. */
+@container(max-width:1050px){.tvd-row,.tvd-row:not(:has(.sk)){grid-template-columns:22px minmax(0,2fr) minmax(0,3fr);gap:6px 12px}.tvd-row>input{grid-row:1}.tvd-row .nm{grid-column:2/4;grid-row:1;padding-inline-end:190px}.tvd-row .st{grid-column:3;grid-row:1;justify-self:end;max-width:180px}.tvd-row .sk{grid-column:2}.tvd-row:not(:has(.sk)) .to{grid-column:2/4}}
+@container(max-width:560px){.tvd-row,.tvd-row:not(:has(.sk)){grid-template-columns:22px minmax(0,1fr)}.tvd-row>div,.tvd-row:not(:has(.sk)) .to{grid-column:2}.tvd-row .nm{padding-inline-end:0;grid-column:2;grid-row:1}.tvd-row .st{grid-column:2;grid-row:auto;justify-self:stretch;max-width:none}}
 /* Toggles: WordPress's own check mark never shows inside our switch. */
 .tve-toggle input::before{content:none!important;display:none!important}
 .tve-toggle input:focus{box-shadow:0 0 0 2px #fff,0 0 0 4px var(--gold,#C9A24A);outline:none}
