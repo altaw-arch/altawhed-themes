@@ -41,13 +41,14 @@ get_header();
 .aempty{text-align:center;color:var(--ink-2);padding:40px 10px}
 @media(max-width:620px){.arow{padding:14px}.arow h2{font-size:17px}.arow .go,.arow .bot.solo{display:none}}
 </style>
+<?php $tawhed_msh = 'msh' === ( $GLOBALS['tawhed_art_kind'] ?? '' ); /* «بقلم المشرف» uses this page too (archive-tawhed_msh.php) */ ?>
 <div class="wrap">
   <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><a href="<?php echo esc_url( tawhed_url( 'library' ) ); ?>">المكتبة</a><i class="ti ti-chevron-left"></i><span class="cur" id="crumb">المقالات</span></div>
   <div class="lhead">
-    <div><h1 id="h1">المقالات</h1><p id="count"></p></div>
+    <div><h1 id="h1"><?php echo esc_html( $tawhed_msh ? tawhed_msh_label() : 'المقالات' ); ?></h1><p id="count"></p></div>
   </div>
   <div id="people"></div>
-  <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="ابحث في المقالات"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
+  <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="<?php echo esc_attr( $tawhed_msh ? 'ابحث في ' . tawhed_msh_label() : 'ابحث في المقالات' ); ?>"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
   <div id="fHead"></div>
   <div class="alist" id="list"></div>
   <button class="amore" id="more" hidden>عرض المزيد</button>
@@ -65,12 +66,14 @@ const fmtDate = d => { if (!d || !/^\d{4}-/.test(d)) return d || ''; const [y, m
 const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const norm = s => (s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه');
 // Articles of the site, newest first: { p, title, excerpt, who, page, date, cats }.
-const ARTICLES = ((window.TawhedSiteData && window.TawhedSiteData.ARTICLES) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+const NSEC = <?php echo 'msh' === ( $GLOBALS['tawhed_art_kind'] ?? '' ) ? "'msh'" : "'article'"; ?>; // «جديد»: this list's section
+const ARTICLES = ((window.TawhedSiteData && window.TawhedSiteData[<?php echo 'msh' === ( $GLOBALS['tawhed_art_kind'] ?? '' ) ? "'MSH'" : "'ARTICLES'"; ?>]) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
+const LBL = NSEC === 'msh' ? (window.TAWHED_MSH || 'بقلم المشرف') : 'المقالات';
 const S = TawhedSheikhs, $ = id => document.getElementById(id);
 const PER = 15;
 let cat = window.TAWHED_CAT || 'all', q = '', shown = PER, sort = 'new';
-const F = TawhedFilters, head = F.head($('fHead'), { all: 'أحدث المقالات' });
-F.sort($('fSort'), v => { sort = v; shown = PER; render(); }, { views: 'article' });
+const F = TawhedFilters, head = F.head($('fHead'), { all: NSEC === 'msh' ? LBL : 'أحدث المقالات' });
+F.sort($('fSort'), v => { sort = v; shown = PER; render(); }, { views: NSEC });
 
 // Searchable dropdowns as in every section: categories and writers (with photos); only what has articles is listed.
 let who = 'all';
@@ -94,12 +97,12 @@ function render() {
   const n = arCount(list.length, ['مقال واحد', 'مقالان', 'مقالات', 'مقالًا']), qs = $('q').value.trim();
   $('count').textContent = n;
   head.show({ parts: [who !== 'all' ? 'مقالات ' + S.display(who) : '', cat !== 'all' ? cat : '', qs ? 'بحث «' + qs + '»' : ''], count: n }, clearAll);
-  if ($('crumb')) $('crumb').textContent = cat === 'all' ? 'المقالات' : cat;
+  if ($('crumb')) $('crumb').textContent = cat === 'all' ? LBL : cat;
   $('list').innerHTML = list.length ? list.slice(0, shown).map(a => `<a class="arow" href="${a.page}">
-    <h2>${esc(a.title)}${TawhedNew.badge(a, 'article')}</h2>
+    <h2>${esc(a.title)}${TawhedNew.badge(a, NSEC)}</h2>
     <div class="top">${(a.cats || [])[0] ? `<span class="acat">${esc(a.cats[0]).replace(/&amp;amp;/g, '&amp;')}</span>` : ''}<span><i class="ti ti-calendar"></i> ${fmtDate(a.date)}</span>${TawhedVw(a)}</div>
     ${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
-    <div class="bot${a.who ? '' : ' solo'}">${a.who ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}<span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span></div>
+    <div class="bot${a.who && !window.TAWHED_ONE ? '' : ' solo'}">${a.who && !window.TAWHED_ONE ? `<div class="by"><span class="av" data-sheikh="${esc(a.who)}"></span><span><small>بقلم </small>${S.displayHTML(a.who)}</span></div>` : ''}<span class="go">اقرأ المقال <i class="ti ti-chevron-left"></i></span></div>
   </a>`).join('') : `<div class="aempty">${ARTICLES.length ? 'لا توجد مقالات بهذا الاختيار' : 'لا توجد مقالات بعد'}</div>`;
   $('more').hidden = list.length <= shown;
   S.hydrate($('list'));

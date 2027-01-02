@@ -9,8 +9,8 @@ defined( 'ABSPATH' ) || exit;
 
 /** The tools, in order: page slug => [label, icon, one line]. */
 function tawhed_import_tools() {
-	return array(
-		'tawhed-importer'     => array( 'النقل من الموقع القديم', 'ti-cloud-download', 'نقل منشورات الموقع الحالي إلى أقسامه الجديدة.' ),
+	$tools = array(
+		'tawhed-importer'     => array( 'النقل من الموقع القديم', 'ti-cloud-download', tawhed_one() ? 'منشورات موقع الشيخ الحالي (ووردبريس) بعنوانه: تصنيفاته وسلاسله وروابطه القديمة إلى أقسام هذا الموقع.' : 'نقل منشورات الموقع الحالي إلى أقسامه الجديدة.' ),
 		'tawhed-import-excel' => array( 'من ملف Excel', 'ti-file-spreadsheet', 'قائمة دروس وروابط في ملف xlsx أو csv، تُراجَع ثم تُنشر.' ),
 		'tawhed-safe-names'   => array( 'أسماء آمنة للملفات', 'ti-forms', 'أسماء لاتينية لملفات مجلد قبل رفعه بـ FTP، وتبقى العناوين عربية.' ),
 		'tawhed-import-folder' => array( 'من مجلد', 'ti-folder-down', 'ملفات مجلد من «الملفات» أو حساب FTP تصير مواد.' ),
@@ -27,6 +27,10 @@ function tawhed_import_tools() {
 		'tawhed-images'       => array( 'تخفيف الصور', 'ti-photo-down', 'نسخة خفيفة (WebP) من كل صورة يعرضها الموقع، دون المساس بالأصل.' ),
 		'tawhed-old-content'  => array( 'المحتوى القديم', 'ti-archive', 'منشورات الموقع القديم بعد نقلها: تُخفى أو تُعاد أو تُحذف بضغطة.' ),
 	);
+	if ( tawhed_one() ) { // no magazine and no list of sheikhs there
+		unset( $tools['tawhed-fix-sheikhs'], $tools['tawhed-mag-links'], $tools['tawhed-mag-covers'] );
+	}
+	return (array) apply_filters( 'tawhed_import_tools', $tools );
 }
 
 /** The tools in three groups (0.6.8, the owner asked for more order): title, icon, slugs. */

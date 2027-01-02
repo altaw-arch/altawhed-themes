@@ -41,8 +41,8 @@ get_header();
 .tr .tt{flex:1;min-width:0}
 .tr .tt b{display:block;font-size:14.5px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .who{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:2px;flex-wrap:wrap}
-.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--green);padding:1px 9px;border-radius:20px}
-.tr .who a.ser:hover{background:var(--gold,#C9A24A);color:#2A1E05}.tr .who a.ser i{color:inherit}
+.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--ser-bg,var(--green));padding:1px 9px;border-radius:20px}
+.tr .who a.ser:hover{background:var(--ser-hb,var(--gold,#C9A24A));color:var(--ser-hc,#2A1E05);filter:var(--ser-hf,none)}.tr .who a.ser i{color:inherit}
 .mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .tr .eq{display:none;align-items:flex-end;gap:2px;height:14px;margin-inline-start:4px}
 .tr.now.playing .eq{display:inline-flex}
@@ -57,7 +57,7 @@ get_header();
 .sergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .sercard{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .sercard:hover{border-color:var(--gold);transform:translateY(-2px)}
-.sercard .top{background:linear-gradient(0deg,rgba(20,6,6,.88) 0%,rgba(20,6,6,.35) 70%,rgba(20,6,6,.15) 100%),var(--img,#5A1414);background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
+.sercard .top{background:linear-gradient(0deg,rgba(var(--night-rgb, 20,6,6),.88) 0%,rgba(var(--night-rgb, 20,6,6),.35) 70%,rgba(var(--night-rgb, 20,6,6),.15) 100%),var(--img,var(--p-burgundy-d, #5A1414));background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
 .sercard .top i{position:absolute;top:12px;left:12px;font-size:22px;color:var(--gold-l, #E9C96A)}
 .sercard .top b{font-size:15.5px;line-height:1.55}
 .sercard .bot{padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
@@ -143,8 +143,8 @@ get_header();
 .topics .n{font-size:11px;opacity:.8;margin-inline-start:4px}
 </style>
 <div class="wrap">
-  <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><span class="cur">المنصة العلمية</span></div>
-  <div class="lhead"><div><h1>المنصة العلمية</h1><p id="count"></p></div></div>
+  <div class="crumbs"><a href="<?php echo esc_url( tawhed_url( 'home' ) ); ?>">الرئيسية</a><i class="ti ti-chevron-left"></i><span class="cur"><?php echo esc_html( tawhed_series_word() ); ?></span></div>
+  <div class="lhead"><div><h1><?php echo esc_html( tawhed_series_word() ); ?></h1><p id="count"></p></div></div>
   <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="ابحث عن سلسلة"></label><div id="fSheikh"></div><div id="fTopic"></div></div>
   <div id="pane"></div>
 </div>
@@ -163,7 +163,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -171,7 +171,7 @@ function rowHTML(x, opts = {}) {
   return `<div class="tr" data-id="${x.id}">
     ${opts.num ? `<span class="num">${x.n}</span>` : ''}
     <button class="pb" aria-label="تشغيل ${x.t}"><i class="ti ti-player-play"></i></button>
-    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
+    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh || window.TAWHED_ONE ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
       ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
@@ -227,8 +227,8 @@ const topicOf = id => Object.keys(TOPICS).find(t => TOPICS[t].includes(id)) || '
 const profileUrl = sh => 'sheikh.html?s=' + encodeURIComponent(sh);
 function seriesCard(s, withSheikh) {
   const n = s.count ?? s.lessons.length;
-  return `<a class="sercard${n ? '' : ' empty-s'}" href="series.html?id=${s.id}"><div class="top"${s.img ? ` style="--img:url(${s.img})"` : ''}><span class="tp">${topicOf(s.id)}</span><b>${s.title}</b></div>
-    <div class="bot">${withSheikh ? `<span class="mini" data-sheikh="${String(s.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="nm2">${S.displayHTML(s.sheikh)}</span>` : (n ? arCount(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : 'لم تُنقل دروسها بعد')}
+  return `<a class="sercard${n || s.note ? '' : ' empty-s'}" href="${s.note && s.url ? s.url : `series.html?id=${s.id}`}"><div class="top"${s.img ? ` style="--img:url(${s.img})"` : ''}><span class="tp">${topicOf(s.id)}</span><b>${s.title}</b></div>
+    <div class="bot">${withSheikh && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${String(s.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="nm2">${S.displayHTML(s.sheikh)}</span>` : (n ? arCount(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : s.note || 'لم تُنقل دروسها بعد')}
     <span class="play" title="تشغيل السلسلة" aria-label="تشغيل السلسلة"><i class="ti ti-player-play"></i></span></div></a>`;
 }
 

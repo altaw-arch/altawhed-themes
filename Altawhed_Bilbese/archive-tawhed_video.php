@@ -101,8 +101,8 @@ function render() {
   $('grid').innerHTML = list.length ? pg.take(list).map(v => `
     <a class="vc" href="index.html#${v.id}">
       <div class="th" style="background-image:url(${v.img || (v.yt ? 'https://i.ytimg.com/vi/' + v.yt + '/hqdefault.jpg' : '')})">${TawhedNew.pic(v, 'video')}${v.dur && window.TawhedDur ? `<span class="vdur">${TawhedDur(v.dur)}</span>` : ''}<span class="play"><span><i class="ti ti-player-play"></i></span></span></div>
-      <div class="row"><span class="av" data-sheikh="${String(v.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span>
-        <div style="min-width:0"><h3>${v.title}</h3><div class="who">${S.displayHTML(v.sheikh)}</div>${v.date ? `<div class="when">${v.date}${TawhedVw(v)}</div>` : ''}</div></div>
+      <div class="row">${window.TAWHED_ONE ? '' : `<span class="av" data-sheikh="${String(v.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span>`}
+        <div style="min-width:0"><h3>${v.title}</h3>${window.TAWHED_ONE ? '' : `<div class="who">${S.displayHTML(v.sheikh)}</div>`}${v.date ? `<div class="when">${v.date}${TawhedVw(v)}</div>` : ''}</div></div>
     </a>`).join('') : (pg.take([]), '<div class="empty">لا توجد نتائج</div>');
   S.hydrate($('grid'));
 }

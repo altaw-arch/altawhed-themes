@@ -9,6 +9,7 @@ define( 'TAWHED_VERSION', '0.7.38' ); // raise with every release so browsers fe
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
+require TAWHED_DIR . '/inc/site-kind.php'; // this site, or one sheikh's
 require TAWHED_DIR . '/inc/content-model.php';
 require TAWHED_DIR . '/inc/video-backup.php'; // a YouTube video's copy on the storage
 require TAWHED_DIR . '/inc/numbers.php'; // «أرقام العرض»

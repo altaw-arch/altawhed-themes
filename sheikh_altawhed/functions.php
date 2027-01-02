@@ -1,6 +1,7 @@
 <?php
 /**
- * Theme bootstrap for sheikh_altawhed: one sheikh's site, built on the engine of Altawhed_Bilbese 0.6.37 (موقع التوحيد – بلبيس).
+ * Theme bootstrap for sheikh_altawhed: one sheikh's site, built over Altawhed_Bilbese (موقع التوحيد – بلبيس): this
+ * folder holds only what is its own, tools/build.py joins the two.
  */
 
 defined( 'ABSPATH' ) || exit;
@@ -9,6 +10,9 @@ define( 'TAWHED_VERSION', '0.2.106' ); // raise with every release so browsers f
 define( 'TAWHED_DIR', get_template_directory() );
 define( 'TAWHED_URI', get_template_directory_uri() );
 
+define( 'TAWHED_ONE', true ); // one sheikh's site (inc/site-kind.php)
+
+require TAWHED_DIR . '/inc/site-kind.php';
 require TAWHED_DIR . '/inc/msh.php';
 require TAWHED_DIR . '/inc/content-model.php';
 require TAWHED_DIR . '/inc/video-backup.php'; // a YouTube video's copy on the storage

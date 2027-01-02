@@ -108,7 +108,7 @@ add_filter(
 		$page = tawhed_known_page();
 		if ( $page ) {
 			status_header( 200 );
-			return TAWHED_DIR . '/templates/' . $page . '.php';
+			return get_theme_file_path( 'templates/' . $page . '.php' ); // a child theme's own, else this theme's
 		}
 		if ( 'about' === get_query_var( 'tawhed_embed' ) ) {
 			header( 'Vary: Sec-Fetch-Dest' ); // two answers to one address: a page cache must keep them apart
@@ -202,7 +202,7 @@ add_filter(
 	'document_title_parts',
 	function ( $parts ) {
 		$page   = tawhed_known_page();
-		$titles = array( 'series-index' => 'المنصة العلمية', 'duaat' => 'الدعاة', 'library' => 'المكتبة', 'about' => tawhed_about_label() );
+		$titles = array( 'series-index' => tawhed_series_word(), 'duaat' => 'الدعاة', 'library' => 'المكتبة', 'about' => tawhed_about_label() );
 		if ( is_search() ) {
 			$parts['title'] = 'نتائج البحث عن «' . get_search_query() . '»';
 		} elseif ( is_404() ) {
@@ -229,7 +229,7 @@ add_filter(
  */
 function tawhed_known_page() {
 	$page = (string) get_query_var( 'tawhed_page' );
-	if ( ! in_array( $page, array( 'library', 'series-index', 'duaat', 'sheikh-audio', 'about', 'season' ), true ) ) {
+	if ( ! in_array( $page, (array) apply_filters( 'tawhed_pages', array( 'library', 'series-index', 'duaat', 'sheikh-audio', 'about', 'season' ) ), true ) ) {
 		return '';
 	}
 	// Only at its own address (/lib/, /shk/20/aud/…) or at the site's root with the query form; any other address
@@ -268,6 +268,7 @@ function tawhed_url( $key ) {
 		'consultations' => get_post_type_archive_link( 'tawhed_consult' ),
 		'magazine'      => get_post_type_archive_link( 'tawhed_magazine' ),
 		'articles'      => get_post_type_archive_link( 'tawhed_article' ),
+		'msh'           => post_type_exists( 'tawhed_msh' ) ? get_post_type_archive_link( 'tawhed_msh' ) : '',
 		'series'        => $page( 'plt', 'series-index' ),
 		'duaat'         => $page( 'shk', 'duaat' ),
 		'about'         => $page( tawhed_about_slug(), 'about' ),
@@ -293,6 +294,9 @@ function tawhed_current_key() {
 	if ( is_tax( 'tawhed_article_cat' ) ) {
 		return 'articles';
 	}
+	if ( is_tax( 'tawhed_msh_cat' ) ) {
+		return 'msh';
+	}
 	if ( 'duaat' === $page || 'sheikh-audio' === $page || is_tax( 'tawhed_sheikh' ) ) {
 		return 'duaat';
 	}
@@ -315,6 +319,7 @@ function tawhed_current_key() {
 		'tawhed_consult'    => 'consultations',
 		'tawhed_magazine'   => 'magazine',
 		'tawhed_article'    => 'articles',
+		'tawhed_msh'        => 'msh',
 	);
 	return $map[ is_array( $type ) ? reset( $type ) : $type ] ?? '';
 }
@@ -332,8 +337,11 @@ function tawhed_menu_items() {
 		array( 'library', 'المكتبة' ),
 		array( 'consultations', 'استشارات' ),
 		array( 'duaat', 'الدعاة' ),
-		array( 'series', 'المنصة' ),
+		array( 'series', tawhed_one() ? 'السلاسل' : 'المنصة' ),
 	);
+	if ( tawhed_one() ) {
+		$default = array_filter( $default, fn( $d ) => 'duaat' !== $d[0] ); // one sheikh's site: no «الدعاة» page
+	}
 	$items = array();
 	// The menu saved on «واجهة الموقع ← الرئيسية والقائمة» (inc/admin/manage.php); its keys «library» and «consult» are
 	// this file's «books» and «consultations».
@@ -342,6 +350,9 @@ function tawhed_menu_items() {
 	if ( $saved ) {
 		foreach ( $saved as $m ) {
 			$key     = $alias[ $m['key'] ] ?? $m['key'];
+			if ( 'duaat' === $key && tawhed_one() ) {
+				continue; // one sheikh's site: no «الدعاة» page
+			}
 			$items[] = array( $key, $m['label'], $m['url'] ?: tawhed_url( $key ) );
 		}
 	} else {
@@ -354,25 +365,29 @@ function tawhed_menu_items() {
 	// Order agreed with the owner: …، كتب، مقالات، استشارات، مجلة التوحيد، … (the magazine right after the consultations,
 	// or in المكتبة's place when the consultations are not in the menu).
 	$flat     = array();
-	$magazine = array( 'magazine', 'مجلة التوحيد', tawhed_url( 'magazine' ) );
+	$magazine = tawhed_one() ? null : array( 'magazine', 'مجلة التوحيد', tawhed_url( 'magazine' ) );
 	$has_lib  = in_array( 'library', array_column( $items, 0 ), true );
 	$has_ask  = in_array( 'consultations', array_column( $items, 0 ), true );
 	foreach ( $items as $it ) {
 		if ( 'library' === $it[0] ) {
 			$flat[] = array( 'books', 'كتب', tawhed_url( 'books' ) );
 			$flat[] = array( 'articles', 'مقالات', tawhed_url( 'articles' ) );
-			if ( ! $has_ask ) {
+			if ( $magazine && ! $has_ask ) {
 				$flat[] = $magazine;
 			}
 		} else {
 			$flat[] = $it;
-			if ( 'consultations' === $it[0] && $has_lib ) {
+			if ( $magazine && 'consultations' === $it[0] && $has_lib ) {
 				$flat[] = $magazine;
 			}
 		}
+		// «بقلم المشرف» right after the articles, while it is on (and once it has an item: see the filter below).
+		if ( in_array( $it[0], array( 'library', 'articles' ), true ) && post_type_exists( 'tawhed_msh' ) && ! in_array( 'msh', array_column( $flat, 0 ), true ) ) {
+			$flat[] = array( 'msh', 'بقلم المشرف', tawhed_url( 'msh' ) );
+		}
 	}
 	$items    = $flat;
-	$type_of = array( 'recitations' => 'tawhed_recitation', 'videos' => 'tawhed_video', 'audio' => 'tawhed_audio', 'books' => 'tawhed_book', 'consultations' => 'tawhed_consult', 'magazine' => 'tawhed_magazine', 'articles' => 'tawhed_article' );
+	$type_of = array( 'recitations' => 'tawhed_recitation', 'videos' => 'tawhed_video', 'audio' => 'tawhed_audio', 'books' => 'tawhed_book', 'consultations' => 'tawhed_consult', 'magazine' => 'tawhed_magazine', 'articles' => 'tawhed_article', 'msh' => 'tawhed_msh' );
 	return array_values(
 		array_filter(
 			$items,
@@ -386,8 +401,8 @@ function tawhed_menu_items() {
 					$terms = get_terms( array( 'taxonomy' => 'duaat' === $it[0] ? 'tawhed_sheikh' : 'tawhed_series', 'hide_empty' => true, 'number' => 1, 'fields' => 'ids' ) );
 					return ! is_wp_error( $terms ) && ! empty( $terms );
 				}
-				if ( 'library' === $it[0] ) { // shown when any of its three sections has something
-					foreach ( array( 'tawhed_book', 'tawhed_article', 'tawhed_magazine' ) as $t ) {
+				if ( 'library' === $it[0] ) { // shown when any of its sections has something
+					foreach ( tawhed_one() ? array( 'tawhed_book', 'tawhed_article' ) : array( 'tawhed_book', 'tawhed_article', 'tawhed_magazine' ) as $t ) {
 						$c = wp_count_posts( $t );
 						if ( $c && $c->publish > 0 ) {
 							return true;
@@ -439,3 +454,29 @@ function tawhed_sheikh_audio_url( $term ) {
 	}
 	return trailingslashit( get_term_link( $term ) ) . 'aud/';
 }
+
+/*
+ * One sheikh's site (sheikh_altawhed): no «الدعاة» page and no sheikh pages. Their addresses (from the old site, a
+ * shared link) are not lost: a sheikh's audio page leads to the audio section, the others to the home page.
+ */
+add_action(
+	'template_redirect',
+	function () {
+		if ( ! tawhed_one() ) {
+			return;
+		}
+		$page = tawhed_known_page();
+		if ( 'sheikh-audio' === $page ) {
+			// A shared lecture's mark (?play=, from /aud/<id>/) goes along to the audio section.
+			$play = isset( $_GET['play'] ) ? preg_replace( '/[^a-z0-9]/', '', strtolower( (string) wp_unslash( $_GET['play'] ) ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification
+			$to   = tawhed_url( 'audio' ) ?: home_url( '/' );
+			wp_safe_redirect( $play ? add_query_arg( 'play', $play, $to ) : $to, 301 );
+			exit;
+		}
+		if ( 'duaat' === $page || is_tax( 'tawhed_sheikh' ) ) {
+			wp_safe_redirect( home_url( '/' ), 301 );
+			exit;
+		}
+	},
+	1
+);

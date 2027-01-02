@@ -171,9 +171,11 @@ function tawhed_palette_vars( $p = null ) {
 /**
  * Names of their own for four of them (--p-sand …): the shared stylesheets ask for these where موقع التوحيد keeps a fixed
  * colour that is not its --sand, --line … (and its dark mode changes those); it does not set them, so its own colour stays.
+ * And the few looks that are not the same in the two: a series' chip, the footer's icons, an article's category.
  */
 function tawhed_palette_alias() {
-	return '--p-sand:var(--sand);--p-line:var(--line);--p-cream:var(--cream);--p-burgundy-d:var(--burgundy-d);';
+	return '--p-sand:var(--sand);--p-line:var(--line);--p-cream:var(--cream);--p-burgundy-d:var(--burgundy-d);'
+		. '--ser-bg:var(--burgundy);--ser-hb:var(--burgundy);--ser-hc:#fff;--ser-hf:brightness(.85);--ft-align:center;--ft-s1:0;--art-cat-h:rgb(var(--night-rgb));';
 }
 
 /** The variables as one CSS rule. */

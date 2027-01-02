@@ -39,8 +39,8 @@ get_header();
 .tr .tt{flex:1;min-width:0}
 .tr .tt b{display:block;font-size:14.5px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .who{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:2px;flex-wrap:wrap}
-.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--green);padding:1px 9px;border-radius:20px}
-.tr .who a.ser:hover{background:var(--gold,#C9A24A);color:#2A1E05}.tr .who a.ser i{color:inherit}
+.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--ser-bg,var(--green));padding:1px 9px;border-radius:20px}
+.tr .who a.ser:hover{background:var(--ser-hb,var(--gold,#C9A24A));color:var(--ser-hc,#2A1E05);filter:var(--ser-hf,none)}.tr .who a.ser i{color:inherit}
 .mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .tr .eq{display:none;align-items:flex-end;gap:2px;height:14px;margin-inline-start:4px}
 .tr.now.playing .eq{display:inline-flex}
@@ -55,7 +55,7 @@ get_header();
 .sergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .sercard{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .sercard:hover{border-color:var(--gold);transform:translateY(-2px)}
-.sercard .top{background:linear-gradient(0deg,rgba(20,6,6,.88) 0%,rgba(20,6,6,.35) 70%,rgba(20,6,6,.15) 100%),var(--img,#5A1414);background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
+.sercard .top{background:linear-gradient(0deg,rgba(var(--night-rgb, 20,6,6),.88) 0%,rgba(var(--night-rgb, 20,6,6),.35) 70%,rgba(var(--night-rgb, 20,6,6),.15) 100%),var(--img,var(--p-burgundy-d, #5A1414));background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
 .sercard .top i{position:absolute;top:12px;left:12px;font-size:22px;color:var(--gold-l, #E9C96A)}
 .sercard .top b{font-size:15.5px;line-height:1.55}
 .sercard .bot{padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
@@ -67,6 +67,9 @@ get_header();
 .tabs button{all:unset;cursor:pointer;padding:9px 14px;font-size:14px;font-weight:600;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-.5px}
 .tabs button:hover{color:var(--burgundy)}
 .tabs button.on{color:var(--burgundy);border-bottom-color:var(--burgundy)}
+.amore{display:block;margin:20px auto 0;font-family:Cairo;font-size:14px;font-weight:700;padding:9px 26px;border-radius:999px;border:.5px solid var(--line);background:#fff;color:var(--burgundy);cursor:pointer}
+.amore:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
+.amore[hidden]{display:none}
 .tabs .n{font-size:11px;background:var(--sand);color:var(--ink-2);border-radius:20px;padding:0 7px;margin-inline-start:4px}
 </style>
 <div class="wrap">
@@ -92,7 +95,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -100,11 +103,11 @@ function rowHTML(x, opts = {}) {
   return `<div class="tr" data-id="${x.id}">
     ${opts.num ? `<span class="num">${x.n}</span>` : ''}
     <button class="pb" aria-label="تشغيل ${x.t}"><i class="ti ti-player-play"></i></button>
-    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
+    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh || window.TAWHED_ONE ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
       ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a${x.mp3 ? ' class="hide-sm"' : ''} data-watch href="${x.series ? `series.html?id=${x.series}&n=${x.n}&watch=1` : 'https://www.youtube.com/watch?v=' + x.yt}"${x.series ? '' : ' target="_blank" rel="noopener"'} aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
-      ${x.mp3 ? `<a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>` : ''}
+      ${x.mp3 && !x.nodl ? `<a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>` : ''}
       <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
@@ -128,8 +131,8 @@ function paintRows(st) {
 addEventListener('pagehide', A.onChange(paintRows));
 
 // One way of filtering in every section (assets/site/filters.js): search · sheikh · category · order, a heading that
-// says what is shown, «مسح التصفية», «عرض المزيد». Every audio item (not only the latest 24), newest first.
-const F = TawhedFilters;
+// says what is shown, «مسح التصفية», «عرض المزيد». Every audio item, newest first.
+const F = TawhedFilters, ONE = !!window.TAWHED_ONE;
 const ALL = D.SERIES.flatMap(s => s.lessons.filter(l => l.snd).map(l => Object.assign({ seriesTitle: s.title, series: s.id, sheikh: s.sheikh }, l)))
   .concat(D.SINGLES).map((x, i) => [x, i]).sort((p, r) => String(r[0].date || '').localeCompare(String(p[0].date || '')) || p[1] - r[1]).map(p => p[0]);
 // A shared item's link (/aud/<id>/ → ?play=): that item first in the list, and marked.
@@ -139,15 +142,20 @@ let q = '', qRaw = '', cat = window.TAWHED_CAT || 'all', who = 'all', sort = 'ne
 const forms = ['مادة صوتية واحدة', 'مادتان صوتيتان', 'مواد صوتية', 'مادة صوتية'];
 // The series and the sheikhs that have audio: one of videos alone is not counted here.
 const SER = D.SERIES.filter(s => s.lessons.some(l => l.snd)).length, WHO = D.sheikhs.filter(s => ALL.some(x => x.sheikh === s));
-$('count').textContent = arCount(WHO.length, ['شيخ واحد', 'شيخان', 'مشايخ', 'شيخًا']) + ' · ' + arCount(SER, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']);
+$('count').textContent = ONE
+  ? arCount(ALL.length, forms) + (SER ? ' · ' + arCount(SER, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']) : '')
+  : arCount(WHO.length, ['شيخ واحد', 'شيخان', 'مشايخ', 'شيخًا']) + ' · ' + arCount(SER, ['سلسلة واحدة', 'سلسلتان', 'سلاسل', 'سلسلة']);
 const fWho = TawhedCombo.create($('fWho'), { label: 'الشيخ', placeholder: 'ابحث عن شيخ', onChange: v => { who = v; PR.set(v); pg.reset(); render(); },
   items: [{ value: 'all', label: 'كل المشايخ', icon: 'ti-users', count: ALL.length }, ...D.sheikhs.map(s => ({ value: s, sheikh: s, count: ALL.filter(x => x.sheikh === s).length })).filter(x => x.count)] });
+if (ONE && D.sheikhs.length < 2) $('fWho').remove(); // one sheikh: nothing to choose
 const catItems = [{ value: 'all', label: 'كل الصوتيات', count: ALL.length }, { value: 'series', label: 'السلاسل العلمية', count: ALL.filter(x => x.seriesTitle).length }, ...[...new Set(D.SINGLES.map(x => x.cat).filter(Boolean))].map(c => ({ value: c, label: c, count: D.SINGLES.filter(x => x.cat === c).length })), ...D.SERIES.filter(s => s.lessons.some(l => l.mp3)).map(s => ({ value: 'ser:' + s.id, label: s.title, icon: 'ti-list-numbers', count: s.lessons.filter(l => l.mp3).length }))];
 if (!catItems.some(i => i.value === cat)) cat = 'all'; // a category page with nothing to list
-const fCat = TawhedCombo.create($('fCat'), { label: 'التصنيف', placeholder: 'ابحث عن تصنيف', value: cat, onChange: v => { cat = v; pg.reset(); render(); }, items: catItems });
-const fSort = F.sort($('fSort'), v => { sort = v; pg.reset(); render(); }, { views: 'audio', word: 'الأكثر استماعًا' });
-const head = F.head($('fHead'), { all: 'جديد الصوتيات' });
-const pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_audio || 30);
+const fCat = TawhedCombo.create($('fCat'), { label: 'التصنيف', placeholder: 'ابحث عن تصنيف', value: cat, onChange: v => { cat = v; pg.reset(); render(); },
+  items: catItems });
+
+F.sort($('fSort'), v => { sort = v; pg.reset(); render(); }, { views: 'audio', word: 'الأكثر استماعًا' });
+const head = F.head($('fHead'), { all: ONE ? 'كل الصوتيات' : 'جديد الصوتيات' });
+const pg = F.pager($('more'), (window.TAWHED_NUM || {}).page_audio || (ONE ? 40 : 30));
 $('more').addEventListener('click', () => { pg.more(); render(); });
 $('q').addEventListener('input', e => { qRaw = e.target.value.trim(); q = norm(qRaw); pg.reset(); render(); });
 function clearAll() { q = qRaw = ''; $('q').value = ''; cat = 'all'; fCat.set('all'); who = 'all'; fWho.set('all'); PR.set('all'); pg.reset(); render(); }

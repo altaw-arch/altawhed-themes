@@ -1,31 +1,10 @@
-// Sheikh photos, taken from the live الدعاة page (https://altawhed.net/?page_id=9349).
+// Sheikh names and photos, from the site's data (window.TawhedSheikhsList).
 // In the WordPress theme this list is the "الداعية" taxonomy with an image field per sheikh.
 // Any element with [data-sheikh="name"] gets the sheikh's photo; without a photo it shows initials.
 window.TawhedSheikhs = (() => {
-  const BASE = 'https://altawhed.net/wp-content/uploads/';
+  const BASE = location.origin + '/wp-content/uploads/'; // a photo saved as a path inside this site's uploads
   // [full name, photo path under uploads (null = no real photo), section link]
-  const LIST = [
-    ['الشيخ محمد صفوت نور الدين (رحمه الله)', '2024/10/artworks-000499790880-l8nlep-t500x500-300x300.jpg', '?cat=49'],
-    ['الشيخ صفوت الشوادفي (رحمه الله)', '2024/10/الشوادفي-e1731708318136.jpg', '?cat=218'],
-    ['الشيخ زكريا حسيني (رحمه الله)', '2024/10/221827241_319643399729217_5000847503550100273_n-300x300.jpg', '?cat=148'],
-    ['الشيخ الدكتور جمال المراكبي', '2024/10/116809854_10163790137595433_9123600953652145105_n-e1731843950924-300x300.jpg', '?cat=51'],
-    ['الشيخ محمود مرسي (رحمه الله)', '2024/10/مرسي-e1731708619369-300x300.png', '?cat=232'],
-    ['الشيخ أشرف وهيب (رحمه الله)', '2024/10/وهيب-e1731708713724.jpg', '?cat=228'],
-    ['الشيخ الدكتور محمد حسانين (رحمه الله)', '2024/10/snapedit_1728468013713-e1731708801932-300x300.png', '?cat=41'],
-    ['الشيخ الدكتور صبري عبد المجيد', '2024/10/صبري-عبد-المجيد-e1731708855263-300x300.png', '?cat=61'],
-    ['الشيخ الدكتور محمد عبد العزيز', '2024/10/5878-e1731708923461-300x300.png', '?cat=54'],
-    ['الشيخ الدكتور أحمد سليمان أيوب', '2024/11/أحمد-سليمان-e1731876400845-300x300.png', '?cat=50'],
-    ['الشيخ ثروت الحسني', '2024/10/ثروت1-e1731709109262-300x300.png', '?cat=115'],
-    ['الشيخ علي حسين', null, '?cat=227'], // the live page shows a generic placeholder icon
-    ['الشيخ محمد سيف (رحمه الله)', '2024/11/125332453_3335801526531247_3328019044864117596_n.jpg', '?cat=204'],
-    ['الشيخ صلاح نجيب الدق', '2024/10/888888888777777777-e1731709166384-300x300.png', '?cat=202'],
-    ['الشيخ الدكتور خالد فتحي', '2024/10/خالد-فتحي-e1731709278161.png', '?cat=52'],
-    ['الشيخ الدكتور سيد عبد العال', '2024/10/عبد-العال-e1731709358412-300x300.jpg', '?cat=116'],
-    ['الشيخ يحيى زكريا', '2024/10/87000066-e1731817395573-300x300.png', '?cat=9'],
-    ['الشيخ أحمد عبد السلام', '2024/10/أحمد-عبد-السلام-e1731816070616-300x300.png', '?cat=141'],
-    ['الشيخ أحمد حفني', '2024/12/حفني-e1735029476678-300x300.jpg', '?cat=119'],
-    ['الشيخ الدكتور محمود عبد الحكيم', '2024/10/عبد-الحكيم-e1731847195748-300x300.png', '?cat=213'],
-  ];
+  const LIST = []; // (the prototype's fixed list; the theme reads window.TawhedSheikhsList from the site)
 
   // Match names however they are written: "د. خالد فتحي" = "الشيخ الدكتور خالد فتحي".
   const norm = s => s.replace(/\(.*?\)/g, '').replace(/الشيخ|الدكتور|د\./g, '')
@@ -37,7 +16,7 @@ window.TawhedSheikhs = (() => {
   // encoded («%D8%A7…», as the database may hold it) is not encoded twice, which broke every photo with an Arabic name.
   const plain = u => { try { return decodeURI(u); } catch (_) { return u; } };
   const abs = (u, base) => !u ? null : plain(/^(https?:)?\/\//.test(u) ? u : base + u);
-  const byName = new Map(SOURCE.map(([name, img, link, , misc]) => [norm(name), { name, misc: !!misc, img: abs(img, BASE), link: SOURCE === LIST ? 'https://altawhed.net/' + link : link }]));
+  const byName = new Map(SOURCE.map(([name, img, link, , misc]) => [norm(name), { name, misc: !!misc, img: abs(img, BASE), link }]));
 
   const style = document.createElement('style');
   // The title ("الشيخ/" or "د/") and "(رحمه الله)" are black; the name itself is in the site's burgundy.
@@ -109,15 +88,25 @@ window.TawhedSheikhs = (() => {
       return path(u.pathname) !== '' && (path(location.pathname) + '/').startsWith(path(u.pathname) + '/');
     } catch (_) { return false; }
   };
-  document.addEventListener('mouseover', e => {
+  // On one sheikh's own site his page is the «عن الشيخ» window (share.js), and only his name leads there (window.TAWHED_SHEIKH,
+  // from header.php): another name, such as the supervisor's, is left as it is. On that page itself his name is just his name.
+  const ONE = !!(window.TAWHED_ONE || (window.TAWHED_W || {}).one);
+  const ownPage = ONE && (/[?&]tawhed_embed=about\b/.test(location.search) || window.top !== window);
+  if (ownPage) document.documentElement.classList.add('sk-own');
+  if (!ONE) document.addEventListener('mouseover', e => {
     const el = e.target.closest && e.target.closest('[data-sk], .mini[data-sheikh]');
     if (el && !el.classList.contains('sk-here')) { const s = find(el.dataset.sk || el.dataset.sheikh); if (s && s.link && onOwnPage(s)) el.classList.add('sk-here'); }
   }, true);
   document.addEventListener('click', e => {
-    if (e.defaultPrevented || e.button) return;
+    if (e.defaultPrevented || e.button || ownPage || (ONE && e.target.closest && e.target.closest('.tw-about-page'))) return;
     const el = e.target.closest && e.target.closest('[data-sk], .mini[data-sheikh]');
-    if (!el || el.closest('button, [role="button"], [role="tab"], [role="option"], [role="listbox"], .tcb, label, select, .tap')) return; // a filter's list chooses the sheikh
+    if (!el || el.closest('button, [role="button"], [role="tab"], [role="option"], [role="listbox"], .tcb, label, select' + (ONE ? ', [data-about-open]' : '') + ', .tap')) return; // a filter's list chooses the sheikh
     const s = find(el.dataset.sk || el.dataset.sheikh), a = el.closest('a[href]');
+    if (ONE) {
+      if (!window.TawhedAboutOpen || !s || !window.TAWHED_SHEIKH || s !== find(window.TAWHED_SHEIKH)) return;
+      e.preventDefault(); e.stopPropagation();
+      return window.TawhedAboutOpen();
+    }
     if (!s || !s.link || onOwnPage(s)) return; // on his own page his name is just his name
     const u = new URL(s.link, location.href); if (!/^https?:$/.test(u.protocol)) return;
     const url = u.href;

@@ -4,7 +4,7 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 ?>
 <style>
-/* المكتبة: the hub of three sections (الكتب، المقالات، المجلة): a card for each, then the newest items of each. */
+/* المكتبة: the hub of its sections (الكتب، المقالات، والمجلة في موقع التوحيد): a card for each, then the newest items of each. */
 .lhead{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;flex-wrap:wrap;margin-bottom:14px}
 .lhead h1{margin:0;font-size:26px}
 .lhead p{margin:2px 0 0;font-size:13px;color:var(--ink-2)}
@@ -24,7 +24,7 @@ get_header();
 .lrow{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px}
 .lbook{display:flex;flex-direction:column;gap:6px;min-width:0}
 .lbook .cv{aspect-ratio:3/4;border-radius:10px;background:center/cover no-repeat var(--sand);display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:10px;color:var(--gold-t, #E9D9A6);font-family:Amiri,serif;font-size:15px;line-height:1.6;border:.5px solid var(--line)}
-.lbook .cv.gen{background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,var(--c,#7A1F1F) 0%,#2A0A0A 100%)}
+.lbook .cv.gen{background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(var(--gold-rgb, 201,162,74),.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,var(--c,var(--burgundy, #7A1F1F)) 0%,var(--deep-2, #2A0A0A) 100%)}
 .lbook .cv.gen .orn{color:var(--gold);font-size:11px;letter-spacing:4px;margin-bottom:6px}
 .lbook h3{font-size:13px;line-height:1.6;margin:0;color:var(--ink)}
 .lbook:hover h3{color:var(--burgundy)}
@@ -49,7 +49,9 @@ get_header();
   <div class="lcards" id="cards"></div>
   <section class="lsec" id="sBooks"><h2 class="sec-h"><i class="ti ti-books"></i>جديد الكتب<a href="<?php echo esc_url( tawhed_url( 'books' ) ); ?>">كل الكتب <i class="ti ti-chevron-left"></i></a></h2><div class="lrow" id="books"></div></section>
   <section class="lsec" id="sArts"><h2 class="sec-h"><i class="ti ti-article"></i>جديد المقالات<a href="<?php echo esc_url( tawhed_url( 'articles' ) ); ?>">كل المقالات <i class="ti ti-chevron-left"></i></a></h2><div class="larts" id="arts"></div></section>
+<?php if ( ! tawhed_one() ) : ?>
   <section class="lsec" id="sMag"><h2 class="sec-h"><i class="ti ti-news"></i>جديد مجلة التوحيد<a href="<?php echo esc_url( tawhed_url( 'magazine' ) ); ?>">كل الأعداد <i class="ti ti-chevron-left"></i></a></h2><div class="lrow" id="mag"></div></section>
+<?php endif; ?>
 </div>
 <?php
 add_action(
@@ -67,11 +69,11 @@ const BOOKS = (T.BOOKS || []).slice().sort((a, b) => (b.date || '').localeCompar
 const ARTS = (T.ARTICLES || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || ''));
 const MAG = (T.MAGAZINE || []).slice(); // already newest first (by Hijri year and month)
 
-// The three sections of the library, always all three (one still empty says so).
+// The sections of the library, always all of them (one still empty says so).
 const SECS = [
   { k: 'books', label: 'الكتب', ic: 'ti-books', c: 'var(--burgundy, #7A1F1F)', n: BOOKS.length, url: U.books || 'books.html', forms: ['كتاب واحد', 'كتابان', 'كتب', 'كتابًا'], none: 'لا كتب بعد', box: 'sBooks' },
   { k: 'articles', label: 'المقالات', ic: 'ti-article', c: 'var(--green, #1F6B45)', n: ARTS.length, url: U.articles || 'articles.html', forms: ['مقال واحد', 'مقالان', 'مقالات', 'مقالًا'], none: 'لا مقالات بعد', box: 'sArts' },
-  { k: 'magazine', label: 'مجلة التوحيد', ic: 'ti-news', c: '#6B4E16', n: MAG.length, url: U.magazine || 'magazine.html', forms: ['عدد واحد', 'عددان', 'أعداد', 'عددًا'], none: 'لا أعداد بعد', box: 'sMag' },
+  ...(window.TAWHED_ONE ? [] : [{ k: 'magazine', label: 'مجلة التوحيد', ic: 'ti-news', c: '#6B4E16', n: MAG.length, url: U.magazine || 'magazine.html', forms: ['عدد واحد', 'عددان', 'أعداد', 'عددًا'], none: 'لا أعداد بعد', box: 'sMag' }]),
 ];
 $('count').textContent = SECS.filter(s => s.n).map(s => arCount(s.n, s.forms)).join(' · ');
 $('cards').innerHTML = SECS.map(s => `<a class="lcard" href="${s.url}" style="--c:${s.c}"><span class="ic"><i class="ti ${s.ic}"></i></span><span class="tx"><b>${s.label}</b><small>${s.n ? arCount(s.n, s.forms) : s.none}</small></span><span class="go"><i class="ti ti-chevron-left"></i></span></a>`).join('');
@@ -80,11 +82,11 @@ SECS.forEach(s => { $(s.box).querySelector('.sec-h a').href = s.url; if (!s.n) $
 const cover = (b, k, sub) => `<a class="lbook" href="${b.page}">
   <span class="cv${b.img ? '' : ' gen'}" style="${b.img ? `background-image:url('${b.img}')` : `--c:${COLORS[k % COLORS.length]}`}">${b.img ? '' : `<span class="orn">✦ ✦ ✦</span>${esc(b.title.replace(/^كتاب\s+/, ''))}`}</span>
   <h3>${esc(b.title)}</h3>${sub ? `<small>${sub}</small>` : ''}</a>`;
-if ($('books')) $('books').innerHTML = BOOKS.slice(0, 6).map((b, k) => cover(b, k, b.author ? S.display(b.author) : '')).join('');
+if ($('books')) $('books').innerHTML = BOOKS.slice(0, 6).map((b, k) => cover(b, k, b.author && !window.TAWHED_ONE ? S.display(b.author) : '')).join('');
 if ($('mag')) $('mag').innerHTML = MAG.slice(0, 6).map((m, k) => cover(m, k + 2, '')).join('');
 if ($('arts')) $('arts').innerHTML = ARTS.slice(0, 5).map(a => `<a class="lart" href="${a.page}">
   <h3>${esc(a.title)}</h3>${a.excerpt ? `<p class="ex">${esc(a.excerpt)}</p>` : ''}
-  <span class="by">${a.who ? `<span class="mini" data-sheikh="${esc(a.who)}"></span><span>بقلم ${S.displayHTML(a.who)}</span><span>·</span>` : ''}<span>${fmtDate(a.date)}</span>${TawhedVw(a)}</span></a>`).join('');
+  <span class="by">${a.who && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${esc(a.who)}"></span><span>بقلم ${S.displayHTML(a.who)}</span><span>·</span>` : ''}<span>${fmtDate(a.date)}</span>${TawhedVw(a)}</span></a>`).join('');
 S.hydrate(document);
 
 

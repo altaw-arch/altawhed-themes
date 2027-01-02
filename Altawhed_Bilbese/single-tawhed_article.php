@@ -48,7 +48,7 @@ get_header();
 .art-head.has-pic .art-who .av{box-shadow:0 0 0 1.5px var(--gold-l, #E9C96A)}
 /* The category capsule in green (gold under the pointer), apart from the title's dark box (owner, 13 Dec 2026: the pale one vanished on a light picture). */
 .art-head.has-pic .art-cat{align-self:flex-start;background:var(--green);border:0;color:#fff;box-shadow:0 2px 8px rgba(0,0,0,.25);transition:background .15s,color .15s}
-.art-head.has-pic .art-cat:hover,.art-head.has-pic .art-cat:focus-visible{background:#E9C96A;color:#3B0F0F}
+.art-head.has-pic .art-cat:hover,.art-head.has-pic .art-cat:focus-visible{background:var(--gold-l, #E9C96A);color:var(--art-cat-h, #3B0F0F)}
 .art-head.has-pic h1{color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.35)}
 .art-head.has-pic .art-lede{color:var(--p-sand, #F1E9D2)}
 .art-head.has-pic .art-who{color:#fff}

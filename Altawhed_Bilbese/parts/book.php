@@ -51,7 +51,7 @@ $tawhed_author_html = $tawhed_sk
 	: esc_html( $tawhed_auth );
 $tawhed_rows = array_filter(
 	array(
-		array( 'ti-user-edit', 'المؤلف', $tawhed_sk ? '<a href="' . esc_url( get_term_link( $tawhed_sk ) ) . '" data-sheikh-name="' . esc_attr( $tawhed_full ) . '">' . tawhed_sheikh_display_html( $tawhed_full ) . '</a>' : esc_html( $tawhed_auth ) ),
+		array( 'ti-user-edit', 'المؤلف', $tawhed_sk ? '<a href="' . esc_url( tawhed_sheikh_page( $tawhed_sk ) ) . '" data-sheikh-name="' . esc_attr( $tawhed_full ) . '">' . tawhed_sheikh_display_html( $tawhed_full ) . '</a>' : esc_html( $tawhed_auth ) ),
 		array( 'ti-hash', 'العدد', esc_html( $tawhed_issue ) ),
 		array( 'ti-category', 'القسم', $tawhed_cat ? '<a href="' . esc_url( get_term_link( $tawhed_cat ) ) . '">' . esc_html( $tawhed_cat->name ) . '</a>' : '' ),
 		array( 'ti-building', 'الناشر', esc_html( (string) $tawhed_m( 'tawhed_publisher' ) ) ),
@@ -82,7 +82,9 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
   .bk-prev > i{font-size:20px;color:#9A5B00;flex:none}
   .bk-prev b{display:block;font-size:14px}
   .bk-prev span{display:block}
+<?php if ( ! tawhed_one() ) : // the dark mode: موقع التوحيد only ?>
   @media (prefers-color-scheme: dark){.bk-prev{background:#2A2112;border-color:#6B4E16;color:#EDE6DA}.bk-prev > i{color:#E9C96A}}
+<?php endif; ?>
   </style>
   <?php if ( $tawhed_prev ) : ?>
   <div class="bk-prev" role="note">
@@ -97,14 +99,14 @@ $tawhed_meta_line = implode( ' · ', array_filter( array( $tawhed_pdf ? 'PDF' : 
         <div class="orn">✦ ✦ ✦</div>
         <div class="ct"><?php echo esc_html( $tawhed_short ); ?></div>
         <?php if ( $tawhed_full || $tawhed_auth ) : ?><div class="ca"><?php echo $tawhed_author_html; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?></div><?php endif; ?>
-        <div class="cb"><?php echo esc_html( '' !== tawhed_brand()['sub'] ? tawhed_brand()['name'] . ' · ' . tawhed_brand()['sub'] : tawhed_brand()['name'] ); ?></div>
+        <div class="cb"><?php echo esc_html( tawhed_site_line( ' · ' ) ); ?></div>
       </div>
       <div>
         <div class="bhead">
         <?php if ( $tawhed_cat ) : ?><a class="chip" href="<?php echo esc_url( get_term_link( $tawhed_cat ) ); ?>"><i class="ti ti-books"></i><?php echo esc_html( $tawhed_cat->name ); ?></a><?php endif; ?>
         <h1 class="btitle"><?php echo esc_html( $tawhed_title ); ?></h1>
         <?php if ( $tawhed_sk ) : ?>
-        <a class="author" href="<?php echo esc_url( get_term_link( $tawhed_sk ) ); ?>">
+        <a class="author" href="<?php echo esc_url( tawhed_sheikh_page( $tawhed_sk ) ); ?>">
           <span class="av" data-sheikh="<?php echo esc_attr( $tawhed_full ); ?>"></span>
           <span><small>المؤلف</small><b><?php echo $tawhed_author_html; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped above ?></b></span>
         </a>

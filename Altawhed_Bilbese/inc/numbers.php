@@ -11,11 +11,11 @@ defined( 'ABSPATH' ) || exit;
 
 /** key => [label, default, min, max, group]; from 0 to 1 is a yes/no box. */
 function tawhed_number_fields() {
-	return array(
+	$fields = array(
 		'new_days'     => array( 'مدة شارة «جديد» بالأيام', 7, 1, 60, 'جديد' ),
 		'new_count'    => array( 'عدد المواد التي تحمل «جديد» في كل قسم', 10, 1, 50, 'جديد' ),
 		'page_video'   => array( 'المرئيات في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
-		'page_audio'   => array( 'الصوتيات في كل دفعة', 30, 6, 96, 'صفحات الأقسام' ),
+		'page_audio'   => array( 'الصوتيات في كل دفعة', tawhed_one() ? 40 : 30, 6, 96, 'صفحات الأقسام' ),
 		'page_book'    => array( 'الكتب في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
 		'page_consult' => array( 'الاستشارات في كل دفعة', 20, 6, 96, 'صفحات الأقسام' ),
 		'page_mag'     => array( 'أعداد المجلة في كل دفعة', 24, 6, 96, 'صفحات الأقسام' ),
@@ -24,7 +24,13 @@ function tawhed_number_fields() {
 		'ask_daily'    => array( 'أقصى عدد استشارات للزائر في اليوم', 5, 1, 50, 'الاستشارات' ),
 		'bar_delay'    => array( 'ظهور شريط التثبيت بعد (ثوانٍ)', 3, 1, 60, 'شريط التثبيت' ),
 		'bar_rest'     => array( 'اختفاء الشريط بعد إغلاقه (ساعات)', 15, 1, 720, 'شريط التثبيت' ),
+		'foot_on'      => array( 'إظهار عدد مواد كل قسم فوق الفوتر', 1, 0, 1, 'عدادات الفوتر' ), // inc/counters.php
+		'foot_min'     => array( 'لا يظهر عدّاد القسم حتى تبلغ مواده', 5, 1, 1000, 'عدادات الفوتر' ),
 	);
+	foreach ( tawhed_one() ? array( 'page_mag' ) : array( 'foot_on', 'foot_min' ) as $k ) { // the magazine is موقع التوحيد's; the counters a sheikh's site's
+		unset( $fields[ $k ] );
+	}
+	return apply_filters( 'tawhed_number_fields', $fields );
 }
 
 /** Every number, saved or default, kept within its limits. */

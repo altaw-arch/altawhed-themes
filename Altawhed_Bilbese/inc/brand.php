@@ -143,6 +143,51 @@ add_action(
 	100
 );
 
+/*
+ * What the shared files ask about the site's identity; a sheikh's site answers the same in inc/identity.php and palette.php.
+ */
+function tawhed_theme_mark() {
+	return true; // the theme's own mark is this site's
+}
+function tawhed_site_desc() {
+	return tawhed_brand()['desc'];
+}
+function tawhed_share_image() {
+	return tawhed_brand()['share_img'] ?: TAWHED_URI . '/assets/site/share-default.jpg';
+}
+function tawhed_app_texts() {
+	$b = tawhed_brand();
+	return array( 'name' => $b['app_name'], 'short' => $b['app_short'], 'desc' => $b['app_desc'] );
+}
+function tawhed_app_color() {
+	return tawhed_brand()['app_color'];
+}
+function tawhed_app_background() {
+	return tawhed_brand()['app_bg'];
+}
+/** The colours of the app's «no connection» note and bar: the original ones exactly while the site's are the original. */
+function tawhed_app_note() {
+	$b = tawhed_brand();
+	$d = tawhed_brand_defaults();
+	$m = $b['c_main'];
+	$g = $b['c_gold'];
+	return array(
+		'bg'   => $d['c_main'] === $m ? '#2A0808' : tawhed_brand_mix( $m, '#000000', 0.6 ),
+		'tx'   => $d['c_gold'] === $g ? '#F3E6C4' : tawhed_brand_mix( $g, '#FFFFFF', 0.8 ),
+		'sub'  => $d['c_gold'] === $g ? '#E9DFC4' : tawhed_brand_mix( $g, '#FFFFFF', 0.7 ),
+		'gold' => $g,
+	);
+}
+/** The mark in the dashboard's menu: [ address, is it the site's whole logo, on a light plate ]. */
+function tawhed_shell_logo() {
+	return array( tawhed_brand()['logo'] ?: ( tawhed_square_icon( 192 ) ?: TAWHED_URI . '/assets/site/logo-mark.png' ), false, false );
+}
+/** The pictures «هوية الموقع» uses: address => title («الوسائط»). */
+function tawhed_identity_pictures() {
+	$b = (array) get_option( 'tawhed_brand', array() );
+	return array( (string) ( $b['share_img'] ?? '' ) => 'صورة المشاركة', (string) ( $b['logo'] ?? '' ) => 'شعار الموقع' );
+}
+
 /** The data the screen starts from. */
 function tawhed_manage_data_identity() {
 	return array(

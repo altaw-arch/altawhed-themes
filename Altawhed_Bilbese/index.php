@@ -29,7 +29,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
 .lsp-f{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 10px;margin:0 0 6px;scrollbar-width:thin}
 .lsp-f[hidden]{display:none}
 .lsp-f button{flex:none;display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 12px;border-radius:18px;border:1px solid var(--line);background:#fff;color:var(--ink);font:600 13.5px Cairo,sans-serif;cursor:pointer;white-space:nowrap}
-.lsp-f button i{font-size:16px;color:#8A6A1F} /* a darker gold: the site's gold on white was too faint for an icon */
+.lsp-f button i{font-size:16px;color:var(--gold-d, #8A6A1F)} /* the darker gold: the gold on white was too faint for an icon */
 .lsp-f button span{min-width:22px;height:20px;padding:0 6px;border-radius:10px;background:var(--p-sand, #F1ECDF);color:var(--ink-2);font-size:11.5px;display:inline-flex;align-items:center;justify-content:center}
 .lsp-f button:hover{border-color:var(--gold)}
 .lsp-f button[aria-pressed="true"]{background:var(--green);border-color:var(--green);color:#fff}
@@ -58,6 +58,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
   .lsr-tx b{font-size:14.5px}
   .lsr-m{gap:4px 10px;font-size:12px}
 }
+<?php if ( ! tawhed_one() ) : // the dark mode: موقع التوحيد only ?>
 @media (prefers-color-scheme: dark){
   .gen-card,.gen-page,.gen-empty,.lsr,.lsp-form,.lsp-f button,.lsr-more{background:#221B1A}
   .lsr-k,.lsp-f button span{background:#2E2523;color:#E9D9A6}
@@ -71,6 +72,7 @@ $tawhed_types = array_map( fn( $s ) => $s['type'], tawhed_sections() );
   .lsr,.lsp-form,.lsr-more{border-color:#3A2F2C}
   .lsr-more{color:#F1E9D2}
 }
+<?php endif; ?>
 </style>
 <div class="gen-wrap">
 <?php if ( is_search() ) : ?>

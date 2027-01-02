@@ -66,7 +66,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
             <h1><?php echo esc_html( $tawhed_title ); ?></h1>
             <div class="meta">
               <?php if ( $tawhed_sk ) : ?>
-              <span><?php echo $tawhed_article ? 'الكاتب:' : 'أجاب عنها:'; ?> <span class="mini-av" data-sheikh="<?php echo esc_attr( $tawhed_full ); ?>"></span><a href="<?php echo esc_url( get_term_link( $tawhed_sk ) ); ?>" data-sheikh-name="<?php echo esc_attr( $tawhed_full ); ?>"><?php echo tawhed_sheikh_display_html( $tawhed_full ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a></span>
+              <span><?php echo $tawhed_article ? 'الكاتب:' : 'أجاب عنها:'; ?> <span class="mini-av" data-sheikh="<?php echo esc_attr( $tawhed_full ); ?>"></span><a href="<?php echo esc_url( tawhed_sheikh_page( $tawhed_sk ) ); ?>" data-sheikh-name="<?php echo esc_attr( $tawhed_full ); ?>"><?php echo tawhed_sheikh_display_html( $tawhed_full ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></a></span>
               <?php endif; ?>
               <span><i class="ti ti-calendar"></i><?php echo esc_html( get_the_date( "j/\u{200F}n/\u{200F}Y", $tawhed_id ) ); ?></span>
               <?php echo tawhed_views_tag( $tawhed_id ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?>
@@ -77,6 +77,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
           <section class="box q">
             <h2><i class="ti ti-help-circle"></i>السؤال</h2>
             <p><?php echo nl2br( esc_html( $tawhed_q ) ); ?></p>
+            <?php do_action( 'tawhed_after_question', $tawhed_id ); ?>
           </section>
           <?php endif; ?>
 
@@ -160,7 +161,7 @@ $tawhed_rel = $tawhed_cat ? get_posts(
       <?php if ( ! $tawhed_article && $tawhed_ask ) : ?>
       <div class="ask">
         <h3>لديك سؤال؟</h3>
-        <p>أرسل استشارتك، ويجيب عنها أحد مشايخ <?php echo esc_html( tawhed_brand()['org'] ); ?>.</p>
+        <p>أرسل استشارتك، ويجيب عنها <?php echo esc_html( tawhed_one() ? 'الشيخ' : 'أحد مشايخ ' . tawhed_brand()['org'] ); ?>.</p>
         <a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a>
       </div>
       <?php endif; ?>

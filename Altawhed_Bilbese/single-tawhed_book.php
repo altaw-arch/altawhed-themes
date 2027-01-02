@@ -4,14 +4,14 @@ defined( 'ABSPATH' ) || exit;
 get_header();
 ?>
 <style>
-:root{--burgundy:#7A1F1F;--burgundy-d:#3B0F0F;--green:#1F6B45;--gold:#C9A24A;--cream:#FAF7F0;--ink:#1F2328;--ink-2:#4B5563;--line:#E7E0D0;--sand:#F1ECDF}
+:root{--ink:#1F2328;--ink-2:#4B5563} /* the brand colours come from the site's palette (inc/palette.php) */
 *{box-sizing:border-box}
 body{margin:0;font-family:Cairo,sans-serif;background:var(--cream);color:var(--ink)}
 a{color:inherit;text-decoration:none}
 button{font-family:inherit}
 
 /* Header */
-.hdr{background:var(--grad,linear-gradient(232deg,#6D0404 0%,#004900 100%))}
+.hdr{background:var(--grad,linear-gradient(232deg,var(--hdr-a, #6D0404) 0%,var(--hdr-b, #004900) 100%))}
 .hdr-top{max-width:1180px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px}
 /* Water-drop logo, shown alone. The demo crops it from the site header image; the theme uses its own file. */
@@ -165,7 +165,7 @@ button{font-family:inherit}
 }
 
 /* Footer */
-.ft{background:var(--ft-grad,linear-gradient(230deg,#8B0000 0%,#007F29 100%));padding:9px 18px;display:flex;gap:16px;justify-content:center}
+.ft{background:var(--ft-grad,linear-gradient(230deg,var(--ft-a, #8B0000) 0%,var(--ft-b, #007F29) 100%));padding:9px 18px;display:flex;gap:16px;justify-content:center}
 .ft a{color:#fff;font-size:17px;transition:opacity .15s}
 .ft a:hover{opacity:.85}
 .copy{background:#000;color:var(--p-line, #E9E4D6);text-align:center;font-size:12px;padding:7px 18px}

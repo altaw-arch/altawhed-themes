@@ -19,7 +19,7 @@ defined( 'ABSPATH' ) || exit;
 
 /** Sections of the library: key => [label, icon, kind]. kind: img (by use) | file (by type) | none. */
 function tawhed_media_groups() {
-	return array(
+	$groups = array(
 		'vid'  => array( 'صور المرئيات', 'ti-video', 'img' ),
 		'aud'  => array( 'صور الصوتيات', 'ti-headphones', 'img' ),
 		'rec'  => array( 'صور التلاوات', 'ti-book-2', 'img' ),
@@ -37,11 +37,15 @@ function tawhed_media_groups() {
 		'doc'  => array( 'مستندات أخرى', 'ti-file-text', 'file' ),
 		'none' => array( 'غير مستعملة', 'ti-photo-off', 'none' ),
 	);
+	if ( tawhed_one() ) {
+		unset( $groups['mag'] ); // the magazine: موقع التوحيد only
+	}
+	return $groups;
 }
 
 /** Post type => picture section. */
 function tawhed_media_type_groups() {
-	return array( 'tawhed_video' => 'vid', 'tawhed_audio' => 'aud', 'tawhed_recitation' => 'rec', 'tawhed_book' => 'book', 'tawhed_magazine' => 'mag', 'tawhed_article' => 'art', 'tawhed_consult' => 'ask', 'page' => 'site', 'post' => 'site' );
+	return array( 'tawhed_video' => 'vid', 'tawhed_audio' => 'aud', 'tawhed_recitation' => 'rec', 'tawhed_book' => 'book', 'tawhed_magazine' => 'mag', 'tawhed_article' => 'art', 'tawhed_consult' => 'ask', 'tawhed_msh' => 'art', 'page' => 'site', 'post' => 'site' );
 }
 
 /**
@@ -76,7 +80,7 @@ function tawhed_media_usage() {
 	}
 	// Pictures kept by address: series, sheikhs, slides, «عن الجمعية».
 	$urls = array();
-	foreach ( array( 'tawhed_series' => array( 'tawhed_image', 'ser', 'series' ), 'tawhed_sheikh' => array( 'tawhed_photo', 'shk', 'sheikhs' ) ) as $tax => list( $meta, $g, $screen ) ) {
+	foreach ( array( 'tawhed_series' => array( 'tawhed_image', 'ser', 'series' ), 'tawhed_sheikh' => array( 'tawhed_photo', 'shk', tawhed_people_screen() ) ) as $tax => list( $meta, $g, $screen ) ) {
 		$terms = get_terms( array( 'taxonomy' => $tax, 'hide_empty' => false ) );
 		if ( is_wp_error( $terms ) ) {
 			continue;
@@ -94,14 +98,17 @@ function tawhed_media_usage() {
 			$urls[] = array( $s['image'], 'sld', $s['title'] ?? '', tawhed_manage_url( 'slider' ) );
 		}
 	}
-	foreach ( array( 'logo' => 'شعار الموقع', 'share_img' => 'صورة المشاركة' ) as $k => $label ) { // «هوية الموقع» (inc/brand.php)
-		$v = (string) ( ( (array) get_option( 'tawhed_brand', array() ) )[ $k ] ?? '' );
-		if ( '' !== $v ) {
+	$urls = array_merge( $urls, (array) apply_filters( 'tawhed_media_urls', array() ) ); // a child theme's own pictures: [ address, group, title, edit address ]
+	foreach ( tawhed_identity_pictures() as $v => $label ) { // «هوية الموقع»
+		if ( '' !== (string) $v ) {
 			$urls[] = array( $v, 'site', $label, tawhed_manage_url( 'identity' ) );
 		}
 	}
 	$about = get_option( 'tawhed_about' );
 	if ( is_array( $about ) ) {
+		if ( ! empty( $about['photo'] ) ) {
+			$urls[] = array( $about['photo'], 'shk', 'صورة «عن الشيخ»', tawhed_manage_url( 'about' ) );
+		}
 		if ( ! empty( $about['logo'] ) ) {
 			$urls[] = array( $about['logo'], 'site', 'شعار «عن الجمعية»', tawhed_manage_url( 'about' ) );
 		}

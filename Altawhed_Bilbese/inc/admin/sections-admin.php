@@ -135,8 +135,8 @@ function tawhed_screen_data( $key ) {
 		'add'        => $s['add'],
 		'ti'         => $s['ti'],
 		'catTax'     => $s['cat'][0] ?? '',
-		'people'     => $s['people'],
-		'peopleReq'  => (bool) $s['people_required'],
+		'people'     => tawhed_one() ? null : $s['people'], // one sheikh's site: the item gets the site's sheikh on saving (inc/site-sheikh.php)
+		'peopleReq'  => ! tawhed_one() && $s['people_required'],
 		'series'     => (bool) $s['series'],
 		'media'      => $s['media'],
 		'body'       => $s['body'],

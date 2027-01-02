@@ -40,8 +40,8 @@ get_header();
 .tr .tt{flex:1;min-width:0}
 .tr .tt b{display:block;font-size:14.5px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .who{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:2px;flex-wrap:wrap}
-.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--green);padding:1px 9px;border-radius:20px}
-.tr .who a.ser:hover{background:var(--gold,#C9A24A);color:#2A1E05}.tr .who a.ser i{color:inherit}
+.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--ser-bg,var(--green));padding:1px 9px;border-radius:20px}
+.tr .who a.ser:hover{background:var(--ser-hb,var(--gold,#C9A24A));color:var(--ser-hc,#2A1E05);filter:var(--ser-hf,none)}.tr .who a.ser i{color:inherit}
 .mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .tr .eq{display:none;align-items:flex-end;gap:2px;height:14px;margin-inline-start:4px}
 .tr.now.playing .eq{display:inline-flex}
@@ -56,7 +56,7 @@ get_header();
 .sergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .sercard{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .sercard:hover{border-color:var(--gold);transform:translateY(-2px)}
-.sercard .top{background:linear-gradient(0deg,rgba(20,6,6,.88) 0%,rgba(20,6,6,.35) 70%,rgba(20,6,6,.15) 100%),var(--img,#5A1414);background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
+.sercard .top{background:linear-gradient(0deg,rgba(var(--night-rgb, 20,6,6),.88) 0%,rgba(var(--night-rgb, 20,6,6),.35) 70%,rgba(var(--night-rgb, 20,6,6),.15) 100%),var(--img,var(--p-burgundy-d, #5A1414));background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
 .sercard .top i{position:absolute;top:12px;left:12px;font-size:22px;color:var(--gold-l, #E9C96A)}
 .sercard .top b{font-size:15.5px;line-height:1.55}
 .sercard .bot{padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
@@ -81,7 +81,7 @@ get_header();
 .mode .pos{margin-inline-start:auto;font-size:12.5px;color:var(--ink-2)}
 .player-wrap{background:#000;aspect-ratio:16/9;position:relative}
 .player-wrap .plyr{--plyr-color-main:var(--gold);height:100%}
-.listen{padding:30px 20px;min-height:200px;display:flex;align-items:center;gap:18px;color:#fff;background:linear-gradient(270deg,rgba(20,6,6,.9) 0%,rgba(20,6,6,.72) 55%,rgba(20,6,6,.45) 100%),var(--img,#5A1414);background-size:cover;background-position:center}
+.listen{padding:30px 20px;min-height:200px;display:flex;align-items:center;gap:18px;color:#fff;background:linear-gradient(270deg,rgba(var(--night-rgb, 20,6,6),.9) 0%,rgba(var(--night-rgb, 20,6,6),.72) 55%,rgba(var(--night-rgb, 20,6,6),.45) 100%),var(--img,var(--p-burgundy-d, #5A1414));background-size:cover;background-position:center}
 .listen .ph{width:92px;height:92px;border-radius:50%;flex:none;background:var(--deep, #3B0F0F);color:var(--gold-t, #E9D9A6);display:flex;align-items:center;justify-content:center;font-size:22px;border:3px solid rgba(255,255,255,.85)}
 .listen .lt{flex:1;min-width:0}
 .listen .lt small{color:var(--gold-l, #E9C96A);font-size:12.5px}
@@ -89,12 +89,12 @@ get_header();
 .listen .lt .sk-t,.listen .lt .sk-r{color:rgba(255,255,255,.75)}.listen .lt .sk-n{color:var(--gold-l, #E9C96A)}
 .listen .big{width:62px;height:62px;border-radius:50%;border:0;background:var(--gold);color:#1C1C1C;font-size:26px;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
 .listen .big:hover{background:var(--gold-l, #DDBB66)}
-@media(max-width:560px){.listen{padding:16px 14px;min-height:0;gap:12px;background:linear-gradient(rgba(20,6,6,.84),rgba(20,6,6,.84)),var(--img,#5A1414);background-size:cover;background-position:center}.listen .ph{width:58px;height:58px}.listen .lt b{font-size:16px}.listen .lt span{font-size:13px}.listen .big{width:48px;height:48px;font-size:20px}}
+@media(max-width:560px){.listen{padding:16px 14px;min-height:0;gap:12px;background:linear-gradient(rgba(var(--night-rgb, 20,6,6),.84),rgba(var(--night-rgb, 20,6,6),.84)),var(--img,var(--p-burgundy-d, #5A1414));background-size:cover;background-position:center}.listen .ph{width:58px;height:58px}.listen .lt b{font-size:16px}.listen .lt span{font-size:13px}.listen .big{width:48px;height:48px;font-size:20px}}
 .info{padding:14px 16px}
 .info h1{margin:0 0 6px;font-size:20px;line-height:1.5}
 .info .meta{display:flex;align-items:center;gap:8px;flex-wrap:wrap;font-size:13px;color:var(--ink-2)}
-.info .meta a.ser{color:#fff;background:var(--green);border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
-.info .meta a.ser:hover{background:var(--gold,#C9A24A);color:#2A1E05}.info .meta a.ser i{color:inherit}
+.info .meta a.ser{color:#fff;background:var(--ser-bg,var(--green));border-radius:20px;padding:2px 10px;font-size:12px;font-weight:600}
+.info .meta a.ser:hover{background:var(--ser-hb,var(--gold,#C9A24A));color:var(--ser-hc,#2A1E05);filter:var(--ser-hf,none)}.info .meta a.ser i{color:inherit}
 .navb{display:flex;gap:8px;padding:0 16px 16px}
 .navb button{display:inline-flex;align-items:center;gap:6px;border-radius:10px;padding:8px 14px;font-family:Cairo;font-size:13px;font-weight:700;cursor:pointer;border:.5px solid var(--line);background:#fff;color:var(--ink)}
 .navb button:hover{background:var(--burgundy);border-color:var(--burgundy);color:#fff}
@@ -129,6 +129,7 @@ get_header();
     </section>
     <aside class="plist"><div class="ph2"><b id="stitle"></b><small id="scount"></small></div><ol id="list"></ol></aside>
   </div>
+  <?php do_action( 'tawhed_after_series', get_queried_object() ); ?>
 </div>
 <?php
 add_action(
@@ -146,7 +147,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -154,7 +155,7 @@ function rowHTML(x, opts = {}) {
   return `<div class="tr" data-id="${x.id}">
     ${opts.num ? `<span class="num">${x.n}</span>` : ''}
     <button class="pb" aria-label="تشغيل ${x.t}"><i class="ti ti-player-play"></i></button>
-    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
+    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh || window.TAWHED_ONE ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
       ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a class="hide-sm" href="series.html?id=${x.series}&n=${x.n}&watch=1" aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
@@ -223,10 +224,14 @@ function show(play) {
       : `<div class="player-wrap"><video id="yt" playsinline preload="metadata" src="${escS(fileUrl(l.yt ? l.alt : l.file))}" dir="ltr"></video></div>`)
       + (copy ? `<button type="button" id="altBtn" style="display:block;margin:8px 0 0;font:600 13px Cairo,sans-serif;border:1px solid var(--gold, #C9A24A);border-radius:8px;padding:5px 12px;cursor:pointer;background:transparent;color:inherit">${yt ? 'لا يعمل؟ شاهد من الموقع' : 'العودة إلى يوتيوب'}</button>` : '');
     if (copy) $('altBtn').onclick = () => { onCopy = yt ? l : null; show(true); };
+    // A file address that another site plays in its own player (window.TawhedEmbed: a child theme's; its address, or '').
+    const em = !yt && l.file && window.TawhedEmbed ? TawhedEmbed(l.file, play) : '';
+    if (em) { $('view').innerHTML = `<div class="player-wrap"><iframe src="${escS(em)}" title="${escS(l.t)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="border:0;width:100%;height:100%;position:absolute;inset:0"></iframe></div>`; } else {
     player = new Plyr('#yt', { iconUrl: <?php echo wp_json_encode( TAWHED_URI . '/assets/vendor/plyr/plyr.svg', JSON_UNESCAPED_SLASHES ); ?>, youtube: { noCookie: false, rel: 0 }, controls: ['play-large', 'rewind', 'play', 'fast-forward', 'progress', 'current-time', 'mute', 'volume', 'settings', 'fullscreen'], settings: ['speed'], seekTime: 10 });
     player.on('ended', () => { if ($('auto').checked && i < L.length - 1) { i++; show(true); } });
     if (play) player.once('ready', () => player.play());
     if (copy && yt) { const mine = player; ['error', 'ready'].forEach(ev => player.on(ev, () => { const e = mine.media && mine.media.error; if (player === mine && L[i] === l && e && [2, 5, 100, 101, 150, 153].includes(+e.code)) { onCopy = l; show(play); } })); } // on «ready» too: YouTube may tell of it before the player listens
+    }
   } else {
     $('view').innerHTML = `<div class="listen"${listenImage(l) ? ` style="--img:${listenImage(l)}"` : ''}><span class="ph" data-sheikh="${escS((l.sheikh || ser.sheikh))}"></span><div class="lt"><small>الدرس ${escS(l.n)}</small><b>${escS(l.t)}</b><span>${S.displayHTML((l.sheikh || ser.sheikh))}</span></div>
       <button class="big" id="big" aria-label="تشغيل"><i class="ti ti-player-play"></i></button></div>`;

@@ -114,6 +114,31 @@ a.tvi-badge:hover{background:var(--burgundy);color:#fff}
 .tvc-table td.t small{display:block;color:var(--ink-2);font-size:12px}
 .tvc-table .ti-brand-youtube{color:#C4302B;font-size:18px}.tvc-table .ti-brand-telegram{color:#229ED9;font-size:18px}
 .tvc-site{display:block;font-size:12px;color:var(--green, #1F6B45);margin-top:4px}
+/* The old site's address and the site's sheikh */
+.tvi-srcrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:0}
+.tvi-url{flex:1 1 320px;max-width:560px}
+.tvi .tvi-url input{direction:ltr;text-align:left;font:14px/1.4 ui-monospace,Consolas,monospace}
+.tvi-who{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:12px 0 0;font-size:13px;color:var(--ink-2)}
+.tvi-who i{font-size:18px;color:var(--green)}
+.tvi-who .ti-alert-triangle{color:#B3261E}
+.tvi-who b{color:var(--ink)}
+.tvi-who a{color:var(--green)}
+/* Link checks beside each link */
+.tvi-chk{font-size:16px;vertical-align:middle;margin:0 2px 3px 6px;color:var(--ink-2)}
+.tvi-chk.ok{color:var(--green)}
+.tvi-chk.fix{color:var(--gold-d, #8A6D2B)}
+.tvi-chk.bad{color:#B3261E}
+.tvi-iss.fix{background:var(--gold-p, #FBF1DC);color:#8A5A00;border:1px solid var(--gold-t, #E9D29A)}
+/* The old site's pages (the sheikh's biography) */
+.tvi-pages{display:grid;gap:8px}
+.tvi-page{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:10px 16px;border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.tvi-page>div{display:grid;gap:4px;min-width:0;flex:1 1 320px}
+.tvi-page b{display:inline-flex;align-items:center;gap:6px;font:700 14.5px Cairo,sans-serif}
+.tvi-page b i{color:var(--gold);font-size:18px}
+.tvi-page small{font-size:12.5px;line-height:1.8;color:var(--ink-2)}
+.tvi-page small a{color:var(--green)}
+.tvi-page .tve-btn{flex:none}
+.tvi-source .tve-body{padding-top:14px}
 .tvi-word .wpc{white-space:nowrap;text-align:center}.tvi-word .wpic{width:48px;height:48px;margin:0 auto 4px;border-radius:9px;background:#F1ECDF center/cover no-repeat;display:flex;align-items:center;justify-content:center;color:#9a8f7a;font-size:20px}
 
 /* The review table: each item's link under its title, and the «تحديد الكل / إلغاء التحديد» row. */

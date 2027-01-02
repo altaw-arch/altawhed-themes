@@ -186,7 +186,7 @@ function tawhed_season_files() {
 function tawhed_season_settings( $t ) {
 	$id  = (int) $t->term_id;
 	$g   = fn( $k ) => get_term_meta( $id, $k, true );
-	$col = tawhed_season_hex( $g( 'tawhed_color' ) ) ?: '#7A1F1F';
+	$col = tawhed_season_hex( $g( 'tawhed_color' ) ) ?: tawhed_season_color();
 	return array(
 		'season'   => (string) $g( 'tawhed_season' ),
 		'kw'       => array_values( array_filter( array_map( 'trim', explode( "\n", (string) $g( 'tawhed_kw' ) ) ) ) ),
@@ -199,6 +199,11 @@ function tawhed_season_settings( $t ) {
 		'excluded' => array_map( 'intval', (array) ( $g( 'tawhed_excluded' ) ?: array() ) ),
 		'picks'    => array_map( 'intval', (array) ( $g( 'tawhed_picks' ) ?: array() ) ),
 	);
+}
+
+/** The colour of a season's file with none of its own. */
+function tawhed_season_color() {
+	return (string) apply_filters( 'tawhed_season_color', '#7A1F1F' );
 }
 
 /** A picture address safe inside CSS url("…"): only plain http(s) addresses, else ''. */
@@ -609,7 +614,7 @@ function tawhed_season_save_fields( $id, WP_REST_Request $q ) {
 		$v = (string) $q[ $k ];
 		update_term_meta( $id, 'tawhed_' . $k, tawhed_md( $v ) ? $v : '' );
 	}
-	update_term_meta( $id, 'tawhed_color', tawhed_season_hex( $q['color'] ) ?: '#7A1F1F' );
+	update_term_meta( $id, 'tawhed_color', tawhed_season_hex( $q['color'] ) ?: tawhed_season_color() );
 	update_term_meta( $id, 'tawhed_cover', tawhed_season_safe_url( esc_url_raw( (string) $q['cover'] ) ) );
 	update_term_meta( $id, 'tawhed_desc', sanitize_textarea_field( (string) $q['desc'] ) );
 	update_term_meta( $id, 'tawhed_show', in_array( $q['show'], array( 'auto', 'always', 'hide' ), true ) ? $q['show'] : 'auto' );

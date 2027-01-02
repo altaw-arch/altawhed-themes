@@ -14,6 +14,9 @@ Read `README.md` first: it describes the three themes, the sites, the release wo
 3. After the owner says to publish, raise the version **one step** for every theme that changed, with the changelog lines in Arabic:
    ```
    python tools/bump.py Altawhed_Bilbese -n "سطر يشرح التغيير" [-n "سطر آخر"]
+   ```
+   Raising `Altawhed_Bilbese` raises `sheikh_altawhed` and `gmalalmarakby` with it, since they are built over it. `--only` raises the named theme alone: for a change in its own files, or to publish on one site first.
+   ```
    python tools/bump.py sheikh_altawhed -n "..."
    ```
    This updates `style.css`, `functions.php`, `changelog.php` and writes `release-notes/<theme>-<version>.md`. Use `--to x.y.z` only when the owner asks for a bigger jump.
@@ -30,8 +33,11 @@ The owner also works from other devices this way and expects the same result: af
 - Work in one place at a time: start from the latest `main`, because the other device may have published since.
 
 ## Rules for the code
-- `gmalalmarakby/` (Sheikh Gamal's site) holds only that site's own files. `tools/build.py` releases it as ONE theme: `sheikh_altawhed`'s files with these over them. `tools/bump.py sheikh_altawhed` raises it too, so test it whenever `sheikh_altawhed` changes; for its look alone, bump `gmalalmarakby`.
-- Changes in Altawhed_Bilbese usually need the same change in sheikh_altawhed (a one-sheikh fork, same `tawhed_` prefix). baraem-altawhed uses the `baraem_` prefix and must stay compatible with **PHP 7.4**.
+- **One base.** `Altawhed_Bilbese/` is the base of the three sites' themes; `sheikh_altawhed/` holds only what is its own (its identity, palette, «عن الشيخ», counters, «بقلم المشرف», importer…), and `gmalalmarakby/` only what is Sheikh Gamal's. `tools/build.py` joins the layers (`OVER`) and releases each as ONE complete theme. Never run a theme folder of these two directly: build it (`dev/start.*` does).
+- A change in a file of the base reaches all three sites: make it once, test it on all three. What must differ on one sheikh's site is asked in the file itself: `tawhed_one()` in PHP, `window.TAWHED_ONE` in the site's scripts, `window.TAWHED_W.one` in the dashboard's, `body.tw-one` in CSS (`inc/site-kind.php`). Each site keeps its own tools, settings and items: nothing moves from one to another unless the owner asks.
+- Do not copy a base file into `sheikh_altawhed/` to change a few lines (it would stop following the base). A file there replaces the base's file of the same name; the build refuses an identical copy. Files only موقع التوحيد has are listed in `WITHOUT` in `tools/build.py`.
+- Colours in shared files: `var(--name, #tawhed's colour)`; for sand, line, cream and burgundy-d use `--p-sand`, `--p-line`, `--p-cream`, `--p-burgundy-d` (`sheikh_altawhed/inc/palette.php` explains). Dark-mode rules go in `assets/site/theme-dark.css` (موقع التوحيد only).
+- baraem-altawhed uses the `baraem_` prefix and must stay compatible with **PHP 7.4**.
 - Keep each file's line endings (several are CRLF). The repo uses `.gitattributes` `* -text`, so do not let tools convert them.
 - Never put passwords, FTP details, tokens or the signing key in the repo. The signing key lives only on the owner's original machine and in the `TAWHED_SIGNING_KEY` repository secret; never print it, upload it or ask for it.
 - `gh` may have more than one account signed in: the repo belongs to `altaw-arch`.

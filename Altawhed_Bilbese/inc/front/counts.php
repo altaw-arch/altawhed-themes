@@ -108,7 +108,7 @@ add_action(
 				),
 				'callback'            => function ( WP_REST_Request $req ) {
 					$id = (int) $req['id'];
-					if ( ! in_array( get_post_type( $id ), array( 'tawhed_book', 'tawhed_magazine' ), true ) || 'publish' !== get_post_status( $id ) ) {
+					if ( ! in_array( get_post_type( $id ), tawhed_types_with( array( 'tawhed_book', 'tawhed_magazine' ) ), true ) || 'publish' !== get_post_status( $id ) ) {
 						return new WP_Error( 'tawhed_count', 'مادة غير معروفة', array( 'status' => 404 ) );
 					}
 					tawhed_count_once( $id, $req['kind'], $req['v'] );

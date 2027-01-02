@@ -121,6 +121,9 @@ function tawhed_old_link_target( $path ) {
 	};
 	// Items.
 	$items = array( 'video' => 'tawhed_video', 'audio-item' => 'tawhed_audio', 'recitation' => 'tawhed_recitation', 'book' => 'tawhed_book', 'consultation' => 'tawhed_consult', 'magazine-issue' => 'tawhed_magazine', 'article' => 'tawhed_article' );
+	if ( tawhed_one() ) {
+		unset( $items['magazine-issue'] );
+	}
 	if ( preg_match( '#^(' . implode( '|', array_keys( $items ) ) . ')/([^/]+)$#u', $path, $m ) ) {
 		return $post_of( $m[2], $items[ $m[1] ] );
 	}
@@ -168,7 +171,7 @@ add_action(
 		if ( is_admin() || ! tawhed_pretty_links() ) {
 			return;
 		}
-		$to = tawhed_old_link_target( $wp->request );
+		$to = (string) apply_filters( 'tawhed_old_link', tawhed_old_link_target( $wp->request ), (string) $wp->request );
 		if ( $to ) {
 			$query = isset( $_SERVER['QUERY_STRING'] ) ? (string) wp_unslash( $_SERVER['QUERY_STRING'] ) : ''; // phpcs:ignore WordPress.Security.ValidatedSanitizedInput
 			wp_safe_redirect( $to . ( '' !== $query ? '?' . $query : '' ), 301 );

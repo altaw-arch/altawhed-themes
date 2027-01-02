@@ -57,6 +57,7 @@
 	async function durations() {
 		root.innerHTML = `<div class="tve-head"><h1><i class="ti ti-clock-play"></i> إكمال المدد</h1></div>
 			<p class="hint">تقرأ مدة كل صوت وفيديو بلا مدة دون تنزيله، وتُكمل من حيث توقفت.</p>
+			${D.durLeft ? `<p class="hint" id="itLeft">${D.durLeft.all ? `على الموقع الآن <b>${D.durLeft.all}</b> مادة منشورة بلا مدة${D.durLeft.mp3 ? ` (منها ${D.durLeft.mp3} ملف MP3 يقرؤه الخادم وحده كل ساعة)` : ''}، ويُكمل الزوار ما يفتحونه منها تلقائيًا.` : 'كل المواد المنشورة لها مدة.'}</p>` : ''}
 			<div class="tve-card"><div class="tve-body"><p class="hint" id="itMsg">جارٍ البحث عن المواد بلا مدة…</p>
 			<div class="tvi-prog"><div class="bar"><span id="itBar"></span></div></div>
 			<div class="tve-row"><button class="tve-btn pri" id="itGo" hidden><i class="ti ti-player-play"></i>ابدأ</button><button class="tve-btn" id="itStop" hidden><i class="ti ti-player-stop"></i>إيقاف</button></div>
@@ -111,6 +112,13 @@
 			$('#itMsg').textContent = `${stop ? 'أُوقف' : 'انتهى'}: حُفظت مدة ${ok} مادة من ${all}.`;
 			todo.splice(0, i); $('#itGo').hidden = !todo.length; // stopped: it can go on from there
 		};
+		// The automatic setup: the sizes, then the durations, then the next step.
+		if (autoHere('durations')) {
+			autoMsg('إكمال أحجام الكتب وأعداد المجلة… أبقِ هذه الصفحة مفتوحة.');
+			await $('#szGo').onclick();
+			if (todo.length) { autoMsg('قراءة مدة كل صوت وفيديو بلا مدة… أبقِ هذه الصفحة مفتوحة.'); await $('#itGo').onclick(); }
+			await autoNext();
+		}
 	}
 
 	/* ================= Magazine covers ================= */
@@ -1026,6 +1034,11 @@
 			} catch (e) { $('#imMsg').textContent = 'تعذّر: ' + (e.message || ''); }
 			$('#imGo').hidden = false; $('#imStop').hidden = true;
 		};
+		if (autoHere('images')) {
+			autoMsg('إنشاء نسخ خفيفة من الصور… أبقِ هذه الصفحة مفتوحة.');
+			await $('#imGo').onclick();
+			await autoNext();
+		}
 	}
 	/* ================= Word files → articles ================= */
 	// A .docx is a zip: its central directory lists the files; each one is stored or deflated, and the browser's own
@@ -1609,6 +1622,16 @@
 			} catch (e) { msg('تعذّرت المقارنة: ' + (e.message || '')); }
 			$('#cGo').hidden = false; $('#cStop').hidden = true;
 		};
+	}
+
+	/* The automatic setup (inc/admin/autosetup.php): this page runs its step, then opens the next one. */
+	function autoHere(step) { return !!(window.TAWHED_AUTO && TAWHED_AUTO.run && TAWHED_AUTO.step === step); }
+	function autoMsg(t) { const el = document.getElementById('tawhedAutoMsg'); if (el) el.textContent = t; }
+	async function autoNext() {
+		try { await api({ path: '/tawhed/v1/autosetup', method: 'POST', data: { step: TAWHED_AUTO.next } }); }
+		catch (e) { autoMsg('تعذّر الانتقال إلى الخطوة التالية: ' + (e.message || '') + '. يُعاد عند فتح لوحة التحكم.'); return; }
+		autoMsg('اكتملت هذه الخطوة. الانتقال…');
+		setTimeout(() => { location.href = TAWHED_AUTO.url; }, 1500);
 	}
 
 	/* ---------- «إصلاح المقالات المستوردة» (owner's request, 11 Dec 2026) ----------

@@ -35,7 +35,7 @@ function tawhed_ask_href() {
 		return '#ask';
 	}
 	$mode = tawhed_ask_mode( $site );
-	return 'bot' === $mode ? (string) $site['ask_bot'] : ( 'link' === $mode ? (string) $site['ask_url'] : '#ask' );
+	return (string) apply_filters( 'tawhed_ask_href', 'bot' === $mode ? (string) $site['ask_bot'] : ( 'link' === $mode ? (string) $site['ask_url'] : '#ask' ), $site ); // '' = no button
 }
 
 add_action(

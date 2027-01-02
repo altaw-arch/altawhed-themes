@@ -12,7 +12,7 @@
 
 defined( 'ABSPATH' ) || exit;
 
-const TAWHED_SPEED_MARKER = 'Altawhed_Bilbese speed';
+define( 'TAWHED_SPEED_MARKER', ( tawhed_one() ? 'sheikh_altawhed' : 'Altawhed_Bilbese' ) . ' speed' ); // the name already in the sites' .htaccess
 
 function tawhed_speed_rules() {
 	return array(

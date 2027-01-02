@@ -1,7 +1,7 @@
 /* Suggestions on an item's page (a book, a magazine issue, a consultation, an article), in three tabs:
    «من نفس الشيخ», «في نفس الموضوع» (shares a category; for the magazine, the same year) and «مقترح عام» (everything else of
-   the section, in random order). Articles and consultations have two tabs only: «للشيخ» and «مقترح», 5 items each.
-   A tab with nothing in it is not shown. The list scrolls inside itself and never makes
+   the section, in random order). Articles, consultations and «بقلم المشرف» have two tabs only: «للشيخ» and «مقترح»,
+   5 items each. A tab with nothing in it is not shown. The list scrolls inside itself and never makes
    the page longer. Fills any <section class="sugg" data-suggest="book|magazine|consult|article" data-current="ID">,
    on load and after each page change (nav.js). Data: the site's data file (window.TawhedSiteData). */
 window.TawhedSuggest = (() => {
@@ -14,6 +14,7 @@ window.TawhedSuggest = (() => {
     book: T => (T.BOOKS || []).map(b => ({ id: b.p, title: b.title, who: b.author || '', topics: b.cats || [], img: b.img, url: b.page, date: fmtDate(b.date), day: b.date, sec: 'book', cover: true })),
     magazine: T => (T.MAGAZINE || []).map(m => ({ id: m.p, title: m.title, who: '', topics: m.year ? [String(m.year)] : [], img: m.img, url: m.page, date: '', day: m.date, sec: 'mag', cover: true })),
     consult: T => (T.QA || []).map(q => ({ id: q.p, title: q.t, who: q.who || '', topics: q.cats || (q.cat ? [q.cat] : []), url: q.page, date: fmtDate(q.date), day: q.date, sec: 'qa' })),
+    msh: T => (T.MSH || []).map(a => ({ id: a.p, title: a.title, who: a.who || '', topics: a.cats || [], url: a.page, date: fmtDate(a.date), day: a.date, sec: 'msh' })),
     article: T => (T.ARTICLES || []).map(a => ({ id: a.p, title: a.title, who: a.who || '', topics: a.cats || [], url: a.page, date: fmtDate(a.date), day: a.date, sec: 'article' })),
   };
   const style = document.createElement('style');
@@ -47,16 +48,20 @@ window.TawhedSuggest = (() => {
     const all = make(T), cur = all.find(x => String(x.id) === String(box.dataset.current)), others = all.filter(x => x !== cur);
     if (!others.length) { box.hidden = true; return; }
     const same = (a, b) => a && b && S.find(a) && S.find(a) === S.find(b);
-    // Articles and consultations (owner's request, 10 Dec 2026): two tabs only, «للشيخ» (the same sheikh) and «مقترح»
-    // (the rest of the section), 5 items each, in random order, no item in both.
-    const TWO = ['article', 'consult', 'book', 'magazine'].includes(kind), MAX = TWO ? 5 : 40; // books and the magazine too (owner's request, 10 Dec 2026)
+    // Articles, consultations and «بقلم المشرف» (owner's request, 10 Dec 2026): two tabs only, «للشيخ» and «مقترح», 5
+    // items each, in random order, no item in both. On one sheikh's site every item of the section is his; on a page of
+    // «بقلم المشرف», «للشيخ» shows the sheikh's own articles.
+    const TWO = ['article', 'consult', 'msh', 'book', 'magazine'].includes(kind), MAX = TWO ? 5 : 40; // books and the magazine too (owner's request, 10 Dec 2026)
     let tabs;
     if (TWO) {
-      const mine = cur && cur.who ? shuffle(others.filter(x => same(x.who, cur.who) || x.who === cur.who)).slice(0, MAX) : [];
+      const his = kind === 'msh' ? SECTIONS.article(T)
+        : window.TAWHED_ONE ? others
+        : cur && cur.who ? others.filter(x => same(x.who, cur.who) || x.who === cur.who) : [];
+      const mine = shuffle(his).slice(0, MAX);
       tabs = [['sheikh', 'للشيخ', mine], ['all', 'مقترح', shuffle(others.filter(x => !mine.includes(x))).slice(0, MAX)]];
     } else {
       tabs = [
-        ['sheikh', 'من نفس الشيخ', cur && cur.who ? others.filter(x => same(x.who, cur.who) || x.who === cur.who) : []],
+        ['sheikh', 'من نفس الشيخ', cur && cur.who && !window.TAWHED_ONE ? others.filter(x => same(x.who, cur.who) || x.who === cur.who) : []],
         ['topic', kind === 'magazine' ? 'من نفس السنة' : 'في نفس الموضوع', cur && cur.topics.length ? others.filter(x => x.topics.some(t => cur.topics.includes(t))) : []],
         ['all', 'مقترح عام', shuffle(others)],
       ];
@@ -72,7 +77,7 @@ window.TawhedSuggest = (() => {
       const ls = box.querySelector('.sg-list');
       ls.innerHTML = list.map((x, k) => `<a class="sg-it" href="${esc(x.url)}">
         ${x.cover ? `<span class="cv" style="${x.img ? `background-image:url('${esc(x.img)}')` : `background-color:${COLORS[k % COLORS.length]}`}">${x.img ? '' : '<i class="ti ti-book-2"></i>'}</span>` : ''}
-        <span class="tx">${window.TawhedNew ? TawhedNew.title(x, x.sec, `<b>${esc(x.title)}</b>`) : `<b>${esc(x.title)}</b>`}<small>${x.who && S.find(x.who) ? `<span class="mini" data-sheikh="${esc(x.who)}"></span><span>${S.displayHTML(x.who)}</span>` : x.who ? `<span>${esc(x.who)}</span>` : ''}${x.who && x.date ? '<span>·</span>' : ''}${x.date ? `<span>${esc(x.date)}</span>` : ''}</small></span></a>`).join('');
+        <span class="tx">${window.TawhedNew ? TawhedNew.title(x, x.sec, `<b>${esc(x.title)}</b>`) : `<b>${esc(x.title)}</b>`}<small>${window.TAWHED_ONE ? '' : x.who && S.find(x.who) ? `<span class="mini" data-sheikh="${esc(x.who)}"></span><span>${S.displayHTML(x.who)}</span>` : x.who ? `<span>${esc(x.who)}</span>` : ''}${x.who && x.date ? '<span>·</span>' : ''}${x.date ? `<span>${esc(x.date)}</span>` : ''}</small></span></a>`).join('');
       ls.scrollTop = 0;
       S.hydrate(ls);
     };

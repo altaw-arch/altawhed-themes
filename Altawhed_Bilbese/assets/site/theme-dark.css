@@ -6,6 +6,21 @@
    The first part overrides the same selectors as the page styles with their dark equivalents
    (rules injected later by audio.js / share.js / combo.js are prefixed with "html" so they still win).
    The last part is hand-tuned. Rule: never dark-on-dark nor light-on-light, hover included. */
+/* The dark looks of chrome.css and ui.css (that are in both themes; this file is this theme's only). */
+@media (prefers-color-scheme: dark){
+  .nav-sub{background:#221B1A;border-color:rgba(255,255,255,.12);box-shadow:0 12px 28px rgba(0,0,0,.45)}
+  .nav-sub a{color:#EDE6DA}
+  .nav-sub a:hover,.nav-sub a:focus{background:#fff;color:#1C1C1C}
+  .nav-sub a:hover i,.nav-sub a:focus i{color:#1C1C1C}
+}
+@media (prefers-color-scheme: dark) {
+  .acts.bc-acts .ic { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #E9C96A; }
+  .acts.bc-acts .ic[download] { background: transparent; color: #EDE6DA; }
+  .acts.bc-acts .ic:hover, .acts.bc-acts .ic:focus-visible { background: #E9C96A; border-color: #E9C96A; color: #1C1C1C; }
+  .acts.bc-acts .ic[download]:hover, .acts.bc-acts .ic[download]:focus-visible { background: #fff; border-color: #fff; color: #1C1C1C; }
+}
+@media (prefers-color-scheme: dark) { .bc h3:has(a:hover, a:focus-visible) ~ .bc-acts .ic:not([download]) { background: #fff !important; border-color: #fff !important; color: #1C1C1C !important; } }
+
 @media (prefers-color-scheme: dark) {
   /* Placeholders while loading (0.6.8), dark. */
   .tw-ld #pane:empty,.tw-ld #list:empty,.tw-ld #grid:empty,.tw-ld #latest:empty,.tw-ld #cards:empty,.tw-ld #surahs:empty,.tw-ld #view:empty,.tw-ld #hVideos:empty,.tw-ld #hSeries:empty,.tw-ld #hBooks:empty,.tw-ld #hAudio:empty,.tw-ld #hRecit:empty,.tw-ld #hQa:empty,.tw-ld #hArts:empty,.tw-ld #hMag:empty{background:linear-gradient(90deg,#26221D 0 31.5%,transparent 0 34.25%,#26221D 0 65.75%,transparent 0 68.5%,#26221D 0) top/100% 200px no-repeat}

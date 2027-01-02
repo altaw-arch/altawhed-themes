@@ -33,7 +33,7 @@ add_action(
 					$id   = 0;
 					if ( 'view' === $kind ) {
 						$id = (int) $req['id'];
-						$ok = in_array( get_post_type( $id ), array( 'tawhed_video', 'tawhed_audio', 'tawhed_article', 'tawhed_consult', 'tawhed_msh' ), true ); // tawhed_audio: a lesson watched
+						$ok = in_array( get_post_type( $id ), tawhed_types_with( array( 'tawhed_video', 'tawhed_audio', 'tawhed_article', 'tawhed_consult', 'tawhed_msh' ) ), true ); // tawhed_audio: a lesson watched
 					} else {
 						// The file's address as the player plays it: the item whose media address it is.
 						$src = esc_url_raw( (string) $req['src'] );
@@ -44,13 +44,14 @@ add_action(
 							$raw = rawurldecode( $src );
 							$as  = array_values( array_unique( array( $src, $raw, str_replace( ' ', '%20', $raw ) ) ) );
 							$id  = (int) $wpdb->get_var( $wpdb->prepare( "SELECT m.post_id FROM {$wpdb->postmeta} m JOIN {$wpdb->posts} p ON p.ID = m.post_id WHERE p.post_status = 'publish' AND p.post_type IN ('tawhed_audio','tawhed_recitation') AND m.meta_key = 'tawhed_media_url' AND m.meta_value IN (" . implode( ',', array_fill( 0, count( $as ), '%s' ) ) . ') LIMIT 1', $as ) ); // phpcs:ignore WordPress.DB
+							$id  = $id ?: (int) apply_filters( 'tawhed_item_of_file', 0, $as );
 							// Two items may share one file: the one played, when it is really its file.
 							$own = (int) $req['id'];
 							if ( $own && $own !== $id && in_array( (string) get_post_meta( $own, 'tawhed_media_url', true ), $as, true ) ) {
 								$id = $own;
 							}
 						}
-						$ok = $id && in_array( get_post_type( $id ), array( 'tawhed_audio', 'tawhed_recitation' ), true );
+						$ok = $id && in_array( get_post_type( $id ), tawhed_types_with( array( 'tawhed_audio', 'tawhed_recitation' ) ), true );
 					}
 					if ( ! $ok || 'publish' !== get_post_status( $id ) ) {
 						return rest_ensure_response( array( 'ok' => false ) ); // nothing to count; never an error for the visitor
@@ -96,7 +97,7 @@ function tawhed_pick_item( $p ) {
 		$img = (string) get_term_meta( $t[0]->term_id, 'tawhed_photo', true ); // an audio item without a picture: its sheikh
 	}
 	$src = 'tawhed_video' !== $p->post_type && ! $yt ? tawhed_safe_url( get_post_meta( $p->ID, 'tawhed_media_url', true ) ) : '';
-	return array(
+	return apply_filters( 'tawhed_pick_item', array(
 		'id'  => ( 'tawhed_video' === $p->post_type ? 'v' : 'a' ) . $p->ID,
 		'src' => $src, // an audio file: ▶ plays it in the site's player (an item without one opens its page)
 		'k'   => 'tawhed_video' === $p->post_type ? 'v' : 'a',
@@ -104,7 +105,7 @@ function tawhed_pick_item( $p ) {
 		'u'   => get_permalink( $p ),
 		'w'   => $t && ! is_wp_error( $t ) ? tawhed_sheikh_fullname( $t[0] ) : '',
 		'img' => tawhed_safe_url( $img ),
-	);
+	), $p );
 }
 
 function tawhed_picks_query( $args ) {

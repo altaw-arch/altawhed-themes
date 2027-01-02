@@ -163,6 +163,7 @@
       document.title = doc.title;
       document.body.className = doc.body.className;
       markMenu(doc);
+      window.dispatchEvent(new CustomEvent('tawhed:page', { detail: doc })); // the new page before it is put in (a child theme's header)
       root.innerHTML = fresh.innerHTML;
       root.removeAttribute('aria-busy');
       document.documentElement.classList.remove('tw-loading');
@@ -222,7 +223,7 @@
   // The header search (GET) goes through here too.
   add.call(window, 'submit', e => {
     const f = e.target;
-    if (e.defaultPrevented || !f.matches || !f.matches('.hdr form.search, .fsr-box form.search') || (f.method || 'get').toLowerCase() !== 'get') return;
+    if (e.defaultPrevented || !f.matches || !f.matches('.hdr form.search, .fsr-box form.search, form[data-nav]') || (f.method || 'get').toLowerCase() !== 'get') return;
     const u = siteUrl(f.action);
     if (!u) return;
     u.search = new URLSearchParams(new FormData(f)).toString();

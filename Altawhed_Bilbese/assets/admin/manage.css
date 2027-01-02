@@ -315,6 +315,17 @@
 .tvm-identity .tid-pick{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .tvm-identity .tid-pick img{height:56px;max-width:220px;object-fit:contain;border-radius:8px;border:.5px solid var(--line, #E7E0D0);background:#fff;padding:4px}
 .tvm-identity .tid-pick .none{width:56px;height:56px;border-radius:8px;border:1px dashed var(--line, #D8CFBA);display:flex;align-items:center;justify-content:center;color:#A8A29A;font-size:22px}
+.tvm-identity .tid-pals{display:grid;grid-template-columns:repeat(auto-fill,minmax(118px,1fr));gap:8px;margin-bottom:14px}
+.tvm-identity .tid-pal{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:6px;padding:8px;border:1px solid var(--line, #E7E0D0);border-radius:12px;background:#fff;font:600 12.5px Cairo,sans-serif;color:#1F2328;text-align:center}
+.tvm-identity .tid-pal:hover{border-color:var(--gold, #C9A24A)}
+.tvm-identity .tid-pal.on{border:2px solid #1F2328;padding:7px}
+.tvm-identity .tid-pal .sw{display:flex;height:28px;border-radius:7px;overflow:hidden}
+.tvm-identity .tid-pal .sw i{flex:1}.tvm-identity .tid-pal .sw i:first-child{flex:2}
+.tvm-identity .tid-pal .sw.custom{align-items:center;justify-content:center;background:var(--sand, #F4F1EA);font-size:18px;color:#4B5563}
+.tvm-identity .tid-custom{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-bottom:12px}
+.tvm-identity .tid-custom .hint{grid-column:1/-1;margin:0}
+.tvm-identity .tid-custom input[type=color]{height:40px;width:100%;padding:2px;border-radius:8px;cursor:pointer}
+.tvm-identity .tid-dot{display:inline-block;width:12px;height:12px;border-radius:50%;border:1px solid var(--line, #D8CFBA);vertical-align:-1px;margin-inline-end:4px}
 .tvm-identity .tid-prev{margin-top:14px;border-radius:14px;overflow:hidden;border:.5px solid var(--line, #E7E0D0);font-family:Cairo,sans-serif}
 .tvm-identity .tid-hdr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 14px;color:#fff}
 .tvm-identity .tid-hdr img{height:38px;max-width:60%;object-fit:contain}
@@ -325,6 +336,70 @@
 .tvm-identity .tid-card .btns{display:flex;gap:6px;flex-wrap:wrap}
 .tvm-identity .tid-card .btns i{font-style:normal;color:#fff;font-size:12px;padding:3px 12px;border-radius:7px}
 .tvm-identity .tid-ft{color:#fff;font-size:12px;text-align:center;padding:9px}
+.tvm-identity .hint.warn{color:#8A5A00;margin:8px 12px}
+
+/* ---------- «عن الشيخ» (manage-about.js): the opening, the blocks (dragged into order), the text editor, the lists ---------- */
+.tsk-note{display:flex;align-items:flex-start;gap:8px;background:var(--gold-p, #FBF1DC);color:var(--gold-d, #6B4E16);border-radius:12px;padding:10px 14px;font:600 13px/1.9 Cairo,sans-serif}
+.tsk-note[hidden]{display:none}
+.tsk-note i{font-size:18px;margin-top:3px;flex:none}
+.tsk-import{border-color:var(--gold, #C9A24A)}
+.tsk-import p{display:flex;align-items:center;gap:8px;margin:0;font:600 13.5px/1.9 Cairo,sans-serif}
+.tsk-import p i{font-size:20px;color:var(--gold, #C9A24A);flex:none}
+.tsk-photo img{object-fit:cover;background:var(--sand, #F7F3EA)}
+.tsk-from{align-items:center;gap:8px;margin-top:-4px}
+.tsk-from:empty{display:none}
+.tsk-blocks,.tsk-items{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:minmax(0,1fr);gap:8px;min-width:0}
+.tsk-blocks{margin-bottom:12px}
+.tsk-blk{border:.5px solid var(--line, #E7E0D0);border-radius:12px;background:#fff}
+.tsk-blk.open{border-color:var(--gold, #C9A24A);box-shadow:0 4px 14px rgba(var(--burgundy-rgb, 122,31,31),.06)}
+.tsk-blk.tvm-dragging{opacity:.6;border-style:dashed}
+.tsk-blk-h{display:flex;align-items:center;gap:8px;padding:8px 10px;cursor:pointer}
+.tsk-blk-h b{flex:1;min-width:0;font:700 14px Cairo,sans-serif;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsk-blk.open .tsk-blk-h [data-open] i{transform:rotate(180deg)}
+.tsk-sum{flex:none;font:600 11.5px Cairo,sans-serif;color:var(--green, #1F6B45);background:var(--green-t, #EAF3EE);border-radius:999px;padding:1px 9px}
+.tsk-sum.tsk-empty{color:#6B7280;background:var(--sand, #F1EFEA)}
+.tsk-blk-b{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;padding:10px 12px 14px;border-top:.5px solid var(--sand, #EFE9DC)}
+.tsk-rte-wrap{border:1px solid var(--line, #E3DED3);border-radius:12px;background:#fff;overflow:hidden}
+.tsk-rte-wrap:focus-within{border-color:var(--gold, #C9A24A);box-shadow:0 0 0 1px var(--gold, #C9A24A)}
+.tsk-tools{display:flex;flex-wrap:wrap;gap:2px;padding:5px 6px;background:var(--sand, #F7F3EA);border-bottom:.5px solid var(--line, #E7E0D0)}
+.tsk-tools button{width:32px;height:32px;border:0;border-radius:8px;background:transparent;color:#4B5563;font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center}
+.tsk-tools button:hover,.tsk-tools button:focus-visible{background:#fff;color:var(--burgundy, #7A1F1F);outline:none;box-shadow:0 0 0 1px var(--line, #E7E0D0)}
+.tsk-rte{min-height:200px;max-height:60vh;overflow:auto;padding:12px 16px;font:400 17px/2.05 Amiri,"Noto Naskh Arabic",serif;color:#1F2328;outline:none}
+.tsk-rte:empty::before{content:attr(data-ph);color:#9CA3AF;font:400 13.5px Cairo,sans-serif}
+.tsk-rte p{margin:0 0 .7em}
+.tsk-rte h3{font:700 17px/1.6 Cairo,sans-serif;color:var(--burgundy, #7A1F1F);margin:.8em 0 .3em}
+.tsk-rte h4{font:700 15px/1.6 Cairo,sans-serif;margin:.7em 0 .3em}
+.tsk-rte ul,.tsk-rte ol{margin:0 0 .7em;padding-inline-start:1.4em}
+.tsk-rte ul{list-style:disc}.tsk-rte ol{list-style:decimal}
+.tsk-rte blockquote{margin:0 0 .7em;padding:4px 12px;border-inline-start:3px solid var(--gold, #C9A24A);background:var(--sand, #F7F3EA);border-radius:0 8px 8px 0}
+.tsk-rte a{color:var(--green, #1F6B45);text-decoration:underline}
+.tsk-it{display:flex;align-items:center;gap:6px;border:.5px solid var(--line, #E7E0D0);border-radius:10px;background:var(--cream-l, #FDFCF9);padding:4px 6px}
+.tsk-it.tvm-dragging{opacity:.6;border-style:dashed}
+.tsk-it input[type=text]{flex:1;min-width:0}
+.tsk-net select{width:auto;flex:none;min-width:110px}
+.tsk-net input[data-i="url"]{flex:1.6}
+@media (max-width:640px){.tsk-net{flex-wrap:wrap}.tsk-net input[data-i="url"]{flex-basis:100%;order:5}}
+.tsk-book{display:inline-flex;align-items:center;gap:4px;max-width:45%;flex:none;font:600 12px Cairo,sans-serif;color:var(--green, #1F6B45);background:var(--green-t, #EAF3EE);border-radius:999px;padding:2px 4px 2px 10px}
+.tsk-book > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tsk-book button{border:0;background:transparent;color:inherit;width:22px;height:22px;border-radius:50%;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.tsk-book button:hover{background:var(--green, #1F6B45);color:#fff}
+.tsk-site{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tsk-site.off{opacity:.45}
+.tsk-chip{display:inline-flex;align-items:center;gap:5px;font:600 12px Cairo,sans-serif;background:var(--sand, #F7F3EA);border:.5px solid var(--line, #E7E0D0);border-radius:999px;padding:2px 10px}
+.tsk-chip i{font-size:15px;color:#4B5563}
+.tsk-edit{font:600 12px Cairo,sans-serif;color:var(--green, #1F6B45);text-decoration:none;display:inline-flex;align-items:center}
+.tsk-edit:hover{text-decoration:underline}
+.tsk-add{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.tsk-add > span{font:700 12.5px Cairo,sans-serif;color:#4B5563;margin-inline-end:4px}
+.tsk-add .tve-btn[disabled]{opacity:.45;cursor:default}
+.tsk-mh{display:flex;align-items:center;gap:8px;margin:0 0 12px;font:700 17px Cairo,sans-serif}
+.tsk-mh i{color:var(--gold, #C9A24A);font-size:22px}
+.tsk-search{margin-bottom:10px!important}
+.tsk-picks{list-style:none;margin:0 0 12px;padding:0;max-height:50vh;overflow:auto;display:grid;gap:4px}
+.tsk-picks button{all:unset;box-sizing:border-box;width:100%;display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:10px;cursor:pointer;font:600 13.5px Cairo,sans-serif;color:#1F2328}
+.tsk-picks button:hover,.tsk-picks button:focus-visible{background:var(--sand, #F7F3EA);color:var(--burgundy, #7A1F1F)}
+.tsk-picks button i{color:var(--green, #1F6B45);font-size:18px;flex:none}
+.tsk-picks .hint{padding:8px 10px}
 .tvm-identity .tid-logo .tid-pick img{height:64px;max-width:320px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/16px 16px}
 .tvm-identity .tid-logoprev{display:grid;gap:6px;margin-top:12px}
 .tvm-identity .tid-logoprev small{font-size:12px;color:#4B5563}

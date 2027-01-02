@@ -21,9 +21,11 @@ defined( 'ABSPATH' ) || exit;
 $GLOBALS['tawhed_manage_hooks'] = array(); // hook suffix => screen key
 /** Screen key => [menu label, capability, script]. The first one is also the top-level item. */
 function tawhed_manage_screens() {
-	return array(
-		'sheikhs'  => array( 'الدعاة', 'manage_categories' ),
-		'series'   => array( 'المنصة العلمية', 'manage_categories' ), // the section of the series (owner's name for it)
+	$one = tawhed_one();
+	return (array) apply_filters( 'tawhed_manage_screens', ( $one
+		? array( 'identity' => array( 'هوية الموقع', 'manage_categories' ) ) // first there: the site's name, logo, sheikh and colours (inc/identity.php)
+		: array( 'sheikhs' => array( 'الدعاة', 'manage_categories' ) ) ) + array(
+		'series'   => array( tawhed_series_word(), 'manage_categories' ), // the section of the series (owner's name for it)
 		'slider'   => array( 'السلايدر', 'edit_theme_options' ),
 		'live'     => array( 'جدول البث', 'edit_theme_options' ), // inc/live.php
 		'home'     => array( 'الرئيسية والقائمة', 'edit_theme_options' ),
@@ -38,9 +40,9 @@ function tawhed_manage_screens() {
 		'accounts' => array( 'إدارة FTP', 'manage_options' ),
 		'transfer' => array( 'نقل الملفات', 'manage_options' ), // inc/admin/transfer.php
 		'relink'   => array( 'تحديث الروابط', 'manage_options' ), // inc/admin/relink.php
-		'sites'    => array( 'مواقع المشايخ', 'manage_options' ), // inc/admin/sync.php
+		( $one ? 'mirror' : 'sites' ) => array( $one ? 'المشاركة مع موقع التوحيد' : 'مواقع المشايخ', 'manage_options' ), // inc/admin/sync.php, mirror.php
 		'revert'   => array( 'الرجوع إلى الشكل السابق', 'manage_options' ),
-	);
+	) );
 }
 
 function tawhed_manage_url( $screen, $args = array() ) {
@@ -51,10 +53,11 @@ add_action(
 	'admin_menu',
 	function () {
 		$render = 'tawhed_manage_render';
-		$top    = add_menu_page( 'إعدادات الموقع', 'إعدادات الموقع', 'manage_categories', 'tawhed-sheikhs', $render, 'dashicons-admin-site-alt3', 58 );
-		$GLOBALS['tawhed_manage_hooks'][ $top ] = 'sheikhs';
+		$first  = tawhed_people_screen();
+		$top    = add_menu_page( 'إعدادات الموقع', 'إعدادات الموقع', 'manage_categories', 'tawhed-' . $first, $render, 'dashicons-admin-site-alt3', 58 );
+		$GLOBALS['tawhed_manage_hooks'][ $top ] = $first;
 		foreach ( tawhed_manage_screens() as $key => list( $label, $cap ) ) {
-			$hook = add_submenu_page( 'tawhed-sheikhs', $label, $label, $cap, 'tawhed-' . $key, $render );
+			$hook = add_submenu_page( 'tawhed-' . $first, $label, $label, $cap, 'tawhed-' . $key, $render );
 			if ( $hook ) {
 				$GLOBALS['tawhed_manage_hooks'][ $hook ] = $key;
 			}
@@ -78,7 +81,7 @@ foreach ( array( 'load-edit-tags.php', 'load-term.php' ) as $tawhed_hook ) {
 		function () {
 			// phpcs:disable WordPress.Security.NonceVerification
 			$tax = sanitize_key( $_REQUEST['taxonomy'] ?? '' );
-			$map = array( 'tawhed_sheikh' => 'sheikhs', 'tawhed_series' => 'series' );
+			$map = array( 'tawhed_sheikh' => tawhed_people_screen(), 'tawhed_series' => 'series' );
 			if ( ! isset( $map[ $tax ] ) || 'POST' === $_SERVER['REQUEST_METHOD'] ) {
 				return;
 			}
@@ -92,7 +95,7 @@ foreach ( array( 'load-edit-tags.php', 'load-term.php' ) as $tawhed_hook ) {
 add_filter(
 	'get_edit_term_link',
 	function ( $link, $term_id, $taxonomy ) {
-		$map = array( 'tawhed_sheikh' => 'sheikhs', 'tawhed_series' => 'series' );
+		$map = array( 'tawhed_sheikh' => tawhed_people_screen(), 'tawhed_series' => 'series' );
 		return isset( $map[ $taxonomy ] ) ? tawhed_manage_url( $map[ $taxonomy ], array( 'edit' => (int) $term_id ) ) : $link;
 	},
 	10,
@@ -124,6 +127,9 @@ add_action(
 		wp_enqueue_script( 'tawhed-manage-common', TAWHED_URI . '/assets/admin/manage-common.js', array( 'tawhed-admin-common' ), TAWHED_VERSION, true );
 		if ( 'about' === $key ) { // the page's own design and touches, for the live preview
 			wp_enqueue_style( 'tawhed-about', TAWHED_URI . '/assets/site/about.css', array(), function_exists( 'tawhed_asset_ver' ) ? tawhed_asset_ver( 'assets/site/about.css' ) : TAWHED_VERSION );
+			if ( tawhed_one() ) {
+				wp_enqueue_style( 'tawhed-amiri', 'https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&display=swap', array(), null ); // the biography's font, as on the site
+			}
 			wp_enqueue_script( 'tawhed-about', TAWHED_URI . '/assets/site/about.js', array(), function_exists( 'tawhed_asset_ver' ) ? tawhed_asset_ver( 'assets/site/about.js' ) : TAWHED_VERSION, true );
 		}
 		if ( in_array( $key, array( 'files', 'transfer', 'relink' ), true ) ) {
@@ -465,7 +471,7 @@ function tawhed_auto_slides() {
 		$t      = $series[0];
 		$lesson = get_posts( array( 'post_type' => array( 'tawhed_audio', 'tawhed_video' ), 'posts_per_page' => 1, 'no_found_rows' => true, 'tax_query' => array( array( 'taxonomy' => 'tawhed_series', 'terms' => $t->term_id ) ) ) ); // phpcs:ignore WordPress.DB.SlowDBQuery
 		$image  = tawhed_safe_url( tawhed_series_image( $t->term_id ) );
-		$out[]  = $slide( 's' . $t->term_id, 'ti-list-numbers', 'سلسلة علمية', $t->name, $lesson ? $who( $lesson[0]->ID ) : '', $image, 'dark', 'ابدأ السلسلة', get_term_link( $t ), 'المنصة العلمية', tawhed_url( 'series' ) );
+		$out[]  = $slide( 's' . $t->term_id, 'ti-list-numbers', 'سلسلة علمية', $t->name, $lesson ? $who( $lesson[0]->ID ) : '', $image, 'dark', 'ابدأ السلسلة', get_term_link( $t ), tawhed_one() ? 'كل السلاسل' : 'المنصة العلمية', tawhed_url( 'series' ) );
 	}
 	$v = $one( 'tawhed_video' );
 	if ( $v ) {
@@ -480,7 +486,7 @@ function tawhed_auto_slides() {
 	if ( $a ) {
 		$out[] = $slide( $a->ID, 'ti-article', 'جديد المقالات', get_the_title( $a ), $who( $a->ID ), $pic( $a->ID ), 'dark', 'اقرأ المقال', get_permalink( $a ), 'كل المقالات', tawhed_url( 'articles' ), has_excerpt( $a ) ? get_the_excerpt( $a ) : wp_trim_words( tawhed_plain_text( $a->post_content ), 22, '…' ) );
 	}
-	$m = $one( 'tawhed_magazine' );
+	$m = tawhed_one() ? null : $one( 'tawhed_magazine' );
 	if ( $m ) {
 		$out[] = $slide( $m->ID, 'ti-news', 'جديد مجلة التوحيد', get_the_title( $m ), '', $pic( $m->ID ), 'green', 'تصفّح العدد', get_permalink( $m ), 'كل الأعداد', tawhed_url( 'magazine' ) );
 	}
@@ -588,23 +594,30 @@ function tawhed_sanitize_slide_look( $look ) {
 /** Home blocks in their default order: key => [label, icon, default count]. The counts are the approved design's. */
 function tawhed_home_blocks() {
 	// key => [label, icon, default count, shown by default]
-	return array(
+	$one    = tawhed_one();
+	$blocks = array(
+		// «بقلم المشرف» right under the slider (owner's request, 10 Dec 2026); shown only while the section is on and has items.
+		'msh'         => array( $one ? tawhed_msh_label() : '', 'ti-pencil', 5, true ),
 		'videos'      => array( 'المرئيات', 'ti-video', 8, true ),
 		'recitations' => array( 'التلاوات', 'ti-book', 5, true ), // as many as the audio beside them (owner's request, 11 Dec 2026)
 		'audio'       => array( 'الصوتيات', 'ti-headphones', 5, true ),
-		'series'      => array( 'المنصة العلمية', 'ti-list-numbers', 8, true ),
+		'series'      => array( tawhed_series_word(), 'ti-list-numbers', 8, true ),
 		'books'       => array( 'الكتب', 'ti-books', 10, true ),
 		'articles'    => array( 'المقالات', 'ti-article', 5, true ),
 		'consult'     => array( 'استشارات', 'ti-message-question', 5, true ),
 		'magazine'    => array( 'مجلة التوحيد', 'ti-news', 8, true ),
 		'duaat'       => array( 'الدعاة', 'ti-users', 12, true ),
 	);
+	foreach ( $one ? array( 'magazine', 'duaat' ) : array( 'msh' ) as $k ) {
+		unset( $blocks[ $k ] );
+	}
+	return (array) apply_filters( 'tawhed_home_blocks', $blocks );
 }
 
 /** Top menu items in their default order: key => [label, default URL, shown by default]. */
 function tawhed_menu_defaults() {
 	$arch = fn( $type ) => (string) get_post_type_archive_link( $type );
-	return array(
+	$menu = array(
 		'home'        => array( 'الرئيسية', home_url( '/' ), true ),
 		'recitations' => array( 'تلاوات', $arch( 'tawhed_recitation' ), true ),
 		'videos'      => array( 'مرئيات', $arch( 'tawhed_video' ), true ),
@@ -612,15 +625,19 @@ function tawhed_menu_defaults() {
 		'library'     => array( 'المكتبة', tawhed_url( 'library' ), true ), // الكتب، المقالات والمجلة in one page
 		'consult'     => array( 'استشارات', $arch( 'tawhed_consult' ), true ),
 		'duaat'       => array( 'الدعاة', tawhed_url( 'duaat' ), true ),
-		'series'      => array( 'المنصة', tawhed_url( 'series' ), true ), // all series by specialty; replaces «السلاسل»
+		'series'      => array( tawhed_one() ? 'السلاسل' : 'المنصة', tawhed_url( 'series' ), true ), // all series by specialty; replaces «السلاسل»
 		'magazine'    => array( 'مجلة التوحيد', $arch( 'tawhed_magazine' ), false ),
 		'articles'    => array( 'المقالات', $arch( 'tawhed_article' ), false ),
 	);
+	if ( tawhed_one() ) {
+		unset( $menu['duaat'], $menu['magazine'] );
+	}
+	return (array) apply_filters( 'tawhed_menu_defaults', $menu );
 }
 
 /** Social networks in display order: key => [label, icon]. */
 function tawhed_social_networks() {
-	return array(
+	return (array) apply_filters( 'tawhed_social_networks', array(
 		'facebook'   => array( 'فيسبوك', 'ti-brand-facebook' ),
 		'youtube'    => array( 'يوتيوب', 'ti-brand-youtube' ),
 		'telegram'   => array( 'تليجرام', 'ti-brand-telegram' ),
@@ -629,7 +646,7 @@ function tawhed_social_networks() {
 		'instagram'  => array( 'إنستجرام', 'ti-brand-instagram' ),
 		'tiktok'     => array( 'تيك توك', 'ti-brand-tiktok' ),
 		'soundcloud' => array( 'ساوند كلاود', 'ti-brand-soundcloud' ),
-	);
+	) );
 }
 
 /**
@@ -679,7 +696,7 @@ function tawhed_get_menu_items() {
 			}
 		}
 	}
-	return $out;
+	return (array) apply_filters( 'tawhed_menu_shown', $out );
 }
 
 function tawhed_sanitize_site( $value ) {
@@ -696,7 +713,9 @@ function tawhed_sanitize_site( $value ) {
 	}
 	foreach ( $blocks as $key => $b ) {
 		if ( ! isset( $home[ $key ] ) ) {
-			$home[ $key ] = array( 'key' => $key, 'on' => $b[3] ?? true, 'count' => $b[2] );
+			$new = array( 'key' => $key, 'on' => $b[3] ?? true, 'count' => $b[2] );
+			// A block new to a saved order goes to the end, but «بقلم المشرف» goes first, under the slider.
+			$home = 'msh' === $key ? array( $key => $new ) + $home : $home + array( $key => $new );
 		}
 	}
 
@@ -712,7 +731,7 @@ function tawhed_sanitize_site( $value ) {
 		$url = tawhed_sanitize_href( $m['url'] ?? '' );
 		if ( isset( $defaults[ $key ] ) && ! isset( $menu[ $key ] ) ) {
 			$label        = sanitize_text_field( $m['label'] ?? '' );
-			if ( 'series' === $key && in_array( $label, array( 'السلاسل', 'المنصة العلمية' ), true ) ) {
+			if ( 'series' === $key && in_array( $label, array( 'السلاسل', 'المنصة العلمية', 'المنصة' ), true ) ) {
 				$label = ''; // saved before المنصة العلمية replaced the series page: take the new name
 			}
 			if ( 'series' === $key && in_array( untrailingslashit( $url ), array( home_url( '/series' ), '/series' ), true ) ) {
@@ -733,8 +752,9 @@ function tawhed_sanitize_site( $value ) {
 		}
 	}
 
-	// Never saved yet: the current site's own accounts (from altawhed.net's footer), so the footer is not empty on install.
-	if ( ! isset( $value['social'] ) ) {
+	// Never saved yet on موقع التوحيد: its own accounts, so the footer is not empty on install. A sheikh's site has none by
+	// default: it fills in its own in «التواصل والاستشارات».
+	if ( ! tawhed_one() && ! isset( $value['social'] ) ) {
 		$value['social'] = array(
 			'facebook' => 'https://www.facebook.com/altawhedneteg/',
 			'youtube'  => 'https://www.youtube.com/@altawhedneteg',
@@ -746,10 +766,15 @@ function tawhed_sanitize_site( $value ) {
 		$social[ $key ] = esc_url_raw( trim( (string) ( $value['social'][ $key ] ?? '' ) ), array( 'http', 'https' ) );
 	}
 
-	// «أرسل استشارتك»'s Telegram bot: the one set in the settings, else the association's consultation bot.
+	// «أرسل استشارتك»'s Telegram bot: the one set in the settings, else the association's consultation bot; on a sheikh's site
+	// the Telegram link in the social links when it is a bot («…bot»), else none: the site's own form.
 	$ask_bot = tawhed_sanitize_href( $value['ask_bot'] ?? '' );
 	if ( '' === $ask_bot ) {
-		$ask_bot = 'https://t.me/altawhedftawabot';
+		if ( ! tawhed_one() ) {
+			$ask_bot = 'https://t.me/altawhedftawabot';
+		} else {
+			$ask_bot = preg_match( '~^https://(t\\.me|telegram\\.me)/[A-Za-z0-9_]{2,}bot/?$~i', (string) ( $social['telegram'] ?? '' ) ) ? $social['telegram'] : '';
+		}
 	}
 
 	$about = absint( $value['about'] ?? 0 );
@@ -757,7 +782,7 @@ function tawhed_sanitize_site( $value ) {
 		$about = 0;
 	}
 
-	return array(
+	return (array) apply_filters( 'tawhed_site_settings', array(
 		'home'    => array_values( $home ),
 		'menu'    => array_values( $menu ),
 		'social'  => $social,
@@ -766,9 +791,10 @@ function tawhed_sanitize_site( $value ) {
 		'ask_url' => tawhed_sanitize_href( $value['ask_url'] ?? '' ),
 		'ask_bot'  => $ask_bot,
 		'ask_mode' => in_array( $value['ask_mode'] ?? '', array( 'bot', 'form', 'link' ), true ) ? $value['ask_mode'] : '',
+	) + ( tawhed_one() ? array() : array(
 		// The site's mode for a visitor who has not chosen one: light, dark, or as the visitor's device («auto»).
 		'scheme'  => in_array( $value['scheme'] ?? '', array( 'light', 'dark' ), true ) ? $value['scheme'] : 'auto',
-	);
+	) ), $value );
 }
 
 /** The site's default mode (light, dark or auto) as a script line, printed just before scheme.js. */

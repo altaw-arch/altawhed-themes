@@ -37,8 +37,8 @@ a, button, .btn, .sbtn, [role="button"] { transition: background-color .15s, col
 /* Audio bar (dark background): lighter translucent fills, text stays white */
 .tap .tap-sp:hover { background: rgba(255, 255, 255, .24); }
 
-/* Footer: "عن الجمعية" on the right, social icons on the left. */
-.ft { justify-content: flex-start !important; align-items: center; }
+/* Footer: «عن الجمعية» on the right, the social icons on the left; on a sheikh's site the icons alone, centred (--ft-align). */
+.ft { justify-content: var(--ft-align, flex-start) !important; align-items: center; }
 /* The footer's contents line up with the page (1180px, as the header and the page): its colour stays full width. */
 .ft { padding-inline: max(18px, calc((100% - 1180px) / 2 + 18px)) !important; }
 /* The header in one piece (owner's request): no line between its two rows, no separate darker band behind the menu,
@@ -101,7 +101,7 @@ body:has(#reader.open) .hdr.stuck .nav-go { display: none; }
 .mode{flex-wrap:wrap}
 .mode .pos{white-space:nowrap}
 @container (max-width:560px){
-  .listen{padding:14px 12px !important;min-height:0 !important;gap:10px !important;background:linear-gradient(rgba(20,6,6,.8),rgba(20,6,6,.8)),var(--img,#5A1414) !important;background-size:cover !important;background-position:center !important}
+  .listen{padding:14px 12px !important;min-height:0 !important;gap:10px !important;background:linear-gradient(rgba(var(--night-rgb, 20,6,6),.8),rgba(var(--night-rgb, 20,6,6),.8)),var(--img,var(--p-burgundy-d, #5A1414)) !important;background-size:cover !important;background-position:center !important}
   .listen .ph{width:50px !important;height:50px !important;border-width:2px !important}
   .listen .lt small{font-size:11.5px}
   .listen .lt b{font-size:15px !important;line-height:1.55 !important}
@@ -256,12 +256,9 @@ main.watch h1#title, .stage .info h1, .bhead .btitle{font-size:24px;font-weight:
 .acts.bc-acts .ic:hover, .acts.bc-acts .ic:focus-visible { background: var(--burgundy, #7A1F1F); border-color: var(--burgundy, #7A1F1F); color: #fff; }
 .acts.bc-acts .ic[download] { background: #fff; color: var(--ink-2, #4B5563); }
 .acts.bc-acts .ic[download]:hover, .acts.bc-acts .ic[download]:focus-visible { background: var(--green, #1F6B45); border-color: var(--green, #1F6B45); color: #fff; }
-@media (prefers-color-scheme: dark) {
-  .acts.bc-acts .ic { background: rgba(255, 255, 255, .08); border-color: rgba(255, 255, 255, .14); color: #E9C96A; }
-  .acts.bc-acts .ic[download] { background: transparent; color: #EDE6DA; }
-  .acts.bc-acts .ic:hover, .acts.bc-acts .ic:focus-visible { background: #E9C96A; border-color: #E9C96A; color: #1C1C1C; }
-  .acts.bc-acts .ic[download]:hover, .acts.bc-acts .ic[download]:focus-visible { background: #fff; border-color: #fff; color: #1C1C1C; }
-}
+
+/* One sheikh's site (inc/site-kind.php): no filter by sheikh, writer or author, no «كل مواد الشيخ» (there is one sheikh). */
+body.tw-one :is(#fSheikh, #fWho, #fAuthor, .all-sk, #allBtn) { display: none !important; }
 
 /* «جديد» (TawhedNew in sheikhs.js): a small red capsule, white text and icon (owner, 12 Dec 2026: the gold one was hard to see; contrast 5.6:1) with its icon; in the top left corner of its card. */
 .tw-new{display:inline-flex;align-items:center;gap:3px;flex:none;font:500 11px/1 Cairo,sans-serif;padding:4px 8px;border-radius:20px;background:#C62828;color:#fff;border:.5px solid #C62828;font-weight:700;white-space:nowrap;vertical-align:middle;letter-spacing:0}
@@ -387,4 +384,3 @@ html body .tr:has(.tw-nl>.tw-new)>.acts{margin-top:0;min-width:0}
 .bc h3 a:focus-visible::after,.qcard h2 a:focus-visible::after{outline:2px solid var(--gold,#C9A24A);outline-offset:-2px;border-radius:13px}
 .bc .acts .ic[download],.qcard .meta .cat,.qcard .meta .acts button,.sk-go :is([data-sk],.mini[data-sheikh]){position:relative;z-index:4}
 .bc h3:has(a:hover, a:focus-visible) ~ .bc-acts .ic:not([download]){background:var(--burgundy,#7A1F1F);border-color:var(--burgundy,#7A1F1F);color:#fff}
-@media (prefers-color-scheme: dark) { .bc h3:has(a:hover, a:focus-visible) ~ .bc-acts .ic:not([download]) { background: #fff !important; border-color: #fff !important; color: #1C1C1C !important; } }

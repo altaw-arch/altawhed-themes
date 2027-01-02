@@ -142,7 +142,7 @@ window.TawhedAboutOpen = () => { const u = (window.TAWHED_URLS && TAWHED_URLS.ab
   .ask-x{position:absolute;top:12px;left:12px;width:36px;height:36px;border-radius:50%;border:.5px solid var(--p-line, #E7E0D0);background:#fff;color:var(--burgundy, #7A1F1F);font-size:18px;cursor:pointer;display:flex;align-items:center;justify-content:center}
   .ask-x:hover{background:var(--green, #1F6B45);border-color:var(--green, #1F6B45);color:#fff}
   @media(max-width:620px){.ask-in{margin:14px auto;padding:0 10px}.ask-box{padding:18px 14px}.ask-box .two{grid-template-columns:1fr}}
-  @media (prefers-color-scheme: dark){
+  ${window.TAWHED_ONE ? '' : `@media (prefers-color-scheme: dark){
     .ask-box{background:#221B1A;border-color:rgba(255,255,255,.12)}
     .ask-box h2{color:#EDE6DA}
     .ask-box>p,.ask-box label{color:#B8AC9C}
@@ -151,14 +151,14 @@ window.TawhedAboutOpen = () => { const u = (window.TAWHED_URLS && TAWHED_URLS.ab
     .ask-box .msg.bad{color:#F2A7A7}
     .ask-x{background:#221B1A;border-color:rgba(255,255,255,.14);color:#EDE6DA}
     .ask-x:hover{background:#fff;border-color:#fff;color:#1C1C1C}
-  }`;
+  }`}`;
   document.head.appendChild(st);
   const url = (window.TAWHED_URLS && TAWHED_URLS.ask) || '/wp-json/tawhed/v1/ask';
   let box = null, opened = 0;
   function form() {
     return `<div class="ask-box" role="dialog" aria-label="أرسل استشارتك"><button type="button" class="ask-x" aria-label="إغلاق"><i class="ti ti-x"></i></button>
       <h2><i class="ti ti-message-question"></i>أرسل استشارتك</h2>
-      <p>اكتب سؤالك، ويجيب عنه أحد مشايخ ${String(window.TAWHED_ORG || 'الجمعية').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}، ثم يُنشر الجواب في قسم الاستشارات دون ذكر اسمك.</p>
+      <p>اكتب سؤالك، ويجيب عنه ${window.TAWHED_ONE ? 'الشيخ' : 'أحد مشايخ ' + String(window.TAWHED_ORG || 'الجمعية').replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';')}، ثم يُنشر الجواب في قسم الاستشارات دون ذكر اسمك.</p>
       <form novalidate>
         <label><span class="lb">سؤالك</span><textarea name="question" required maxlength="4000" placeholder="اكتب سؤالك بوضوح…"></textarea></label>
         <div class="two">

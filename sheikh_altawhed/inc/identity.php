@@ -75,6 +75,56 @@ function tawhed_theme_mark() {
 	return (bool) apply_filters( 'tawhed_theme_mark', '' === tawhed_square_icon() && '' === (string) ( ( (array) get_option( 'tawhed_identity', array() ) )['logo'] ?? '' ) );
 }
 
+/** The installed app's name, short name and description (inc/front/app.php). */
+function tawhed_app_texts() {
+	return array( 'name' => get_bloginfo( 'name' ), 'short' => wp_html_excerpt( get_bloginfo( 'name' ), 24, '' ), 'desc' => tawhed_site_desc() );
+}
+
+/** The colours of the app's «no connection» note and bar. */
+function tawhed_app_note() {
+	$v = tawhed_palette_vars();
+	return array( 'bg' => $v['deep'], 'tx' => $v['gold-p'], 'sub' => $v['gold-t'], 'gold' => $v['gold'] );
+}
+
+/** The mark in the dashboard's menu: [ address, is it the site's whole logo, on a light plate ]; موقع التوحيد's mark until one is chosen. */
+function tawhed_shell_logo() {
+	$i = tawhed_identity();
+	return array( $i['logo'] ?: ( has_site_icon() ? get_site_icon_url( 96 ) : (string) apply_filters( 'tawhed_shell_mark', TAWHED_URI . '/assets/site/logo-mark.png' ) ), (bool) $i['logo'], ! empty( $i['logo_plate'] ) );
+}
+
+/** The pictures «هوية الموقع» uses: address => title («الوسائط»). */
+function tawhed_identity_pictures() {
+	$logo = tawhed_identity()['logo'];
+	return $logo ? array( $logo => 'شعار الموقع' ) : array();
+}
+
+/** The site's picture for shared links: the logo when it is not a wide strip, else the sheikh's photo, else the site icon. */
+function tawhed_share_site_image( $logo, $photo ) {
+	$wide = false;
+	if ( $logo ) {
+		$id   = attachment_url_to_postid( preg_replace( '/-\d+x\d+(?=\.\w+$)/', '', (string) $logo ) );
+		$m    = $id ? wp_get_attachment_metadata( $id ) : array();
+		$size = ( ! empty( $m['width'] ) && ! empty( $m['height'] ) ) ? array( (int) $m['width'], (int) $m['height'] ) : array( 0, 0 );
+		if ( ! $size[0] && preg_match( '/-(\d+)x(\d+)\.\w+$/', (string) $logo, $wh ) ) {
+			$size = array( (int) $wh[1], (int) $wh[2] ); // a sized copy's own name says its size
+		}
+		$wide = $size[1] > 0 && $size[0] / $size[1] > 2;
+	}
+	if ( $logo && ! $wide ) {
+		return $logo;
+	}
+	return $photo ?: ( get_site_icon_url( 512 ) ?: (string) $logo );
+}
+
+/**
+ * The picture of a shared link (owner, 13 Dec 2026): never the Altawhed site's own picture (assets/site/share-default.jpg
+ * is altawhed.net's), and not a wide strip of a logo, which WhatsApp and Facebook cut: the sheikh's photo then.
+ */
+function tawhed_share_image() {
+	$skp = tawhed_site_sheikh_id() ? tawhed_sheikh_parts( tawhed_site_sheikh_id() ) : array( 'photo' => '' );
+	return tawhed_share_site_image( tawhed_identity()['logo'], $skp['photo'] );
+}
+
 function tawhed_site_name() {
 	return (string) get_bloginfo( 'name' );
 }

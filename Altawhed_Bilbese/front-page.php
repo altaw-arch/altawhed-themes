@@ -42,8 +42,8 @@ get_header();
 .tr .tt{flex:1;min-width:0}
 .tr .tt b{display:block;font-size:14.5px;line-height:1.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tr .who{display:flex;align-items:center;gap:7px;font-size:12.5px;margin-top:2px;flex-wrap:wrap}
-.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--green);padding:1px 9px;border-radius:20px}
-.tr .who a.ser:hover{background:var(--gold,#C9A24A);color:#2A1E05}.tr .who a.ser i{color:inherit}
+.tr .who a.ser{font-size:11.5px;color:#fff;background:var(--ser-bg,var(--green));padding:1px 9px;border-radius:20px}
+.tr .who a.ser:hover{background:var(--ser-hb,var(--gold,#C9A24A));color:var(--ser-hc,#2A1E05);filter:var(--ser-hf,none)}.tr .who a.ser i{color:inherit}
 .mini{width:22px;height:22px;border-radius:50%;background:var(--burgundy);color:var(--gold-t, #E9D9A6);font-size:9px;display:inline-flex;align-items:center;justify-content:center;flex:none;border:1px solid var(--gold)}
 .tr .eq{display:none;align-items:flex-end;gap:2px;height:14px;margin-inline-start:4px}
 .tr.now.playing .eq{display:inline-flex}
@@ -58,7 +58,7 @@ get_header();
 .sergrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
 .sercard{background:#fff;border:.5px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column;transition:border-color .15s,transform .15s}
 .sercard:hover{border-color:var(--gold);transform:translateY(-2px)}
-.sercard .top{background:linear-gradient(0deg,rgba(20,6,6,.88) 0%,rgba(20,6,6,.35) 70%,rgba(20,6,6,.15) 100%),var(--img,#5A1414);background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
+.sercard .top{background:linear-gradient(0deg,rgba(var(--night-rgb, 20,6,6),.88) 0%,rgba(var(--night-rgb, 20,6,6),.35) 70%,rgba(var(--night-rgb, 20,6,6),.15) 100%),var(--img,var(--p-burgundy-d, #5A1414));background-size:cover;background-position:center;color:#fff;padding:16px 14px;min-height:130px;display:flex;align-items:flex-end;position:relative}
 .sercard .top i{position:absolute;top:12px;left:12px;font-size:22px;color:var(--gold-l, #E9C96A)}
 .sercard .top b{font-size:15.5px;line-height:1.55}
 .sercard .bot{padding:10px 14px;display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--ink-2)}
@@ -183,24 +183,29 @@ get_header();
 }
 </style>
 <div class="wrap home">
-  <div class="hero-row solo" id="heroRow"><div id="hero"></div><aside class="live-box" id="liveBox" hidden aria-label="جدول البث المباشر"></aside></div>
+  <div class="hero-row solo" id="heroRow"><?php ob_start(); do_action( 'tawhed_home_top' ); $tawhed_top = (string) ob_get_clean(); // a child theme's own part in the slider's place, the live schedule beside it ?><div id="hero"<?php echo '' !== $tawhed_top ? ' data-own' : ''; ?>><?php echo $tawhed_top; // phpcs:ignore WordPress.Security.EscapeOutput -- the template's own markup ?></div><aside class="live-box" id="liveBox" hidden aria-label="جدول البث المباشر"></aside></div>
   <?php if ( function_exists( 'tawhed_season_home_band' ) ) { tawhed_season_home_band(); } // «ملفات المواسم» in their season (inc/seasons.php) ?>
 
   <section class="hb" data-k="videos"><h2 class="sec-h"><i class="ti ti-video"></i>جديد المرئيات<a href="<?php echo esc_url( tawhed_url( 'videos' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="vgrid" id="hVideos"></div><button class="vnext" id="vNext" aria-label="المقطع التالي"><i class="ti ti-chevron-left"></i></button></div></section>
   <section class="hb" data-k="audio"><h2 class="sec-h"><i class="ti ti-headphones"></i>جديد الصوتيات<a href="<?php echo esc_url( tawhed_url( 'audio' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="tracks" id="hAudio"></div></section>
   <section class="hb" data-k="consult"><h2 class="sec-h"><i class="ti ti-message-question"></i>جديد الاستشارات<a href="<?php echo esc_url( tawhed_url( 'consultations' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="tracks" id="hQa"></div></section>
   <section class="hb" data-k="articles"><h2 class="sec-h"><i class="ti ti-article"></i>جديد المقالات<a href="<?php echo esc_url( tawhed_url( 'articles' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="tracks" id="hArts"></div></section>
-  <section class="hb" data-k="series"><h2 class="sec-h"><i class="ti ti-list-numbers"></i>المنصة العلمية<a href="<?php echo esc_url( tawhed_url( 'series' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="sergrid" id="hSeries"></div><button class="vnext" id="sNext" aria-label="السلسلة التالية"><i class="ti ti-chevron-left"></i></button></div></section>
+  <?php if ( post_type_exists( 'tawhed_msh' ) ) : ?><section class="hb" data-k="msh"><h2 class="sec-h"><i class="ti ti-pencil"></i>جديد <?php echo esc_html( tawhed_msh_label() ); ?><a href="<?php echo esc_url( tawhed_url( 'msh' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="tracks" id="hMsh"></div></section><?php endif; ?>
+  <section class="hb" data-k="series"><h2 class="sec-h"><i class="ti ti-list-numbers"></i><?php echo esc_html( tawhed_series_word() ); ?><a href="<?php echo esc_url( tawhed_url( 'series' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="sergrid" id="hSeries"></div><button class="vnext" id="sNext" aria-label="السلسلة التالية"><i class="ti ti-chevron-left"></i></button></div></section>
   <section class="hb" data-k="books"><h2 class="sec-h"><i class="ti ti-books"></i>جديد الكتب<a href="<?php echo esc_url( tawhed_url( 'books' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="bgrid" id="hBooks"></div><button class="vnext" id="bNext" aria-label="الكتاب التالي"><i class="ti ti-chevron-left"></i></button></div></section>
+  <?php if ( ! tawhed_one() ) : ?>
   <section class="hb" data-k="magazine"><h2 class="sec-h"><i class="ti ti-news"></i>جديد مجلة التوحيد<a href="<?php echo esc_url( tawhed_url( 'magazine' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="vrow"><div class="bgrid" id="hMag"></div><button class="vnext" id="mNext" aria-label="العدد التالي"><i class="ti ti-chevron-left"></i></button></div></section>
+  <?php endif; ?>
   <section class="hb" data-k="recitations"><h2 class="sec-h"><i class="ti ti-book"></i>تلاوات<a href="<?php echo esc_url( tawhed_url( 'recitations' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div class="tracks" id="hRecit"></div></section>
+  <?php if ( ! tawhed_one() ) : ?>
   <section class="hb" data-k="duaat"><h2 class="sec-h"><i class="ti ti-users"></i>المشايخ والدعاة<a href="<?php echo esc_url( tawhed_url( 'duaat' ) ); ?>">عرض القسم <i class="ti ti-chevron-left"></i></a></h2><div id="hPeople"></div></section>
+  <?php endif; ?>
 </div>
 <?php
 add_action(
 	'wp_footer',
 	function () {
-		$slides = function_exists( 'tawhed_get_slides' ) ? tawhed_get_slides( true ) : array(); // live slides only (on, within dates)
+		$slides = function_exists( 'tawhed_get_slides' ) && apply_filters( 'tawhed_home_slider', true ) ? tawhed_get_slides( true ) : array(); // live slides only (on, within dates)
 		// Plain text for the slider, which escapes everything itself: WordPress keeps titles and terms as HTML (&amp; &#8230;),
 		// and escaped again they showed as «&amp;» on the slide (review, 11 Dec 2026).
 		$tawhed_plain = fn( $v ) => is_string( $v ) ? html_entity_decode( $v, ENT_QUOTES | ENT_HTML5, 'UTF-8' ) : $v;
@@ -236,7 +241,7 @@ const norm = s => (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '').replace(
 const seriesCount = sh => D.SERIES.filter(s => s.sheikh === sh).length;
 const sheikhAudio = sh => D.SERIES.filter(s => s.sheikh === sh).flatMap(s => s.lessons).length + D.SINGLES.filter(x => x.sheikh === sh).length;
 const sheikhUrl = sh => 'sheikh-audio.html?s=' + encodeURIComponent(sh);
-const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter });
+const trackOf = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.sheikh || x.reciter, nodl: x.nodl });
 
 // One audio row. opts.num shows the lesson number, opts.series links the series it belongs to.
 function rowHTML(x, opts = {}) {
@@ -244,11 +249,11 @@ function rowHTML(x, opts = {}) {
   return `<div class="tr" data-id="${x.id}">
     ${opts.num ? `<span class="num">${x.n}</span>` : ''}
     <button class="pb" aria-label="تشغيل ${x.t}"><i class="ti ti-player-play"></i></button>
-    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
+    <div class="tt">${TawhedNew.title(x, x.reciter ? 'recit' : 'audio', `<b>${x.t}</b>`)}<div class="who">${opts.noSheikh || window.TAWHED_ONE ? '' : `<span class="mini" data-sheikh="${String(x.sheikh || x.reciter || '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.sheikh || x.reciter)}</span>`}
       ${s && !opts.num ? `<a class="ser" href="series.html?id=${s.id}" title="سلسلة: ${String(s.title).replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"><i class="ti ti-stack-2" aria-hidden="true"></i>${s.title}</a>` : ''}${x.dur && window.TawhedDur ? `<span class="dur"><i class="ti ti-clock"></i>${TawhedDur(x.dur)}</span>` : ''}${TawhedVw(x, x.mp3 ? 'p' : 'v', { cls: 'dur' })}<span class="eq" aria-hidden="true"><i></i><i></i><i></i></span></div></div>
     <div class="acts">
       ${x.yt ? `<a${x.mp3 ? ' class="hide-sm"' : ''} data-watch href="${x.series ? `series.html?id=${x.series}&n=${x.n}&watch=1` : 'https://www.youtube.com/watch?v=' + x.yt}"${x.series ? '' : ' target="_blank" rel="noopener"'} aria-label="مشاهدة"><i class="ti ti-video"></i></a>` : ''}
-      ${x.mp3 ? `<a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>` : ''}
+      ${x.mp3 && !x.nodl ? `<a href="${window.TawhedDL ? TawhedDL(x.mp3) : x.mp3}" download aria-label="تحميل"><i class="ti ti-download"></i></a>` : ''}
       <button class="hide-sm" data-share data-share-title="${x.t}" data-share-url="${x.url || ''}" aria-label="مشاركة"><i class="ti ti-share"></i></button>
     </div></div>`;
 }
@@ -302,12 +307,12 @@ const profileUrl = sh => 'sheikh.html?s=' + encodeURIComponent(sh);
 function seriesCard(s, withSheikh) {
   const n = s.count ?? s.lessons.length;
   return `<a class="sercard${n ? '' : ' empty-s'}" href="series.html?id=${s.id}"><div class="top"${s.img ? ` style="--img:url(${s.img})"` : ''}><span class="tp">${topicOf(s.id)}</span><b>${s.title}</b></div>
-    <div class="bot">${withSheikh ? `<span class="mini" data-sheikh="${String(s.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="nm2">${S.displayHTML(s.sheikh)}</span>` : (n ? arCount(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : 'لم تُنقل دروسها بعد')}
+    <div class="bot">${withSheikh && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${String(s.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="nm2">${S.displayHTML(s.sheikh)}</span>` : (n ? arCount(n, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : 'لم تُنقل دروسها بعد')}
     <span class="play" title="تشغيل السلسلة" aria-label="تشغيل السلسلة"><i class="ti ti-player-play"></i></span></div></a>`;
 }
 
 // Slider: slides saved from the dashboard's slider editor (or the defaults).
-(Array.isArray(window.TAWHED_SLIDES) && TAWHED_SLIDES.length) ? TawhedSlides.mount($('hero'), TAWHED_SLIDES) : $('hero').remove();
+(Array.isArray(window.TAWHED_SLIDES) && TAWHED_SLIDES.length) ? TawhedSlides.mount($('hero'), TAWHED_SLIDES) : $('hero').dataset.own === undefined && $('hero').remove();
 
 // Each block reuses its section's look and shows the latest items; an empty section is not shown.
 // The home blocks in order, shown or not, and how many items each: «واجهة الموقع ← الرئيسية والقائمة» (these are its defaults).
@@ -316,7 +321,7 @@ const HN = (k, d) => { const b = HOME.find(x => x.key === k); return b ? b.count
 const hide = id => { const sec = $(id).closest('.hb'); if (sec) sec.hidden = true; };
 const V = T.VIDEOS.slice(0, HN('videos', 4));
 V.length ? $('hVideos').innerHTML = V.map(v => `<a class="vc" href="index.html#${v.id}"><div class="th" style="background-image:url(${v.img || (v.yt ? 'https://i.ytimg.com/vi/' + v.yt + '/hqdefault.jpg' : '')})">${TawhedNew.pic(v, 'video')}${v.dur && window.TawhedDur ? `<span class="vdur">${TawhedDur(v.dur)}</span>` : ''}<span class="play"><span><i class="ti ti-player-play"></i></span></span></div>
-  <div class="row"><span class="av" data-sheikh="${String(v.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><div style="min-width:0"><h3>${v.title}</h3><div class="who">${S.displayHTML(v.sheikh)}</div>${v.date ? `<div class="when">${v.date}${TawhedVw(v)}</div>` : ''}</div></div></a>`).join('') : hide('hVideos');
+  <div class="row">${window.TAWHED_ONE ? '' : `<span class="av" data-sheikh="${String(v.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span>`}<div style="min-width:0"><h3>${v.title}</h3>${window.TAWHED_ONE ? '' : `<div class="who">${S.displayHTML(v.sheikh)}</div>`}${v.date ? `<div class="when">${v.date}${TawhedVw(v)}</div>` : ''}</div></div></a>`).join('') : hide('hVideos');
 
 // Narrow screens: the arrow on the outer (left) edge moves to the next video; it hides at the end.
 
@@ -325,11 +330,14 @@ $('hAudio').innerHTML = latestAudio.map(x => rowHTML(x)).join('');
 wireRows($('hAudio'), () => latestAudio);
 
 const Q = T.QA.slice().sort((a, b) => b.date.localeCompare(a.date)).slice(0, HN('consult', 5));
-$('hQa').innerHTML = Q.map(x => `<a class="hq" href="${x.page || 'consultation.html'}">${TawhedNew.title(x, 'qa', `<b>${x.t}</b>`)}<span class="m">${x.cat ? `<span class="c">${x.cat}</span>` : ''}${x.who ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
+$('hQa').innerHTML = Q.map(x => `<a class="hq" href="${x.page || 'consultation.html'}">${TawhedNew.title(x, 'qa', `<b>${x.t}</b>`)}<span class="m">${x.cat ? `<span class="c">${x.cat}</span>` : ''}${window.TAWHED_ONE || !x.who ? '' : `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>`}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
 
 // Articles: a list, like the consultations (title, category, writer with photo, date).
+// «بقلم المشرف»: the same list, from its own items.
+const MSHS = ((T.MSH) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, HN('msh', 5));
+if ($('hMsh')) $('hMsh').innerHTML = MSHS.map(x => `<a class="hq" href="${x.page}">${TawhedNew.title(x, 'msh', `<b>${x.title}</b>`)}<span class="m">${(x.cats || [])[0] ? `<span class="c">${x.cats[0]}</span>` : ''}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
 const ARTS = ((T.ARTICLES) || []).slice().sort((a, b) => (b.date || '').localeCompare(a.date || '')).slice(0, HN('articles', 5));
-$('hArts').innerHTML = ARTS.map(x => `<a class="hq" href="${x.page || 'articles.html'}">${TawhedNew.title(x, 'article', `<b>${x.title}</b>`)}<span class="m">${(x.cats || [])[0] ? `<span class="c">${x.cats[0]}</span>` : ''}${x.who ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
+$('hArts').innerHTML = ARTS.map(x => `<a class="hq" href="${x.page || 'articles.html'}">${TawhedNew.title(x, 'article', `<b>${x.title}</b>`)}<span class="m">${(x.cats || [])[0] ? `<span class="c">${x.cats[0]}</span>` : ''}${x.who && !window.TAWHED_ONE ? `<span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span>` : ''}<span>${fmtDate(x.date)}</span>${TawhedVw(x)}</span></a>`).join('');
 
 D.SERIES.length ? $('hSeries').innerHTML = D.SERIES.slice(0, HN('series', 8)).map(s => seriesCard(s, true)).join('') : hide('hSeries');
 
@@ -363,10 +371,12 @@ edgeArrow('hVideos', 'vNext', '.vc', '.th');
 edgeArrow('hBooks', 'bNext', '.bc', '.cover');
 
 // The magazine: the newest issues, as covers (like the books).
+if ($('hMag')) {
 const MAGS = ((T.MAGAZINE) || []).slice(0, HN('magazine', 6));
 $('hMag').innerHTML = MAGS.map((m, k) => `<div class="bc"><div class="cover${m.img ? ' img' : ''}" style="${m.img ? 'background-image:url(' + m.img + ')' : 'background:radial-gradient(circle at 50% 50%,transparent 0 46%,rgba(201,162,74,.10) 47% 49%,transparent 50%) 0 0/36px 36px,linear-gradient(160deg,' + COLORS[(k + 2) % COLORS.length] + ' 0%,#2A0A0A 100%)'}">${TawhedNew.pic(m, 'mag')}${m.img ? '' : `<div class="orn">✦ ✦ ✦</div><div class="ct">${m.title}</div>`}</div><h3><a href="${m.page || 'book.html'}">${m.title}</a></h3>${TawhedVw(m, 'r')}
   <div class="acts bc-acts"><span class="ic" aria-hidden="true"><i class="ti ti-book-2"></i></span>${m.pdf ? `<a class="ic" href="${window.TawhedDL ? TawhedDL(m.pdf) : m.pdf}" download aria-label="تحميل" title="تحميل"><i class="ti ti-download"></i></a>` : ''}</div></div>`).join('');
 edgeArrow('hMag', 'mNext', '.bc', '.cover');
+}
 edgeArrow('hSeries', 'sNext', '.sercard', '.top');
 edgeArrow('hFiles', 'fNext', '.mlf-tile', '.mlf-tile'); // «ملفات المواسم» (inc/seasons.php), when there
 
@@ -380,13 +390,13 @@ const HC = {}; if (H) for (const k in H.counts) { const c = (S.find(k) || {}).na
 const total = sh => H ? (HC[(S.find(sh) || {}).name || sh] || 0) : SECTIONS.reduce((n, s) => n + holdings(sh)[s.k].length, 0);
 const people = S.list.map(x => x[0]).filter(sh => total(sh) > 0).slice(0, HN('duaat', 12));
 // The sheikhs in a row of cards, as at the top of every section: photo, name, and how many items each has on the site.
-TawhedPeople.mount($('hPeople'), { people: people.map(sh => ({ name: sh, count: total(sh) })),
+if ($('hPeople')) TawhedPeople.mount($('hPeople'), { people: people.map(sh => ({ name: sh, count: total(sh) })),
   forms: ['مادة واحدة', 'مادتان', 'مواد', 'مادة'], href: profileUrl });
 
 // Layout: the blocks in the order of HOME; one switched off or empty is not shown. Two list blocks next to each other
 // (audio, recitations, consultations, articles) sit side by side when the width allows (.cols2 stacks them on narrow screens).
 (() => {
-  const wrap = document.querySelector('.wrap.home'), LISTS = ['audio', 'recitations', 'consult', 'articles'], secs = {};
+  const wrap = document.querySelector('.wrap.home'), LISTS = ['audio', 'recitations', 'consult', 'articles', 'msh'], secs = {};
   wrap.querySelectorAll('.hb').forEach(sec => { secs[sec.dataset.k] = sec; const box = sec.querySelector('[id]:not(button)'); if (!box || !box.children.length) sec.hidden = true; });
   HOME.forEach(b => { if (!b.on && secs[b.key]) secs[b.key].hidden = true; });
   const keys = HOME.map(b => b.key).concat(Object.keys(secs).filter(k => !HOME.some(b => b.key === k)));

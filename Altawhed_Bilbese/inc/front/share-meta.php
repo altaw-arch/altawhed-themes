@@ -12,8 +12,8 @@ defined( 'ABSPATH' ) || exit;
 
 function tawhed_share_meta() {
 	$site  = get_bloginfo( 'name' );
-	$desc  = tawhed_brand()['desc']; // «هوية الموقع» (inc/brand.php)
-	$image = tawhed_brand()['share_img'] ?: TAWHED_URI . '/assets/site/share-default.jpg';
+	$desc  = tawhed_site_desc(); // «هوية الموقع»
+	$image = tawhed_share_image();
 	$type  = 'website';
 	$title = html_entity_decode( wp_get_document_title(), ENT_QUOTES, 'UTF-8' );
 	$url   = home_url( add_query_arg( array(), $GLOBALS['wp']->request ? '/' . $GLOBALS['wp']->request . '/' : '/' ) );
@@ -94,7 +94,7 @@ function tawhed_share_meta() {
 add_action(
 	'wp_head',
 	function () {
-		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) || is_404() ) {
+		if ( defined( 'WPSEO_VERSION' ) || class_exists( 'RankMath' ) || defined( 'AIOSEO_VERSION' ) || is_404() || ! apply_filters( 'tawhed_share_meta', true ) ) {
 			return;
 		}
 		tawhed_share_meta();

@@ -6,16 +6,13 @@ get_header();
 <link rel="stylesheet" href="<?php echo esc_url( TAWHED_URI . '/assets/vendor/plyr/plyr.css' ); ?>">
 <link rel="preload" as="script" href="<?php echo esc_url( TAWHED_URI . '/assets/vendor/plyr/plyr.polyfilled.min.js' ); ?>">
 <style>
-:root{
-  --burgundy:#7A1F1F; --green:#1F6B45; --gold:#C9A24A; --cream:#FAF7F0;
-  --ink:#1F2328; --ink-2:#4B5563; --line:#E7E0D0; --sand:#F1ECDF;
-}
+:root{ --ink:#1F2328; --ink-2:#4B5563; } /* the brand colours come from the site's palette (inc/palette.php) */
 *{box-sizing:border-box}
 body{margin:0;font-family:Cairo,sans-serif;background:var(--cream);color:var(--ink)}
 a{color:inherit;text-decoration:none}
 
 /* Header */
-.hdr{background:var(--grad,linear-gradient(232deg,#6D0404 0%,#004900 100%))}
+.hdr{background:var(--grad,linear-gradient(232deg,var(--hdr-a, #6D0404) 0%,var(--hdr-b, #004900) 100%))}
 .hdr-top{max-width:1240px;margin:auto;padding:14px 18px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .logo{display:flex;align-items:center;gap:10px}
 /* Water-drop logo, shown alone. The demo crops it from the site header image; the theme uses its own file. */
@@ -155,7 +152,7 @@ kbd{background:#fff;border:.5px solid var(--line);border-radius:4px;padding:0 5p
 $tawhed_vp   = get_queried_object();
 $tawhed_vt   = tawhed_data_title( $tawhed_vp );
 $tawhed_vsk  = get_the_terms( $tawhed_vp->ID, 'tawhed_sheikh' );
-$tawhed_vsk  = $tawhed_vsk && ! is_wp_error( $tawhed_vsk ) ? tawhed_sheikh_fullname( $tawhed_vsk[0] ) : '';
+$tawhed_vsk  = ! tawhed_one() && $tawhed_vsk && ! is_wp_error( $tawhed_vsk ) ? tawhed_sheikh_fullname( $tawhed_vsk[0] ) : '';
 $tawhed_vcat = get_the_terms( $tawhed_vp->ID, 'tawhed_video_cat' );
 $tawhed_vcat = $tawhed_vcat && ! is_wp_error( $tawhed_vcat ) ? $tawhed_vcat[0]->name : '';
 $tawhed_vdt  = date_i18n( "j/\u{200F}n/\u{200F}Y", strtotime( $tawhed_vp->post_date ) );
@@ -180,7 +177,7 @@ $tawhed_vdt  = date_i18n( "j/\u{200F}n/\u{200F}Y", strtotime( $tawhed_vp->post_d
 
     <h1 id="title"><?php echo esc_html( $tawhed_vt ); ?></h1>
     <div class="channel">
-      <div class="ch-one" id="chOne"><div class="avatar" id="avatar"<?php echo $tawhed_vsk ? ' data-sheikh="' . esc_attr( $tawhed_vsk ) . '"' : ''; ?>></div>
+      <div class="ch-one" id="chOne"<?php echo tawhed_one() ? ' hidden' : ''; ?>><div class="avatar" id="avatar"<?php echo $tawhed_vsk ? ' data-sheikh="' . esc_attr( $tawhed_vsk ) . '"' : ''; ?>></div>
       <div style="flex:1;min-width:140px"><div class="ch-name" id="sheikh"><?php echo $tawhed_vsk ? tawhed_sheikh_display_html( $tawhed_vsk ) : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped inside ?></div><div class="ch-meta" id="sheikhMeta"></div></div></div>
       <div class="chans" id="chans" hidden></div>
       <a class="btn btn-ghost btn-ic" id="dlBtn" href="#" download hidden aria-label="تحميل" title="تحميل"><i class="ti ti-download" aria-hidden="true"></i></a>
@@ -224,6 +221,7 @@ add_action(
 			'type'   => tawhed_video_type( $tawhed_v->ID ),
 			'date'   => date_i18n( "j/\u{200F}n/\u{200F}Y", strtotime( $tawhed_v->post_date ) ),
 			'url'    => get_permalink( $tawhed_v ),
+			'dur'    => (int) get_post_meta( $tawhed_v->ID, 'tawhed_duration', true ),
 		);
 		echo '<script data-tp>window.TAWHED_CURRENT_ITEM = ' . wp_json_encode( $tawhed_cur, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG ) . ";</script>\n";
 		?>
@@ -254,7 +252,7 @@ function plainPlayer(item, host, autoplay) {
 const CUR = window.TAWHED_CURRENT_ITEM;
 const VSRC = (window.TawhedSiteData.VIDEOS || []).slice();
 if (CUR && !VSRC.some(v => v.id === CUR.id)) VSRC.unshift(CUR);
-const ITEMS = VSRC.map(v => ({ id: v.id, type: v.yt ? 'youtube' : 'file', src: v.yt || v.file, alt: v.yt && v.alt || '', title: v.title, sheikh: v.sheikh, sheikhs: v.sheikhs || [], short: v.type === 'short', date: v.date, cat: (v.cats || [])[0] || '', img: v.img, url: v.url, desc: v.desc, attach: v.attach || [] }));
+const ITEMS = VSRC.map(v => ({ id: v.id, type: v.yt ? 'youtube' : window.TawhedEmbed && TawhedEmbed(v.file) ? 'embed' : 'file', src: v.yt || v.file, alt: v.yt && v.alt || '', title: v.title, sheikh: v.sheikh, sheikhs: v.sheikhs || [], short: v.type === 'short', date: v.date, cat: (v.cats || [])[0] || '', img: v.img, url: v.url, desc: v.desc, attach: v.attach || [], dur: +v.dur || 0 }));
 // Each video's own designed image on the site (its featured image).
 const VIMG = {};
 
@@ -351,6 +349,13 @@ function buildPlayer(item){
   // Playing a video stops the site audio player.
   player.on('play', () => window.TawhedAudio?.pause());
   player.on('ended', () => localStorage.removeItem(saveKey(item.id)));
+  // A video with no duration in the site's data: once the player knows it, it is sent to the site (assets/site/audio.js,
+  // inc/front/durations.php), which saves it when two different visitors agree.
+  if (!item.dur) {
+    const pl = player, pid = parseInt(String(item.id).slice(1), 10);
+    const tell = () => { const d = pl.duration; if (item.dur || !(d > 0) || !isFinite(d)) return; item.dur = Math.round(d); window.TawhedAudio?.reportDur?.(pid, d); };
+    ['loadedmetadata', 'durationchange', 'ready', 'playing'].forEach(ev => pl.on(ev, tell));
+  }
 }
 
 // A YouTube video with a copy on the site: the copy takes its place when YouTube says the video is deleted, private or not
@@ -371,6 +376,14 @@ function mount(item, autoplay, onCopy, text) {
   whenPlyr().then(() => {
     // Another video chosen meanwhile, or another page opened (nav.js) before the library came: nothing to put in.
     if (current !== item || !host || !document.contains(host)) return;
+    // Another site's own player (window.TawhedEmbed: a child theme's; the address of its frame, or '').
+    if (v.type === 'embed') {
+      if (player) { player.destroy(); player = null; }
+      $('resume').style.display = 'none';
+      host.innerHTML = `<iframe src="${escH(TawhedEmbed(v.src, autoplay))}" title="${escH(v.title)}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="border:0;width:100%;height:100%;position:absolute;inset:0"></iframe>`;
+      if (autoplay) window.TawhedAudio?.pause();
+      return;
+    }
     if (!window.Plyr) { plainPlayer(v, host, autoplay); return; }
     buildPlayer(v);
     if (autoplay) player.once('ready', () => player.play());
@@ -400,8 +413,10 @@ function load(item, autoplay){
   $('sheikhMeta').textContent = arCount(ITEMS.filter(i => i.sheikh === item.sheikh).length, ['مادة مرئية واحدة', 'مادتان مرئيتان', 'مواد مرئية', 'مادة مرئية']);
   // Several sheikhs: all of them side by side, each with his photo and name, each leading to his page.
   const many = (item.sheikhs || []).filter(Boolean);
-  $('chOne').hidden = many.length > 1; $('chans').hidden = many.length < 2;
-  if (many.length > 1) {
+  // One sheikh's site (TAWHED_ONE): every video is his, so no photo, name or «كل مواد الشيخ» under the title.
+  const one = !!window.TAWHED_ONE;
+  $('chOne').hidden = one || many.length > 1; $('chans').hidden = one || many.length < 2;
+  if (!one && many.length > 1) {
     $('chans').innerHTML = many.map(sh => `<a class="chan" href="sheikh.html?s=${encodeURIComponent(sh)}"><span class="avatar" data-sheikh="${String(sh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span class="ch-name">${TawhedSheikhs.displayHTML(sh)}</span></a>`).join('');
     TawhedSheikhs.hydrate($('chans'));
   }
@@ -417,7 +432,8 @@ function load(item, autoplay){
   // «للشيخ» the same sheikh's other videos; «مقترح» others not already listed there, the same topic first.
   const others = shuffle(ITEMS.filter(i => i.id !== item.id));
   const bySheikh = i => !!item.sheikh && (i.sheikh === item.sheikh || (i.sheikhs || []).includes(item.sheikh));
-  lists.sheikh = others.filter(bySheikh).slice(0, MAX_SUG);
+  // One sheikh's site: no «للشيخ» tab (all of them are his); «مقترح» alone.
+  lists.sheikh = one ? [] : others.filter(bySheikh).slice(0, MAX_SUG);
   const shown = new Set(lists.sheikh.map(i => i.id)), rest = others.filter(i => !shown.has(i.id));
   const sameCat = i => !!item.cat && i.cat === item.cat;
   lists.sug = rest.filter(sameCat).concat(rest.filter(i => !sameCat(i))).slice(0, MAX_SUG);
@@ -445,7 +461,7 @@ function renderList(){
     const bg = i.img ? `background-image:url(${i.img})` : i.type === 'youtube' ? `background-image:url(https://i.ytimg.com/vi/${i.src}/mqdefault.jpg)` : 'background:linear-gradient(135deg,var(--green, #1F6B45),var(--deep, #3B0F0F))';
     return `<div class="sg" data-id="${escH(i.id)}">
       <div class="thumb" style="${bg}"></div>
-      <div style="min-width:0"><p>${i.title}</p><small class="sgch"><span class="mini" data-sheikh="${String(i.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${TawhedSheikhs.displayHTML(i.sheikh)}</span></small>${i.date ? `<small>${escH(i.date)}</small>` : ''}</div></div>`;
+      <div style="min-width:0"><p>${i.title}</p>${window.TAWHED_ONE ? '' : `<small class="sgch"><span class="mini" data-sheikh="${String(i.sheikh ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${TawhedSheikhs.displayHTML(i.sheikh)}</span></small>`}${i.date ? `<small>${escH(i.date)}</small>` : ''}</div></div>`;
   }).join('');
   TawhedSheikhs.hydrate($('list'));
   $('list').querySelectorAll('.sg').forEach(el => el.onclick = () => {

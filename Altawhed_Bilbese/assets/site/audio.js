@@ -301,8 +301,10 @@
       const S = window.TawhedSheikhs;
       const who = S ? S.displayHTML(t.sheikh) : esc(t.sheikh || ''), page = S && S.find(t.sheikh) && S.find(t.sheikh).link;
       $('.tap-s').innerHTML = page ? `<a href="${esc(page)}" title="صفحة الشيخ">${who}</a>` : who;
+      bar.toggleAttribute('data-nobody', !t.sheikh); // no sheikh written: for a theme that hides the empty circle
       if (S) S.render($('.tap-av'), t.sheikh); else $('.tap-av').textContent = '';
       $('.tap-dl').href = t.src;
+      $('.tap-dl').hidden = !!t.nodl; // to listen to only
       // The playlist button for recitations only; an open list follows the new track (or closes for other audio).
       $('.tap-pl').hidden = !listKind(t);
       paintRecBtn();
@@ -365,9 +367,9 @@
     const ser = here ? { t: here.title, s: here.sheikh, l: here.lessons.filter(l => l.mp3) } : ((await loadPart(window.TAWHED_LESSONS_IDX, 'TawhedLessonLists')) || {})[sid];
     const ls = ser ? ser.l.slice().sort((a, b) => a.n - b.n) : [];
     return { head: 'سلسلة: ' + esc(ser ? ser.t : ''), count: ls.length ? plural(ls.length, ['درس واحد', 'درسان', 'دروس', 'درسًا']) : '', empty: 'لا دروس صوتية أخرى في هذه السلسلة.',
-      items: ls.map(l => ({ id: l.id, t: l.t, mp3: l.mp3, dur: l.dur, who: l.sheikh || ser.s, num: l.n, tag: '' })) };
+      items: ls.map(l => ({ id: l.id, t: l.t, mp3: l.mp3, dur: l.dur, who: l.sheikh || ser.s, num: l.n, tag: '', nodl: l.nodl })) };
   }
-  const trackFrom = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.who });
+  const trackFrom = x => ({ id: x.id, src: x.mp3, title: x.t, sheikh: x.who, nodl: x.nodl });
   const durTxt = s => s ? fmt(s) : '';
   function paintList(empty) {
     const box = $('.tap-plb');
@@ -453,7 +455,46 @@
 
   audio.addEventListener('play', () => { $('.tap-pp').innerHTML = '<i class="ti ti-player-pause"></i>'; $('.tap-pp').setAttribute('aria-label', 'إيقاف مؤقت'); notify(); });
   audio.addEventListener('pause', () => { $('.tap-pp').innerHTML = '<i class="ti ti-player-play"></i>'; $('.tap-pp').setAttribute('aria-label', 'تشغيل'); notify(); });
-  audio.addEventListener('loadedmetadata', () => { $('.tap-dur').textContent = fmt(audio.duration); tick(); });
+  audio.addEventListener('loadedmetadata', () => { $('.tap-dur').textContent = fmt(audio.duration); if (track) tellDur(track, audio.duration); tick(); });
+  /* ---------- durations (inc/front/durations.php) ---------- */
+  // An item with no duration in the site's data: the player now knows it, so it is sent once from this browser
+  // (POST tawhed/v1/duration { id, seconds }); the server saves it when two different visitors agree.
+  const DURK = 'tawhed-dur-sent';
+  function reportDur(pid, sec) {
+    pid = parseInt(pid, 10); sec = Math.round(sec * 10) / 10;
+    if (!window.TAWHED_DUR || !(pid > 0) || !isFinite(sec) || sec < 1 || sec > 36000) return;
+    let sent = [];
+    try { sent = JSON.parse(localStorage.getItem(DURK) || '[]'); } catch (_) {}
+    if (!Array.isArray(sent)) sent = [];
+    if (sent.includes(pid)) return;
+    sent.push(pid);
+    try { localStorage.setItem(DURK, JSON.stringify(sent.slice(-300))); } catch (_) {}
+    const body = JSON.stringify({ id: pid, seconds: sec });
+    try { if (navigator.sendBeacon && navigator.sendBeacon(window.TAWHED_DUR, new Blob([body], { type: 'application/json' }))) return; } catch (_) {}
+    fetch(window.TAWHED_DUR, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body, keepalive: true }).catch(() => {});
+  }
+  // A track's item and its duration in the data loaded on this page (ids as in inc/front/data.php): a recitation
+  // «r<id>», a single «a<id>», a consultation «c<id>», a series lesson «s<series>-<n>» (its audio item: «pa»).
+  // dur undefined = this page has no data on it: sent anyway (the server refuses an item that has one).
+  function durItem(t) {
+    const id = String(t.id || ''), AD = window.TawhedAudioData || {}, H = (window.TawhedHome || {}).audio || {};
+    const pick = (lists, f) => { for (const l of lists) { const x = Array.isArray(l) && l.find(f); if (x) return x; } return null; };
+    let m = /^[rac](\d+)$/.exec(id);
+    if (m) {
+      const x = pick([AD.RECITATIONS, AD.SINGLES, AD.latest, H.RECITATIONS, H.latest, window.TawhedRecitList], y => y.id === id);
+      return { pid: +m[1], dur: x ? +x.dur || 0 : undefined };
+    }
+    m = /^s(\d+)-\d+$/.exec(id);
+    if (m) {
+      const ser = (AD.SERIES || []).find(s => String(s.id) === m[1]), LL = (window.TawhedLessonLists || {})[m[1]];
+      const x = pick([ser && ser.lessons, AD.latest, H.latest, LL && LL.l], y => y.id === id);
+      return x && x.pa ? { pid: x.pa, dur: +x.dur || 0 } : null;
+    }
+    return null;
+  }
+  function tellDur(t, sec) {
+    try { const it = durItem(t); if (it && !(it.dur > 0)) reportDur(it.pid, sec); } catch (_) {}
+  }
   audio.addEventListener('timeupdate', () => {
     const d = audio.duration || 0, t = audio.currentTime;
     if (!seeking && d) $('input').value = Math.round(t / d * 1000);
@@ -563,7 +604,7 @@
   }
 
   window.TawhedAudio = {
-    play, pause, toggle, close, state,
+    play, pause, toggle, close, state, reportDur,
     onChange: fn => { subs.add(fn); return () => subs.delete(fn); },
     // For a player inside a page: time and length, moving, the speed.
     time, skip, seekTo, nextSpeed,

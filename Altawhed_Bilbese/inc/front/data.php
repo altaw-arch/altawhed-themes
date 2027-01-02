@@ -99,6 +99,7 @@ function tawhed_lessons_title_order( $lessons ) {
 }
 
 function tawhed_front_query( $type, $extra = array() ) {
+	$type  = tawhed_types_with( $type );
 	$posts = get_posts(
 		array_merge(
 			array(
@@ -126,7 +127,7 @@ function tawhed_front_query( $type, $extra = array() ) {
 	if ( $thumbs ) {
 		_prime_post_caches( array_values( $thumbs ), false, true );
 	}
-	return $posts;
+	return apply_filters( 'tawhed_front_posts', $posts );
 }
 
 /**
@@ -324,8 +325,8 @@ function tawhed_front_build() {
 	}
 	$qa_cats = array_values( array_unique( array_merge( ...array_map( fn( $x ) => $x['cats'], $qa ?: array( array( 'cats' => array() ) ) ) ) ) );
 
-	// Magazine and articles (new sections).
-	$magazine = array_map(
+	// Magazine (موقع التوحيد only: elsewhere its list stays empty, in the data's shape) and articles.
+	$magazine = tawhed_one() ? array() : array_map(
 		fn( $p ) => array(
 			'p'     => (string) $p->ID,
 			'title' => tawhed_data_title( $p ),
@@ -355,6 +356,20 @@ function tawhed_front_build() {
 		),
 		tawhed_front_query( 'tawhed_article' )
 	);
+	// «بقلم المشرف» (inc/msh.php), in the articles' shape; empty while the section is off.
+	$msh = post_type_exists( 'tawhed_msh' ) ? array_map(
+		fn( $p ) => array(
+			'p'       => (string) $p->ID,
+			'title'   => tawhed_data_title( $p ),
+			'who'     => $who( $p->ID ),
+			'excerpt' => wp_trim_words( tawhed_plain_text( $p->post_content, $p->post_title ), 30, '…' ),
+			'img'     => $img( $p->ID ) ?: null,
+			'page'    => get_permalink( $p ),
+			'date'    => get_the_date( 'Y-m-d', $p ),
+			'cats'    => $cat_names( $p->ID, 'tawhed_msh_cat' ),
+		),
+		tawhed_front_query( 'tawhed_msh' )
+	) : array();
 
 	// Audio: series (lessons from audio AND video, merged by their order: one lesson can have both), singles, recitations.
 	// All audio is read once, and every series takes its lessons from it and from the videos above: one query in all,
@@ -371,7 +386,7 @@ function tawhed_front_build() {
 		}
 	}
 	$series = array();
-	foreach ( get_terms( array( 'taxonomy' => 'tawhed_series', 'hide_empty' => true ) ) as $t ) {
+	foreach ( get_terms( array( 'taxonomy' => (array) apply_filters( 'tawhed_series_taxonomies', array( 'tawhed_series' ) ), 'hide_empty' => true ) ) as $t ) {
 		$items   = $by_series[ $t->term_id ] ?? array();
 		$lessons = array();
 		$has     = array(); // lesson key => the post types already in it
@@ -399,6 +414,9 @@ function tawhed_front_build() {
 					$l['vp'] = $l['vp'] ?? $p->ID;
 				} else {
 					$l['mp3'] = $murl( $p->ID );
+					if ( tawhed_one() ) {
+						$l['pa']  = $p->ID; // the audio item whose file it is (its duration is reported for it: inc/front/durations.php)
+					}
 				}
 				if ( $l['mp3'] || $l['yt'] ) {
 					$l['snd'] = 1; // it has an item in the audio section: only such a lesson is counted and listed as audio (31 Dec 2026)
@@ -554,11 +572,11 @@ function tawhed_front_build() {
 	}
 	unset( $s );
 
-	return array(
+	return apply_filters( 'tawhed_front_data', array(
 		'sheikhs' => $sheikhs_list,
-		'site'    => array( 'VIDEOS' => $videos, 'BOOKS' => $books, 'QA' => $qa, 'CATS' => $qa_cats, 'MAGAZINE' => $magazine, 'ARTICLES' => $articles, 'MAGAZINE_IMG' => $magazine[0]['img'] ?? null ),
+		'site'    => array( 'VIDEOS' => $videos, 'BOOKS' => $books, 'QA' => $qa, 'CATS' => $qa_cats, 'MAGAZINE' => $magazine, 'ARTICLES' => $articles, 'MSH' => $msh, 'MAGAZINE_IMG' => $magazine[0]['img'] ?? null ),
 		'audio'   => array( 'SERIES' => $series, 'SINGLES' => $singles, 'RECITATIONS' => $recitations, 'sheikhs' => $audio_sheikhs, 'latest' => $latest ),
-	);
+	) );
 }
 
 const TAWHED_DATA_REV  = 'tawhed_front_data_rev';  // changes with every change of content
@@ -572,7 +590,7 @@ const TAWHED_DATA_LOCK = 'tawhed_front_data_lock'; // one rebuild at a time
  */
 function tawhed_front_data_file() {
 	// A new theme version (or a change to this file) rebuilds the file once: its shapes and formats may have changed.
-	$build  = TAWHED_VERSION . '-' . filemtime( __FILE__ ) . '-' . filemtime( __DIR__ . '/permalinks.php' ) . '-' . md5( get_option( 'home' ) . get_option( 'permalink_structure' ) ); // the links are in the data too
+	$build  = TAWHED_VERSION . '-' . filemtime( __FILE__ ) . '-' . filemtime( __DIR__ . '/permalinks.php' ) . '-' . md5( get_option( 'home' ) . get_option( 'permalink_structure' ) . apply_filters( 'tawhed_front_build', '' ) ); // the links are in the data too
 	$rev    = (string) get_option( TAWHED_DATA_REV, '' );
 	$cached = get_option( TAWHED_DATA_OPTION );
 	if ( ! is_array( $cached ) || empty( $cached['path'] ) || ! file_exists( $cached['path'] ) ) {
@@ -697,6 +715,9 @@ function tawhed_front_parts( $data ) {
 	foreach ( $site['MAGAZINE'] as $x ) {
 		$add( 'mag', $x['title'], $x['page'], '', $x['img'], $x['date'] ?? '' );
 	}
+	foreach ( $site['MSH'] ?? array() as $x ) {
+		$add( 'msh', $x['title'], $x['page'], $x['who'], $x['img'], $x['date'] ?? '' );
+	}
 	foreach ( $site['QA'] as $x ) {
 		$add( 'ask', $x['t'], $x['page'], $x['who'], '', $x['date'] ?? '' );
 	}
@@ -717,6 +738,9 @@ function tawhed_front_parts( $data ) {
 	usort( $qa, $by( 'date' ) );
 	usort( $arts, $by( 'date' ) );
 	$arts   = array_map( fn( $a ) => array_intersect_key( $a, array_flip( array( 'p', 'title', 'page', 'who', 'date', 'cats', 'img' ) ) ), array_slice( $arts, 0, $k ) );
+	$mshs   = $site['MSH'] ?? array();
+	usort( $mshs, $by( 'date' ) );
+	$mshs   = array_map( fn( $a ) => array_intersect_key( $a, array_flip( array( 'p', 'title', 'page', 'who', 'date', 'cats', 'img' ) ) ), array_slice( $mshs, 0, $k ) );
 	$latest = array_slice( $audio['latest'], 0, $k );
 	$need   = array_flip( array_filter( array_column( $latest, 'series' ) ) );
 	// The newest of each section: series by their newest lesson, recitations by date (their own page lists by surah).
@@ -765,6 +789,7 @@ function tawhed_front_parts( $data ) {
 			'MAGAZINE'     => array_slice( $site['MAGAZINE'], 0, $k ),
 			'MAGAZINE_IMG' => $site['MAGAZINE_IMG'],
 			'ARTICLES'     => $arts,
+			'MSH'          => $mshs,
 		),
 		'audio'  => array(
 			'SERIES'      => $series,
@@ -822,7 +847,7 @@ function tawhed_front_parts( $data ) {
 		'msh'     => $new_ids( $site['MSH'] ?? array(), $tw_newest['msh'] ),
 	);
 	// المنصة العلمية: the series alone, with their lesson count and newest-lesson date, without the lessons themselves.
-	$plt = array_map( fn( $s ) => array_merge( $s, array( 'lessons' => array(), 'count' => count( $s['lessons'] ) ) ), $audio['SERIES'] );
+	$plt = apply_filters( 'tawhed_front_series', array_map( fn( $s ) => array_merge( $s, array( 'lessons' => array(), 'count' => count( $s['lessons'] ) ) ), $audio['SERIES'] ) );
 	return array(
 		'home'     => 'window.TawhedHome=' . $j( $home ) . ";\n",
 		'plt'      => 'window.TawhedSeriesList=' . $j( $plt ) . ";\n",
@@ -847,7 +872,7 @@ function tawhed_front_parts( $data ) {
 							's' => $s['sheikh'],
 							'l' => array_values(
 								array_map(
-									fn( $l ) => array( 'id' => $l['id'], 't' => $l['t'], 'mp3' => $l['mp3'], 'dur' => $l['dur'] ?? 0, 'n' => $l['n'], 'sheikh' => $l['sheikh'] ?? $s['sheikh'] ),
+									fn( $l ) => array( 'id' => $l['id'], 't' => $l['t'], 'mp3' => $l['mp3'], 'dur' => $l['dur'] ?? 0, 'n' => $l['n'], 'sheikh' => $l['sheikh'] ?? $s['sheikh'] ) + array_intersect_key( $l, array( 'nodl' => 1, 'pa' => 1 ) ),
 									array_filter( $s['lessons'], fn( $l ) => ! empty( $l['mp3'] ) )
 								)
 							),
@@ -864,7 +889,7 @@ function tawhed_front_parts( $data ) {
 			. 'window.TawhedNewIds=' . $j( $tw_new_ids ) . ";\n"
 			. 'window.TawhedTopics=' . $j( tawhed_get_topics() ) . ";\n"
 			// Every key present from the start (empty until its part is loaded): a script never meets «undefined».
-			. 'window.TawhedSiteData=window.TawhedSiteData||{VIDEOS:[],BOOKS:[],QA:[],CATS:[],MAGAZINE:[],ARTICLES:[],MAGAZINE_IMG:null};' . "\n"
+			. 'window.TawhedSiteData=window.TawhedSiteData||{VIDEOS:[],BOOKS:[],QA:[],CATS:[],MAGAZINE:[],ARTICLES:[],MSH:[],MAGAZINE_IMG:null};' . "\n"
 			. 'window.TawhedAudioData=window.TawhedAudioData||{SERIES:[],SINGLES:[],RECITATIONS:[],sheikhs:[],latest:[]};' . "\n",
 		'videos'   => $set( 'TawhedSiteData', array( 'VIDEOS' => $site['VIDEOS'] ) ),
 		'vdesc'    => '(function(d){(window.TawhedSiteData.VIDEOS||[]).forEach(function(v){v.desc=d[v.id]||"";});})(' . $j( (object) $desc ) . ");\n",
@@ -872,13 +897,17 @@ function tawhed_front_parts( $data ) {
 		'qa'       => $set( 'TawhedSiteData', array( 'QA' => $site['QA'], 'CATS' => $site['CATS'] ) ),
 		'magazine' => $set( 'TawhedSiteData', array( 'MAGAZINE' => $site['MAGAZINE'], 'MAGAZINE_IMG' => $site['MAGAZINE_IMG'] ) ),
 		'articles' => $set( 'TawhedSiteData', array( 'ARTICLES' => $site['ARTICLES'] ) ),
+		'msh'      => $set( 'TawhedSiteData', array( 'MSH' => $site['MSH'] ?? array() ) ),
 		'audio'    => $set( 'TawhedAudioData', $data['audio'] ),
 	);
 }
 
 /** Builds and writes the data files for content revision $rev. */
 function tawhed_front_write( $build, $rev ) {
-	$parts = tawhed_front_parts( tawhed_front_build() );
+	$data   = tawhed_front_build();
+	$totals = function_exists( 'tawhed_front_totals' ) ? tawhed_front_totals( $data ) : null; // the footer's counters (inc/counters.php)
+	$parts  = tawhed_front_parts( $data );
+	unset( $data );
 	$up    = wp_upload_dir();
 	$dir   = trailingslashit( $up['basedir'] ) . 'tawhed-cache';
 	$url   = trailingslashit( $up['baseurl'] ) . 'tawhed-cache';
@@ -903,7 +932,7 @@ function tawhed_front_write( $build, $rev ) {
 	if ( ! $ok ) {
 		// The uploads folder cannot be written: all the data goes in the page itself, kept a day so it is not rebuilt on each visit.
 		$js     = implode( '', $parts );
-		$inline = array( 'inline' => $js, 'hash' => substr( md5( $js ), 0, 10 ), 'build' => $build, 'rev' => $rev, 'at' => time(), 'parts' => array() );
+		$inline = array( 'inline' => $js, 'hash' => substr( md5( $js ), 0, 10 ), 'build' => $build, 'rev' => $rev, 'at' => time(), 'parts' => array(), 'totals' => $totals );
 		set_transient( 'tawhed_front_data_inline', $inline, DAY_IN_SECONDS );
 		delete_option( TAWHED_DATA_OPTION );
 		return $inline;
@@ -935,6 +964,7 @@ function tawhed_front_write( $build, $rev ) {
 		'build' => $build,
 		'rev'   => $rev,
 		'at'    => time(),
+		'totals' => $totals,
 	);
 	update_option( TAWHED_DATA_OPTION, $cached, true );
 	delete_transient( 'tawhed_front_data_inline' );
@@ -946,10 +976,15 @@ function tawhed_front_write( $build, $rev ) {
  * any other page (one added later) gets every part, so nothing is ever missing.
  */
 function tawhed_front_page_groups() {
-	$all  = array( 'videos', 'books', 'qa', 'magazine', 'articles', 'audio' );
+	$own = tawhed_one() ? 'msh' : 'magazine'; // the section only one kind of site has
+	$all = array( 'videos', 'books', 'qa', 'articles', $own, 'audio' );
 	$page = function_exists( 'tawhed_known_page' ) ? tawhed_known_page() : '';
+	$own  = apply_filters( 'tawhed_page_data', null, $page ); // the parts a child theme's own page reads
+	if ( is_array( $own ) ) {
+		return $own;
+	}
 	if ( 'library' === $page ) {
-		return array( 'books', 'magazine', 'articles' );
+		return tawhed_one() ? array( 'books', 'articles' ) : array( 'books', 'magazine', 'articles' );
 	}
 	if ( 'sheikh-audio' === $page ) {
 		return array( 'audio' );
@@ -967,6 +1002,9 @@ function tawhed_front_page_groups() {
 	if ( $page || is_tax( 'tawhed_sheikh' ) ) {
 		return $all; // الدعاة, المنصة العلمية and a sheikh's page show every section
 	}
+	if ( is_singular( 'tawhed_msh' ) ) {
+		return array( 'msh', 'articles' ); // «للشيخ» beside «بقلم المشرف» in the suggestions
+	}
 	if ( is_singular( 'tawhed_video' ) ) {
 		return array( 'videos', 'vdesc' );
 	}
@@ -978,6 +1016,7 @@ function tawhed_front_page_groups() {
 		'tawhed_consult'    => 'qa',
 		'tawhed_magazine'   => 'magazine',
 		'tawhed_article'    => 'articles',
+		'tawhed_msh'        => 'msh',
 	);
 	$by_tax  = array(
 		'tawhed_video_cat'   => 'videos',
@@ -986,6 +1025,7 @@ function tawhed_front_page_groups() {
 		'tawhed_book_cat'    => 'books',
 		'tawhed_consult_cat' => 'qa',
 		'tawhed_article_cat' => 'articles',
+		'tawhed_msh_cat'     => 'msh',
 	);
 	foreach ( $by_type as $type => $group ) {
 		if ( is_post_type_archive( $type ) || is_singular( $type ) ) {
@@ -1108,7 +1148,7 @@ foreach ( array( 'added_post_meta', 'updated_post_meta', 'deleted_post_meta', 'a
  * (the YouTube or file link that an imported post carries in its text is the item's media, not part of its description).
  */
 function tawhed_plain_text( $html, $title = '' ) {
-	$t = wp_strip_all_tags( strip_shortcodes( (string) $html ) );
+	$t = wp_strip_all_tags( strip_shortcodes( (string) apply_filters( 'tawhed_plain_html', (string) $html ) ) );
 	// Plain letters, not HTML codes: «&nbsp;» and «&hellip;» were shown as they are in the excerpts.
 	$t = html_entity_decode( $t, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
 	$t = str_replace( "\xC2\xA0", ' ', $t ); // a non-breaking space is a space

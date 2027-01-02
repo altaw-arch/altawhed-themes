@@ -3,13 +3,14 @@
    once, the first time the box is clicked, and searched in the browser. Spelling differences do not matter (أ/إ/ا،
    ة/ه، ى/ي، diacritics). Enter, or «عرض كل النتائج», opens the full results page (/?s=…). */
 (function () {
-  const form = document.querySelector('.hdr form.search'), input = form && form.querySelector('input[name="s"]');
-  if (!form || !input) return;
+  // A header with a search of its own (a child theme): a box that is not in the page, so the results page works all the same.
+  const form = document.querySelector('.hdr form.search') || Object.assign(document.createElement('form'), { innerHTML: '<input name="s">' }), input = form.querySelector('input[name="s"]');
+  if (!input) return;
   const SEC = {
     vid: ['المرئيات', 'ti-video'], aud: ['الصوتيات', 'ti-headphones'], ser: ['السلاسل', 'ti-list-numbers'], qur: ['التلاوات', 'ti-book'],
-    bok: ['الكتب', 'ti-books'], art: ['المقالات', 'ti-article'], mag: ['مجلة التوحيد', 'ti-news'], ask: ['الاستشارات', 'ti-message-question'], shk: ['الدعاة', 'ti-user'],
+    bok: ['الكتب', 'ti-books'], art: ['المقالات', 'ti-article'], msh: [window.TAWHED_MSH || 'بقلم المشرف', 'ti-pencil'], mag: ['مجلة التوحيد', 'ti-news'], ask: ['الاستشارات', 'ti-message-question'], shk: ['الدعاة', 'ti-user'],
   };
-  const ORDER = ['shk', 'ser', 'vid', 'aud', 'bok', 'art', 'ask', 'mag', 'qur'];
+  const ORDER = ['shk', 'ser', 'vid', 'aud', 'bok', 'art', 'msh', 'ask', 'mag', 'qur'];
   const norm = s => String(s || '').replace(/[ً-ْٰـ]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه')
     .replace(/[٠-٩]/g, d => '٠١٢٣٤٥٦٧٨٩'.indexOf(d)).replace(/[^\p{L}\p{N}]+/gu, ' ').trim().toLowerCase();
   const esc = s => String(s || '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -126,7 +127,7 @@
     const pic = it.img ? `<span class="lsr-pic${round ? ' round' : ''}" style="background-image:url('${picUrl(it.img)}')"></span>`
       : `<span class="lsr-pic none${round ? ' round' : ''}"><i class="ti ${sec[1]}" aria-hidden="true"></i></span>`;
     const meta = [`<span class="lsr-k"><i class="ti ${sec[1]}" aria-hidden="true"></i>${sec[0]}</span>`];
-    if (it.w && it.k !== 'shk') meta.push(`<span class="lsr-who"><span class="lsr-av" data-sheikh="${esc(it.w)}"></span>${who(it.w)}</span>`);
+    if (it.w && it.k !== 'shk' && !window.TAWHED_ONE) meta.push(`<span class="lsr-who"><span class="lsr-av" data-sheikh="${esc(it.w)}"></span>${who(it.w)}</span>`);
     if (it.date) meta.push(`<span class="lsr-d"><i class="ti ti-calendar" aria-hidden="true"></i>${fmtDate(it.date)}</span>`);
     if (it.dur) meta.push(`<span class="lsr-d" dir="ltr"><i class="ti ti-clock" aria-hidden="true"></i>${fmtDur(it.dur)}</span>`);
     return `<a class="lsr" href="${esc(it.u)}">${pic}<span class="lsr-tx">${window.TawhedNew ? TawhedNew.title({ date: it.date }, NEWSEC[it.k], `<b>${esc(it.t)}</b>`) : `<b>${esc(it.t)}</b>`}<span class="lsr-m">${meta.join('')}</span></span></a>`;

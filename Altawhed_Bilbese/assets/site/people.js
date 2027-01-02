@@ -32,6 +32,8 @@ window.TawhedPeople = (() => {
   document.head.appendChild(style);
 
   function mount(host, o) {
+    // One sheikh's site: no row of sheikhs (there is only one).
+    if (window.TAWHED_ONE) { if (host) host.hidden = true; return { set() {} }; }
     // Only those with items; the site's own order of sheikhs first (the الدعاة page), then by count.
     const order = name => { const L = window.TawhedSheikhsList || []; const s = S() && S().find(name); const i = s ? L.findIndex(x => x[0] === s.name) : -1; return i < 0 ? 1e6 : i; };
     const people = (o.people || []).filter(p => p.name && p.count > 0).sort((a, b) => order(a.name) - order(b.name) || b.count - a.count);

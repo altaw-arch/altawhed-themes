@@ -14,7 +14,7 @@ const TAWHED_IMPORT_TOOL_PAGES = array( 'tawhed-safe-names', 'tawhed-import-exce
 add_action(
 	'admin_menu',
 	function () {
-		foreach ( TAWHED_IMPORT_TOOL_PAGES as $slug ) {
+		foreach ( array_intersect( TAWHED_IMPORT_TOOL_PAGES, array_keys( tawhed_import_tools() ) ) as $slug ) { // the magazine's two: موقع التوحيد only
 			$label = tawhed_import_tools()[ $slug ][0];
 			add_management_page( $label, $label, 'manage_options', $slug, 'tawhed_import_tool_render' );
 		}
@@ -61,6 +61,8 @@ add_action(
 					'durations'  => admin_url( 'tools.php?page=tawhed-durations' ),
 					// The accounts a file can go to, and whether their files open on the web.
 					'accounts'   => 'tawhed-channels' === $slug ? array_map( fn( $a ) => array( 'id' => $a['id'], 'name' => $a['name'], 'web' => ! empty( $a['url'] ) ), tawhed_file_accounts() ) : array(),
+					// «إكمال المدد»: the published items still without a duration, counted on the server (inc/front/durations.php).
+					'durLeft'    => 'tawhed-durations' === $slug && function_exists( 'tawhed_durations_left' ) ? tawhed_durations_left() : null,
 					// «مقارنة القنوات»: the channels named in the site's settings (its footer links) by default.
 					'channels'   => function_exists( 'tawhed_get_site_settings' ) ? array_intersect_key( (array) tawhed_get_site_settings()['social'], array_flip( array( 'youtube', 'telegram' ) ) ) : array(),
 				),

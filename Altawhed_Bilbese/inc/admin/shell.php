@@ -78,7 +78,7 @@ add_action(
 add_action(
 	'admin_menu',
 	function () {
-		add_menu_page( 'الرئيسية', 'لوحة التوحيد', 'edit_posts', 'tawhed-dashboard', 'tawhed_dashboard_render', 'dashicons-admin-home', 2 );
+		add_menu_page( 'الرئيسية', tawhed_one() ? 'لوحة الموقع' : 'لوحة التوحيد', 'edit_posts', 'tawhed-dashboard', 'tawhed_dashboard_render', 'dashicons-admin-home', 2 );
 	}
 );
 add_action(
@@ -156,12 +156,12 @@ function tawhed_shell_menu() {
 	}
 	// Each screen in its place (owner, 27 Dec 2026): what orders the content, what the visitor sees, the files, the system.
 	$groups = array(
-		'تنظيم المحتوى'    => array( 'sheikhs', 'series', 'seasons', 'live', 'import', 'sites', 'comments' ),
+		'تنظيم المحتوى'    => array( 'sheikhs', 'series', 'seasons', 'live', 'import', 'sites', 'mirror', 'comments' ),
 		'واجهة الموقع'     => array( 'home', 'slider', 'identity', 'contact', 'about', 'pages', 'numbers' ),
 		'الملفات والوسائط' => array( 'media', 'files', 'transfer', 'relink', 'accounts' ),
 		'النظام'           => array( 'versions', 'revert' ), // then WordPress's own, below
 	);
-	$icons    = array( 'sites' => 'ti-affiliate', 'seasons' => 'ti-moon-stars', 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'sheikhs' => 'ti-users', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'contact' => 'ti-share', 'live' => 'ti-broadcast', 'about' => 'ti-info-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
+	$icons    = array( 'sites' => 'ti-affiliate', 'mirror' => 'ti-arrows-exchange', 'seasons' => 'ti-moon-stars', 'numbers' => 'ti-adjustments-horizontal', 'identity' => 'ti-id-badge-2', 'sheikhs' => 'ti-users', 'series' => 'ti-stack-2', 'slider' => 'ti-slideshow', 'home' => 'ti-layout-dashboard', 'contact' => 'ti-share', 'live' => 'ti-broadcast', 'about' => tawhed_one() ? 'ti-user-circle' : 'ti-info-circle', 'media' => 'ti-photo', 'files' => 'ti-folders', 'accounts' => 'ti-server', 'transfer' => 'ti-cloud-download', 'relink' => 'ti-link', 'versions' => 'ti-versions', 'revert' => 'ti-arrow-back-up' );
 	// Every import tool behind one entry (inc/admin/import-hub.php): «تنظيم آلي» stays lit on each of them.
 	$imp_on   = $cur( 'tawhed-import' ) || in_array( sanitize_key( $_GET['page'] ?? '' ), array_keys( tawhed_import_tools() ), true ); // phpcs:ignore WordPress.Security.NonceVerification
 	$all      = array(
@@ -220,7 +220,7 @@ function tawhed_shell_menu() {
 	}
 	$wordpress[] = array( 'التحديثات', admin_url( 'update-core.php' ), 'ti-refresh', 'update_core', $wp( 'update-core.php' ) );
 	$menu['النظام'] = array_merge( $menu['النظام'], $wordpress );
-	return $menu;
+	return (array) apply_filters( 'tawhed_shell_menu', $menu );
 }
 
 // Our menu and top bar, at the top of every dashboard screen in our frame.
@@ -232,10 +232,10 @@ add_action(
 		}
 		global $title;
 		$user = wp_get_current_user();
-		$logo = tawhed_brand()['logo'] ?: ( tawhed_square_icon( 192 ) ?: TAWHED_URI . '/assets/site/logo-mark.png' );
+		list( $logo, $wide, $plate ) = tawhed_shell_logo(); // «هوية الموقع»
 
 		echo '<input type="checkbox" id="tsbOpen" class="tsb-open" hidden><aside class="tsb" aria-label="قائمة لوحة التحكم">';
-		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"><img src="' . esc_url( $logo ) . '" alt=""><span><b>' . esc_html( tawhed_brand()['name'] ) . '</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
+		echo '<a class="tsb-logo" href="' . esc_url( home_url( '/' ) ) . '" target="_blank" rel="noopener" title="فتح الموقع في تبويب جديد"' . ( $wide ? ' data-wide' : '' ) . '>' . ( '' !== (string) $logo ? '<img src="' . esc_url( $logo ) . '" alt=""' . ( $wide && $plate ? ' class="plate"' : '' ) . '>' : '' ) . '<span><b>' . esc_html( tawhed_one() ? get_bloginfo( 'name' ) : tawhed_brand()['name'] ) . '</b><small>لوحة التحكم</small></span></a><nav class="tsb-nav">';
 		foreach ( tawhed_shell_menu() as $group => $items ) {
 			$items = array_filter( $items, fn( $i ) => current_user_can( $i[3] ) );
 			if ( ! $items ) {
@@ -294,7 +294,7 @@ add_action(
 			$bar->add_node(
 				array(
 					'id'    => 'tawhed-panel',
-					'title' => '« لوحة التوحيد',
+					'title' => tawhed_one() ? '« لوحة الموقع' : '« لوحة التوحيد',
 					'href'  => tawhed_panel_switch_url( 'tawhed' ),
 					'meta'  => array( 'class' => 'tawhed-panel-back' ),
 				)
@@ -308,14 +308,19 @@ add_action(
 function tawhed_dashboard_render() {
 	$user = wp_get_current_user();
 	echo '<div class="tdb" dir="rtl">';
-	echo '<div class="tdb-hello"><div><h2>أهلًا، ' . esc_html( $user->display_name ) . '</h2><p>لوحة تحكم ' . esc_html( '' !== tawhed_brand()['sub'] ? tawhed_brand()['name'] . ' – ' . tawhed_brand()['sub'] : tawhed_brand()['name'] ) . '</p></div>';
+	echo '<div class="tdb-hello"><div><h2>أهلًا، ' . esc_html( $user->display_name ) . '</h2><p>لوحة تحكم ' . esc_html( tawhed_site_line() ) . '</p></div>';
 	echo '<a class="tdb-btn" href="' . esc_url( home_url( '/' ) ) . '" target="_blank"><i class="ti ti-world"></i>عرض الموقع</a></div>';
 	echo tawhed_update_note(); // phpcs:ignore WordPress.Security.EscapeOutput -- built escaped (inc/admin/updater.php)
 
+	$ask = tawhed_one() && current_user_can( 'manage_options' ) ? count( tawhed_sync_waiting() ) : 0; // inc/admin/sync.php
+	if ( $ask ) {
+		echo '<a class="tdb-note" href="' . esc_url( tawhed_manage_url( 'mirror' ) ) . '"><i class="ti ti-help-circle"></i><span><b>مواد من موقع التوحيد تنتظر قرارك: ' . (int) $ask . '</b></span><i class="ti ti-chevron-left"></i></a>';
+	}
 	if ( get_option( 'tawhed_import_pending' ) && ! get_option( 'tawhed_import_done' ) && current_user_can( 'manage_options' ) ) {
 		echo '<a class="tdb-note" href="' . esc_url( admin_url( 'tools.php?page=tawhed-importer' ) ) . '"><i class="ti ti-download"></i><span><b>نقل مواد الموقع إلى الأقسام الجديدة لم يكتمل.</b> افتح صفحة النقل ليكمل وحده (لا يحذف شيئًا).</span><i class="ti ti-chevron-left"></i></a>';
 	}
 
+	do_action( 'tawhed_dashboard_notes' );
 	echo '<div class="tdb-cards">';
 	foreach ( tawhed_sections() as $key => $s ) {
 		$c     = wp_count_posts( $s['type'] );
@@ -354,14 +359,14 @@ function tawhed_dashboard_render() {
 	}
 	echo '</section><section class="tdb-box"><h3><i class="ti ti-bolt"></i>اختصارات</h3><div class="tdb-quick">';
 	$quick = array(
-		array( 'الدعاة', tawhed_manage_url( 'sheikhs' ), 'ti-users', 'manage_categories' ),
-		array( 'المنصة العلمية', tawhed_manage_url( 'series' ), 'ti-stack-2', 'manage_categories' ),
+		tawhed_one() ? array( 'هوية الموقع', tawhed_manage_url( 'identity' ), 'ti-id-badge-2', 'manage_categories' ) : array( 'الدعاة', tawhed_manage_url( 'sheikhs' ), 'ti-users', 'manage_categories' ),
+		array( tawhed_series_word(), tawhed_manage_url( 'series' ), 'ti-stack-2', 'manage_categories' ),
 		array( 'السلايدر', tawhed_manage_url( 'slider' ), 'ti-slideshow', 'edit_theme_options' ),
 		array( 'الرئيسية والقائمة', tawhed_manage_url( 'home' ), 'ti-layout-dashboard', 'edit_theme_options' ),
 		array( 'الملفات', tawhed_manage_url( 'files' ), 'ti-folders', 'upload_files' ),
 		array( 'الصفحات', admin_url( 'edit.php?post_type=page' ), 'ti-file-text', 'edit_pages' ),
 	);
-	foreach ( $quick as $q ) {
+	foreach ( (array) apply_filters( 'tawhed_dashboard_quick', $quick ) as $q ) {
 		if ( current_user_can( $q[3] ) ) {
 			echo '<a href="' . esc_url( $q[1] ) . '"><i class="ti ' . esc_attr( $q[2] ) . '"></i>' . esc_html( $q[0] ) . '</a>';
 		}
@@ -415,17 +420,17 @@ function tawhed_bar_links() {
 		$t = get_queried_object();
 		if ( current_user_can( 'manage_categories' ) ) {
 			$sheikh = 'tawhed_sheikh' === $t->taxonomy;
-			$out[]  = array( $sheikh ? 'تعديل صفحة الشيخ' : 'تعديل السلسلة وترتيب دروسها', tawhed_manage_url( $sheikh ? 'sheikhs' : 'series', array( 'edit' => $t->term_id ) ), 'ti-pencil' );
+			$out[]  = array( $sheikh ? ( tawhed_one() ? 'هوية الموقع' : 'تعديل صفحة الشيخ' ) : 'تعديل السلسلة وترتيب دروسها', tawhed_manage_url( $sheikh ? tawhed_people_screen() : 'series', array( 'edit' => $t->term_id ) ), 'ti-pencil' );
 		}
 	} elseif ( 'library' === $page ) {
-		foreach ( array( 'book', 'article', 'magazine' ) as $k ) {
+		foreach ( tawhed_one() ? array( 'book', 'article' ) : array( 'book', 'article', 'magazine' ) as $k ) {
 			if ( isset( $secs[ $k ] ) ) {
 				$add( $k );
 			}
 		}
 	} elseif ( 'duaat' === $page || 'sheikh-audio' === $page ) {
 		if ( current_user_can( 'manage_categories' ) ) {
-			$out[] = array( 'الدعاة', tawhed_manage_url( 'sheikhs' ), 'ti-users' );
+			$out[] = tawhed_one() ? array( 'هوية الموقع', tawhed_manage_url( 'identity' ), 'ti-id-badge-2' ) : array( 'الدعاة', tawhed_manage_url( 'sheikhs' ), 'ti-users' );
 		}
 	} elseif ( 'series-index' === $page ) {
 		if ( current_user_can( 'manage_categories' ) ) {
@@ -446,7 +451,7 @@ function tawhed_bar_links() {
 			$out[] = array( $secs[ $key ]['add'], tawhed_screen_url( $key, 'editor' ), 'ti-plus' );
 		}
 	}
-	return $out;
+	return (array) apply_filters( 'tawhed_bar_links', $out );
 }
 
 // The current page's editors travel with the page area (nav.js swaps it), so the bar always shows the right ones.

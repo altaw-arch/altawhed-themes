@@ -6,7 +6,7 @@
 	const { api, esc } = A;
 	const $ = s => root.querySelector(s);
 	// Not chosen yet: the same choice as tawhed_ask_mode() on the server.
-	const modeOf = s => ['form', 'bot', 'link'].includes(s.ask_mode) ? s.ask_mode : s.ask_url && s.ask_url !== (s.ask_bot || '') ? 'link' : s.ask_bot ? 'bot' : 'form';
+	const modeOf = s => D.askOff && !['form', 'bot', 'link'].includes(s.ask_mode) ? 'off' : ['form', 'bot', 'link'].includes(s.ask_mode) ? s.ask_mode : s.ask_url && s.ask_url !== (s.ask_bot || '') ? 'link' : s.ask_bot ? 'bot' : 'form';
 	const part = s => ({ social: Object.assign({}, s.social), ask_mode: modeOf(s), ask_bot: s.ask_bot || '', ask_url: s.ask_url || '' });
 	let st = part(D.site), saved = JSON.stringify(st);
 	const isDirty = () => JSON.stringify(st) !== saved;
@@ -34,7 +34,7 @@
 			<div class="tve-body">
 				<p class="hint">ما يفتحه الزر للزائر.</p>
 				<div class="tvm-seg" role="radiogroup" aria-label="ما يفتحه زر أرسل استشارتك">
-					<label><input type="radio" name="ctAsk" value="bot"> بوت تليجرام</label>
+					${D.askOff ? '<label><input type="radio" name="ctAsk" value="off"> مخفي</label>' : ''}<label><input type="radio" name="ctAsk" value="bot"> بوت تليجرام</label>
 					<label><input type="radio" name="ctAsk" value="form"> نموذج الموقع</label>
 					<label><input type="radio" name="ctAsk" value="link"> رابط آخر</label>
 				</div>

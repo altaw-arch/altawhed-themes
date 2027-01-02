@@ -65,11 +65,12 @@ get_header();
   <div id="people"></div>
   <div class="filters-row"><label class="lsearch"><i class="ti ti-search"></i><input id="q" placeholder="ابحث في الاستشارات"></label><div id="fWho"></div><div id="fCat"></div><div id="fSort"></div></div>
   <div id="fHead"></div>
-  <div class="cons">
+  <?php $tawhed_ask = tawhed_ask_href(); ?>
+  <div class="cons<?php echo '' === $tawhed_ask ? ' no-ask' : ''; ?>">
     <div><div id="list"></div><button type="button" id="more" hidden></button></div>
-    <aside>
-      <?php $tawhed_ask = tawhed_ask_href(); ?><div class="ask"><h3>لديك سؤال؟</h3><p>أرسل استشارتك، ويجيب عنها أحد مشايخ <?php echo esc_html( tawhed_brand()['org'] ); ?>.</p><a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a></div>
-    </aside>
+    <?php if ( '' !== $tawhed_ask ) : ?><aside>
+      <div class="ask"><h3>لديك سؤال؟</h3><p>أرسل استشارتك، ويجيب عنها <?php echo esc_html( tawhed_one() ? 'الشيخ' : 'أحد مشايخ ' . tawhed_brand()['org'] ); ?>.</p><a href="<?php echo '#ask' === $tawhed_ask ? '#ask' : esc_url( $tawhed_ask ); ?>"<?php echo '#ask' === $tawhed_ask ? ' data-ask' : ''; ?>><i class="ti ti-send"></i>أرسل استشارتك</a></div>
+    </aside><?php endif; ?>
   </div>
 </div>
 <?php
@@ -136,7 +137,7 @@ function render() {
       <div class="meta">
         ${x.cat ? `<button class="cat" data-c="${ex(x.cat)}">${ex(x.cat)}</button>` : ''}
         ${x.rec ? `<span class="rec"><i class="ti ${x.rec === 'video' ? 'ti-video' : 'ti-headphones'}"></i>${x.rec === 'video' ? 'مرئية' : 'صوتية'}</span>` : ''}
-        ${x.who ? `<span class="who${S.find(x.who)?.link ? ' sk-go' : ''}"><span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span></span>` : ''}
+        ${x.who && !window.TAWHED_ONE ? `<span class="who${S.find(x.who)?.link ? ' sk-go' : ''}"><span class="mini" data-sheikh="${String(x.who ?? '').replace(/&/g, '&amp;').replace(/"/g, '&quot;')}"></span><span>${S.displayHTML(x.who)}</span></span>` : ''}
         <span><i class="ti ti-calendar" style="vertical-align:-2px"></i> ${fmtDate(x.date)}</span>
         ${TawhedVw(x)}
         <span class="acts">

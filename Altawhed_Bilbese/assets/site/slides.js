@@ -3,29 +3,12 @@
 // Slide: { id, on, kicker, title, text, image, tone, btn1:{label,href}, btn2:{label,href}, from, to, source? }
 window.TawhedSlides = (() => {
   const KEY = 'tawhed-slides-v1';
-  const U = 'https://altawhed.net/wp-content/uploads/';
   // Default slides, all pointing at real content on the site.
-  const DEFAULTS = [
-    { id: 'sl-live', on: true, tone: 'burgundy', icon: 'ti-broadcast', kicker: 'بث مباشر · المنصة العلمية',
-      title: 'شرح كتاب 200 سؤال وجواب في العقيدة', text: 'محاضرات المنصة العلمية تُبث مباشرة على قناة الموقع في تليجرام.',
-      sheikh: 'الشيخ الدكتور محمد عبد العزيز', image: '', btn1: { label: 'تابع البث على تليجرام', href: 'https://t.me/altawhedneteg' }, btn2: { label: 'السلاسل العلمية', href: 'series-index.html' } },
-    { id: 'sl-series', on: true, tone: 'dark', icon: 'ti-list-numbers', kicker: 'سلسلة علمية', source: { type: 'series', id: '96' },
-      title: 'فاتحة الكتاب أحكام وآداب', text: 'دروس في معاني سورة الفاتحة وأحكام قراءتها، بالصوت والصورة.',
-      sheikh: 'الشيخ الدكتور سيد عبد العال', image: U + '2024/10/878-55442-768x420.png', btn1: { label: 'ابدأ السلسلة', href: 'series.html?id=96' }, btn2: { label: 'كل السلاسل', href: 'series-index.html' } },
-    { id: 'sl-mag', on: true, tone: 'green', icon: 'ti-news', kicker: 'مجلة التوحيد',
-      title: 'مجلة التوحيد 1447 هـ', text: 'جميع أعداد مجلة التوحيد الصادرة عن المركز العام للجمعية متاحة للقراءة والتحميل بصيغة PDF.',
-      image: U + '2025/08/1447-768x432.jpg', btn1: { label: 'تصفّح الأعداد', href: 'books.html' }, btn2: null },
-    { id: 'sl-video', on: true, tone: 'dark', icon: 'ti-video', kicker: 'جديد المرئيات', source: { type: 'video', id: 'v12932' },
-      title: 'فأما اليتيم فلا تقهر', text: 'مقطع عن حق اليتيم في الإسلام.', sheikh: 'الشيخ الدكتور سيد عبد العال',
-      image: U + '2025/11/Screenshot-2025-11-04-112138-768x428.png', btn1: { label: 'شاهد الآن', href: 'index.html#v12932' }, btn2: { label: 'كل المرئيات', href: 'videos.html' } },
-    { id: 'sl-kids', on: true, tone: 'green', icon: 'ti-mood-kid', kicker: 'للأطفال',
-      title: 'براعم التوحيد', text: 'منصة هادفة للأطفال تعرض محتوى منضبطًا بدون موسيقى.',
-      image: '', btn1: { label: 'زيارة المنصة', href: 'https://kids.altawhed.net/' }, btn2: null },
-  ];
+  const DEFAULTS = []; // the slides come from the site («السلايدر», or the newest items): no demo slides here
   const TONES = {
-    burgundy: '#5A1414',
-    green: '#0E4A2C',
-    dark: '#3B0F0F',
+    burgundy: 'var(--p-burgundy-d, #5A1414)',
+    green: 'var(--green-d, #0E4A2C)',
+    dark: 'var(--deep, #3B0F0F)',
   };
   // A slide's look, chosen per slide in «السلايدر» (slide.look). The defaults are the approved design, so a slide
   // saved before these choices existed looks exactly as it did.
@@ -34,8 +17,8 @@ window.TawhedSlides = (() => {
   //   btn: main button colour (a preset or #hex); btn2: second button style; fx: background motion or blur;
   //   shade: how dark the layer over the picture is; tint: that layer's colour.
   const LOOK = { pos: 'start', mpos: 'center', valign: 'middle', btn: 'gold', btn2: 'outline', fx: 'zoom', shade: 'medium', tint: 'dark' };
-  const BTN = { gold: ['#C9A24A', '#1C1C1C', '#DDBB66'], white: ['#FFFFFF', '#7A1F1F', '#F3E6C4'], burgundy: ['#7A1F1F', '#FFFFFF', '#922828'], green: ['#1F6B45', '#FFFFFF', '#25804F'] };
-  const TINT = { dark: '20,6,6', burgundy: '70,8,8', green: '6,40,24', black: '0,0,0' };
+  const BTN = { gold: ['var(--gold, #C9A24A)', '#1C1C1C', 'var(--gold-l, #DDBB66)'], white: ['#FFFFFF', 'var(--burgundy, #7A1F1F)', 'var(--gold-t, #F3E6C4)'], burgundy: ['var(--burgundy, #7A1F1F)', '#FFFFFF', 'var(--burgundy-l, #922828)'], green: ['var(--green, #1F6B45)', '#FFFFFF', 'var(--green-l, #25804F)'] };
+  const TINT = { dark: 'var(--night-rgb, 20,6,6)', burgundy: 'var(--tint-p-rgb, 70,8,8)', green: 'var(--tint-s-rgb, 6,40,24)', black: '0,0,0' }; // the site's colours (inc/palette.php)
   const SHADE = { none: 0, light: .6, medium: .92, strong: .97 };
   const look = s => {
     const l = Object.assign({}, LOOK, s && s.look);
@@ -70,7 +53,7 @@ window.TawhedSlides = (() => {
   style.textContent = `
   /* The phone layout follows the slider's own width (a container), not the screen's: the same rules then draw the
      dashboard's phone preview (manage-slider.js). */
-  .hero{position:relative;border-radius:22px;overflow:hidden;background:#2A0A0A;color:#fff;isolation:isolate;font-family:Cairo,sans-serif;user-select:none;touch-action:pan-y;container:tw-hero/inline-size}
+  .hero{position:relative;border-radius:22px;overflow:hidden;background:var(--deep-2, #2A0A0A);color:#fff;isolation:isolate;font-family:Cairo,sans-serif;user-select:none;touch-action:pan-y;container:tw-hero/inline-size}
   .hero .stage{position:relative;height:clamp(280px,27vw,360px)}
   .hero .sl{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .7s ease,visibility .7s}
   .hero .sl.on{opacity:1;visibility:visible;z-index:1}
@@ -79,7 +62,7 @@ window.TawhedSlides = (() => {
   /* The layer reaches 2px past the edges (the slider clips it), as the zoomed picture does: on a slider whose width is not
      a whole number of pixels, the last pixel column showed the picture half covered, a thin light line (owner saw it). */
   .hero .shade{position:absolute;inset:-2px;background:var(--sh)}
-  .hero .tex{position:absolute;inset:-2px;opacity:.13;background:radial-gradient(circle at 50% 50%,transparent 0 46%,#C9A24A 47% 49%,transparent 50%) 0 0/64px 64px}
+  .hero .tex{position:absolute;inset:-2px;opacity:.13;background:radial-gradient(circle at 50% 50%,transparent 0 46%,var(--gold, #C9A24A) 47% 49%,transparent 50%) 0 0/64px 64px}
   /* The text keeps clear of the arrows (14px from the edge, 44px wide) on either side. */
   .hero .ct{position:absolute;top:0;bottom:44px;right:0;display:flex;flex-direction:column;justify-content:center;padding:18px 76px;box-sizing:border-box;width:min(100%,732px);gap:8px}
   .hero .sl.p-end .ct{right:auto;left:0}
@@ -95,22 +78,22 @@ window.TawhedSlides = (() => {
   .hero .sl.fx-blur .bg{filter:blur(7px);transform:scale(1.1);transition:none}
   .hero .sl.fx-none .bg{transform:none;transition:none}
   @media(prefers-reduced-motion:reduce){.hero .bg{transition:none!important;animation:none!important}}
-  .hero .kick{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;background:rgba(255,255,255,.14);border:.5px solid rgba(255,255,255,.28);padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;color:#F3E6C4;backdrop-filter:blur(6px)}
-  .hero .kick i{color:#E9C96A;font-size:16px}
+  .hero .kick{display:inline-flex;align-items:center;gap:7px;align-self:flex-start;background:rgba(255,255,255,.14);border:.5px solid rgba(255,255,255,.28);padding:4px 12px;border-radius:20px;font-size:13px;font-weight:600;color:var(--gold-t, #F3E6C4);backdrop-filter:blur(6px)}
+  .hero .kick i{color:var(--gold-l, #E9C96A);font-size:16px}
   .hero h2{margin:0;font-family:Cairo,sans-serif;font-size:clamp(22px,2.5vw,34px);line-height:1.45;font-weight:700;color:#fff;text-shadow:0 2px 14px rgba(0,0,0,.25)}
-  .hero p{margin:0;font-size:clamp(14px,1.3vw,16px);line-height:1.9;color:#F1E9D2;max-width:520px}
+  .hero p{margin:0;font-size:clamp(14px,1.3vw,16px);line-height:1.9;color:var(--p-sand, #F1E9D2);max-width:520px}
   .hero .who{display:inline-flex;align-items:center;gap:8px;font-size:14px}
-  .hero .who .av{width:34px;height:34px;border-radius:50%;background:#3B0F0F;color:#E9D9A6;font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:2px solid #E9C96A;flex:none}
-  .hero .who .sk-t,.hero .who .sk-r{color:rgba(255,255,255,.75)}.hero .who .sk-n{color:#E9C96A}
+  .hero .who .av{width:34px;height:34px;border-radius:50%;background:var(--deep, #3B0F0F);color:var(--gold-t, #E9D9A6);font-size:11px;display:inline-flex;align-items:center;justify-content:center;border:2px solid var(--gold-l, #E9C96A);flex:none}
+  .hero .who .sk-t,.hero .who .sk-r{color:rgba(255,255,255,.75)}.hero .who .sk-n{color:var(--gold-l, #E9C96A)}
   .hero .btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
   .hero .btns a{display:inline-flex;align-items:center;gap:7px;padding:10px 20px;border-radius:12px;font-weight:700;font-size:14px;text-decoration:none;transition:background-color .15s,color .15s,border-color .15s}
-  .hero .b1{background:var(--b1bg,#C9A24A);color:var(--b1fg,#1C1C1C);border:1px solid var(--b1bg,#C9A24A)}
-  .hero .b1:hover{background:var(--b1hv,#DDBB66);border-color:var(--b1hv,#DDBB66);filter:brightness(1.06)}
+  .hero .b1{background:var(--b1bg,var(--gold, #C9A24A));color:var(--b1fg,#1C1C1C);border:1px solid var(--b1bg,var(--gold, #C9A24A))}
+  .hero .b1:hover{background:var(--b1hv,var(--gold-l, #DDBB66));border-color:var(--b1hv,var(--gold-l, #DDBB66));filter:brightness(1.06)}
   .hero .b2{background:rgba(255,255,255,.10);color:#fff;border:1px solid rgba(255,255,255,.5)}
-  .hero .b2:hover{background:#fff;color:#7A1F1F;border-color:#fff}
+  .hero .b2:hover{background:#fff;color:var(--burgundy, #7A1F1F);border-color:#fff}
   .hero .sl.b2-glass .b2{background:rgba(255,255,255,.2);border-color:rgba(255,255,255,.22);backdrop-filter:blur(8px)}
-  .hero .sl.b2-white .b2{background:#fff;color:#7A1F1F;border-color:#fff}
-  .hero .sl.b2-white .b2:hover{background:#F3E6C4;border-color:#F3E6C4}
+  .hero .sl.b2-white .b2{background:#fff;color:var(--burgundy, #7A1F1F);border-color:#fff}
+  .hero .sl.b2-white .b2:hover{background:var(--gold-t, #F3E6C4);border-color:var(--gold-t, #F3E6C4)}
   .hero .arr{position:absolute;top:50%;transform:translateY(-50%);z-index:3;width:44px;height:44px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(0,0,0,.25);color:#fff;font-size:22px;display:flex;align-items:center;justify-content:center;cursor:pointer;backdrop-filter:blur(6px)}
   .hero .arr:hover,.hero .arr:focus-visible{background:#fff;border-color:#fff;color:var(--burgundy,#7A1F1F)} /* white on hover (owner's request), as the pause button */
   .hero .arr.prev{right:14px}.hero .arr.next{left:14px}
@@ -127,7 +110,7 @@ window.TawhedSlides = (() => {
   .hero .dot.done .tr i{width:0}
   .hero .dot:not(.on) .tr i{width:0 !important}
   .hero .pause{position:absolute;z-index:3;top:14px;left:14px;width:34px;height:34px;border-radius:50%;border:1px solid rgba(255,255,255,.3);background:rgba(0,0,0,.25);color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:16px}
-  .hero .pause:hover{background:#fff;color:#7A1F1F}
+  .hero .pause:hover{background:#fff;color:var(--burgundy, #7A1F1F)}
   @media(max-width:700px){.hero{border-radius:16px}}
   .tsl-preview .hero.as-phone{border-radius:16px}
   @container tw-hero (max-width:680px){
@@ -166,7 +149,7 @@ window.TawhedSlides = (() => {
       <div class="ct">
         ${s.kicker ? `<span class="kick">${s.icon ? `<i class="ti ${esc(s.icon)}" aria-hidden="true"></i>` : ''}${esc(s.kicker)}</span>` : ''}
         <h2>${esc(s.title)}</h2>
-        ${whoHTML !== null ? whoHTML : s.sheikh && S ? `<span class="who"><span class="av" data-sheikh="${esc(s.sheikh)}"></span><span>${S.displayHTML(s.sheikh)}</span></span>` : ''}
+        ${whoHTML !== null ? whoHTML : s.sheikh && S && !window.TAWHED_ONE ? `<span class="who"><span class="av" data-sheikh="${esc(s.sheikh)}"></span><span>${S.displayHTML(s.sheikh)}</span></span>` : ''}
         ${s.text ? `<p>${esc(s.text)}</p>` : ''}
         <div class="btns">
           ${s.btn1 && s.btn1.label ? `<a class="b1" href="${esc(s.btn1.href || '#')}">${esc(s.btn1.label)}<i class="ti ti-arrow-left" aria-hidden="true"></i></a>` : ''}

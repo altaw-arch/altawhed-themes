@@ -51,6 +51,7 @@ $tawhed_kids   = get_pages( array( 'child_of' => $tawhed_id, 'parent' => $tawhed
 .pg-kids a i{color:var(--gold);font-size:18px}
 .pg-kids a:hover{border-color:var(--gold);color:var(--burgundy)}
 @media(max-width:620px){.pg-head h1{font-size:22px}.pg-head .ic{width:42px;height:42px;font-size:21px}.pg-body{padding:16px 16px 20px;font-size:16px}}
+<?php if ( ! tawhed_one() ) : // the dark mode: موقع التوحيد only ?>
 @media (prefers-color-scheme: dark){
   .pg-card,.pg-kids a{background:#221B1A;border-color:rgba(255,255,255,.1)}
   .pg-head h1,.pg-body{color:#EDE6DA}
@@ -62,6 +63,7 @@ $tawhed_kids   = get_pages( array( 'child_of' => $tawhed_id, 'parent' => $tawhed
   .pg-body th,.pg-body td,.pg-img{border-color:rgba(255,255,255,.1)}
   .pg-head small,.pg-body figcaption{color:#B8AC9C}
 }
+<?php endif; ?>
 </style>
 <div class="wrap pg">
   <div class="crumbs">

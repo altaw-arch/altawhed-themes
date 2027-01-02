@@ -58,14 +58,13 @@ add_action(
 					'library'       => tawhed_url( 'library' ),
 					'books'         => tawhed_url( 'books' ),
 					'consultations' => tawhed_url( 'consultations' ),
-					'magazine'      => tawhed_url( 'magazine' ),
 					'articles'      => tawhed_url( 'articles' ),
 					'series'        => tawhed_url( 'series' ),
 					'duaat'         => tawhed_url( 'duaat' ),
 					'about'         => tawhed_url( 'about' ),
 					'ask'           => rest_url( 'tawhed/v1/ask' ),
 					'search'        => home_url( '/' ),
-				),
+				) + ( tawhed_one() ? array() : array( 'magazine' => tawhed_url( 'magazine' ) ) ),
 				JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG
 			) . ';',
 			'before'
@@ -100,7 +99,9 @@ add_action(
 	function () {
 		$site = esc_url( TAWHED_URI . '/assets/site' );
 		echo '<link rel="stylesheet" href="' . $site . '/ui.css?ver=' . rawurlencode( tawhed_asset_ver( 'assets/site/ui.css' ) ) . '">' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources
-		echo '<link rel="stylesheet" href="' . $site . '/theme-dark.css?ver=' . rawurlencode( tawhed_asset_ver( 'assets/site/theme-dark.css' ) ) . '">' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources
+		if ( ! tawhed_one() ) {
+			echo '<link rel="stylesheet" href="' . $site . '/theme-dark.css?ver=' . rawurlencode( tawhed_asset_ver( 'assets/site/theme-dark.css' ) ) . '">' . "\n"; // phpcs:ignore WordPress.WP.EnqueuedResources
+		}
 	},
 	999
 );
@@ -115,13 +116,13 @@ add_action(
 		echo '<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>' . "\n";
 		echo '<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin>' . "\n";
 		echo '<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>' . "\n";
-		echo '<meta name="color-scheme" content="light dark">' . "\n";
-		// The square icon chosen in «هوية الموقع», else the theme's own (light and dark versions).
+		echo '<meta name="color-scheme" content="' . ( tawhed_one() ? 'light' : 'light dark' ) . '">' . "\n"; // the dark mode: موقع التوحيد only
+		// The square icon chosen in «هوية الموقع», else the theme's own (on a sheikh's site only while it has no logo of its own).
 		if ( '' !== ( $ic = tawhed_square_icon( 32 ) ) ) {
 			echo '<link rel="icon" href="' . esc_url( $ic ) . '" sizes="32x32">' . "\n";
 			echo '<link rel="icon" href="' . esc_url( tawhed_square_icon( 192 ) ) . '" sizes="192x192">' . "\n";
 			echo '<link rel="apple-touch-icon" href="' . esc_url( tawhed_square_icon( 180 ) ) . '">' . "\n";
-		} else {
+		} elseif ( ! tawhed_one() || tawhed_theme_mark() ) {
 			echo '<link rel="icon" href="' . $site . '/favicon-light.png" media="(prefers-color-scheme: light)">' . "\n";
 			echo '<link rel="icon" href="' . $site . '/favicon-dark.png" media="(prefers-color-scheme: dark)">' . "\n";
 			echo '<link rel="apple-touch-icon" href="' . $site . '/apple-touch-icon.png">' . "\n";
@@ -130,7 +131,12 @@ add_action(
 	1
 );
 // WordPress's own site icon would compete with the ones above (the square icon is chosen in «هوية الموقع»).
-add_filter( 'get_site_icon_url', '__return_empty_string' );
+// On a sheikh's site only its links on the public pages: «هوية الموقع» there still shows it.
+if ( tawhed_one() ) {
+	add_action( 'wp', fn() => remove_action( 'wp_head', 'wp_site_icon', 99 ) );
+} else {
+	add_filter( 'get_site_icon_url', '__return_empty_string' );
+}
 
 // Nothing from WordPress that the design does not use on the public pages.
 add_action(

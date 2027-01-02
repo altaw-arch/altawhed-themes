@@ -109,7 +109,20 @@ function tawhed_sections() {
 			'body' => array( 'نص المقال', true ), 'fields' => array(), 'attachments' => true, 'image' => true,
 		),
 	);
-	return $sections;
+	if ( tawhed_one() ) {
+		unset( $sections['magazine'] ); // موقع التوحيد's only
+	}
+	// «بقلم المشرف» (inc/msh.php): articles by the site's supervisor, a section of its own while it is switched on.
+	if ( function_exists( 'tawhed_msh_on' ) && tawhed_msh_on() ) {
+		$sections['msh'] = array(
+			'type' => 'tawhed_msh', 'plural' => tawhed_msh_label(), 'single' => 'مقال', 'add' => 'إضافة مقال للمشرف', 'icon' => 'dashicons-welcome-write-blog', 'ti' => 'ti-pencil',
+			'archive' => 'msh', 'rewrite' => 'msh',
+			'cat' => array( 'tawhed_msh_cat', 'تصنيفات ' . tawhed_msh_label(), 'msh/category' ),
+			'people' => 'الكاتب', 'people_required' => false, 'series' => false, 'media' => 'none',
+			'body' => array( 'نص المقال', true ), 'fields' => array(), 'attachments' => true, 'image' => true,
+		);
+	}
+	return $sections = apply_filters( 'tawhed_sections', $sections ); // a child theme's own words and fields
 }
 
 /**

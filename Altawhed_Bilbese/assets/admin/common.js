@@ -75,7 +75,7 @@ window.TawhedAdmin = (function () {
 			${kind === 'sheikh' ? `<label class="f">اللقب<select data-k="title"><option value="sheikh">الشيخ/</option><option value="dr">د/ (دكتور)</option><option value="none">بلا لقب</option></select></label>
 				<label class="tve-toggle"><input type="checkbox" data-k="late"> (رحمه الله)</label>
 				<div class="tve-row"><button type="button" class="tve-btn" data-photo><i class="ti ti-photo"></i>صورة الشيخ</button><span class="hint" data-photo-name></span></div>` : ''}
-			${kind === 'series' ? `<label class="f">التخصص في المنصة العلمية<select data-k="topic"><option value="">بدون تخصص (يظهر في «أخرى»)</option>${(((window.TAWHED_S || {}).topics) || []).map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
+			${kind === 'series' ? `<label class="f">التخصص في ${esc((window.TAWHED_W || {}).series || 'المنصة العلمية')}<select data-k="topic"><option value="">بدون تخصص (يظهر في «أخرى»)</option>${(((window.TAWHED_S || {}).topics) || []).map(t => `<option>${esc(t)}</option>`).join('')}</select></label>
 				<div class="tve-row"><button type="button" class="tve-btn" data-photo><i class="ti ti-photo"></i>صورة السلسلة</button><span class="hint" data-photo-name></span></div>` : ''}
 			<p class="err" data-err></p>
 			<div class="tve-row end"><button type="button" class="tve-btn" data-cancel>إلغاء</button><button type="button" class="tve-btn pri" data-save><i class="ti ti-check"></i>إضافة</button></div>

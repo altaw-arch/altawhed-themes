@@ -9,7 +9,7 @@
 	if (!root || !D || !A || !M) return;
 	const { api, esc, sheikhHTML, sheikhItem, initials, pickMedia } = A;
 	const $ = s => root.querySelector(s);
-	const TONES = { dark: 'linear-gradient(232deg,#6D0404 0%,#004900 100%)', burgundy: '#5A0A0A', green: '#0E4A2C' };
+	const TONES = { dark: 'linear-gradient(232deg,var(--hdr-a, #6D0404) 0%,var(--hdr-b, #004900) 100%)', burgundy: 'var(--p-burgundy-d, #5A0A0A)', green: 'var(--green-d, #0E4A2C)' }; // the site's colours (inc/palette.php)
 	const KICK = { video: 'جديد المرئيات', audio: 'جديد الصوتيات', recitation: 'تلاوة', book: 'من المكتبة', consult: 'استشارات', magazine: 'مجلة التوحيد', article: 'مقال' };
 	const BTN = { video: 'شاهد الآن', audio: 'استمع الآن', recitation: 'استمع', book: 'اقرأ الكتاب', consult: 'اقرأ الجواب', magazine: 'تصفّح العدد', article: 'اقرأ المقال' };
 	const secByType = t => D.sections.find(s => s.type === t);
@@ -217,7 +217,7 @@
 		if (r.kind === 'series') {
 			const x = D.series.find(y => y.id === r.id);
 			fill = { icon: 'ti-list-numbers', kicker: 'سلسلة علمية', title: x.name, text: x.text || (x.count ? M.plural(x.count, 'درس واحد', 'درسان', 'دروس', 'درسًا') : ''),
-				image: x.image, _itemImage: x.image, btn1: { label: 'ابدأ السلسلة', href: x.link }, btn2: { label: 'المنصة العلمية', href: D.seriesUrl }, source: { type: 'series', id: x.id } };
+				image: x.image, _itemImage: x.image, btn1: { label: 'ابدأ السلسلة', href: x.link }, btn2: { label: (window.TAWHED_W || {}).all || 'المنصة العلمية', href: D.seriesUrl }, source: { type: 'series', id: x.id } };
 		} else {
 			try {
 				const p = await api({ path: `/wp/v2/${r.kind}/${r.id}?context=edit&_fields=id,title,link,excerpt,tawhed_thumb,tawhed_sheikh,meta.tawhed_youtube_id` });

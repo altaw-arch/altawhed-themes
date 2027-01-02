@@ -28,7 +28,7 @@
 		history.replaceState(null, '', baseUrl);
 		root.innerHTML = `
 		<div class="tve-head">
-			<h1><i class="ti ti-list-numbers"></i> المنصة العلمية</h1><span class="tve-status" id="srCount"></span>
+			<h1><i class="ti ti-list-numbers"></i> ${esc((window.TAWHED_W || {}).series || 'المنصة العلمية')}</h1><span class="tve-status" id="srCount"></span>
 			<div class="acts"><button class="tve-btn" id="srTopics"><i class="ti ti-bookmarks"></i>التخصصات</button><button class="tve-btn pri" id="srAdd"><i class="ti ti-plus"></i>إضافة سلسلة</button></div>
 		</div>
 		<div class="tvm-bar"><label class="tvl-search"><i class="ti ti-search"></i><input type="search" id="srQ" placeholder="ابحث في السلاسل" aria-label="ابحث في السلاسل" value="${esc(q)}"></label></div>
@@ -81,7 +81,7 @@
 		const m = M.modal(`
 			<h2>${isNew ? 'إضافة سلسلة' : 'تعديل السلسلة'}</h2>
 			<label class="f">اسم السلسلة<input type="text" data-k="name" value="${esc(st.name)}" autocomplete="off"></label>
-			<label class="f">التخصص في المنصة العلمية<select data-k="topic"><option value="">بدون تخصص (تظهر في «أخرى»)</option>${topics.concat(st.topic && !topics.includes(st.topic) ? [st.topic] : []).map(t => `<option${t === st.topic ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
+			<label class="f">التخصص في ${esc((window.TAWHED_W || {}).series || 'المنصة العلمية')}<select data-k="topic"><option value="">بدون تخصص (تظهر في «أخرى»)</option>${topics.concat(st.topic && !topics.includes(st.topic) ? [st.topic] : []).map(t => `<option${t === st.topic ? ' selected' : ''}>${esc(t)}</option>`).join('')}</select>
 				<small class="hint">تُدار قائمة التخصصات وترتيبها من زر «التخصصات».</small></label>
 			${hasLessons ? `<label class="f">الشيخ<select data-k="sheikh">${st.sheikh ? '' : '<option value="0">بلا شيخ</option>'}${SK.map(p => `<option value="${p.id}"${p.id === st.sheikh ? ' selected' : ''}>${esc((p.title ? p.title + ' ' : '') + p.name)}</option>`).join('')}</select>
 				<small class="hint">يُكتب على كل دروس السلسلة، صوتًا ومرئيًا (${lessonsWord(total(s))})${s.sheikhs > 1 ? '، وفي بعضها الآن شيخ آخر' : ''}.</small></label>` : ''}
@@ -127,13 +127,13 @@
 		let rows = topics.map(t => ({ name: t, was: t }));
 		const used = t => list.filter(s => s.topic === t).length;
 		const m = M.modal(`
-			<h2>تخصصات المنصة العلمية</h2>
-			<p class="hint">كل سلسلة تظهر في المنصة العلمية تحت تخصصها، بهذا الترتيب. رتّب بالسحب أو بالأسهم، وعدّل الاسم في مكانه. لا يُحذف تخصص فيه سلاسل.</p>
+			<h2>تخصصات ${esc((window.TAWHED_W || {}).series || 'المنصة العلمية')}</h2>
+			<p class="hint">كل سلسلة تظهر في ${window.TAWHED_W && TAWHED_W.one ? 'صفحة السلاسل' : 'المنصة العلمية'} تحت تخصصها، بهذا الترتيب. رتّب بالسحب أو بالأسهم، وعدّل الاسم في مكانه. لا يُحذف تخصص فيه سلاسل.</p>
 			<ol class="tvm-lessons" data-list></ol>
 			<div class="tve-row"><input type="text" data-new placeholder="تخصص جديد، مثل: فقه" aria-label="تخصص جديد"><button type="button" class="tve-btn" data-add><i class="ti ti-plus"></i>إضافة</button></div>
 			<p class="err" data-err></p>
 			<div class="tve-row end"><button type="button" class="tve-btn" data-close>إلغاء</button><button type="button" class="tve-btn pri" data-save><i class="ti ti-check"></i>حفظ</button></div>`,
-			{ label: 'تخصصات المنصة العلمية' });
+			{ label: 'تخصصات ' + ((window.TAWHED_W || {}).series || 'المنصة العلمية') });
 		const mq = m.q, ol = mq('[data-list]');
 		const paint = () => {
 			ol.innerHTML = rows.length ? rows.map((r, k) => { const n = r.was ? used(r.was) : 0;
